@@ -1,4 +1,7 @@
 Important:
+  ☐ @important In form theme checkbox/radios expand larger than bounds as they have max-width 100% (but the input takes up space and they have flex-shrink 0), should have a style just for labels of radio/checkbox to flex 1 1 auto
+    * Updated wbg app when this is updated
+  ☐ Should captioned figure allow center / center (has option in base builder)
   ☐ Consider adding break-inside: avoid; page-break-inside: avoid; to unordered and ordered lists? Maybe not page break but the break inside is useful when using css columns (ie. column-width: 30rem)
   ☐ Create a reusable data-box component based on `reference/code-todo/_date-box.scss`
   ☐ Sticky list needs updated background context defaults to .theme-dark class
