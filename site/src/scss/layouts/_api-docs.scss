@@ -18,8 +18,18 @@
   padding-top: 1.25rem;
 }
 
-.api-docs__toc {
-  margin-bottom: 1rem;
+.api-docs__toc-fab {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: ulu.layout-get("z-index-fixed");
+}
+
+.api-docs__toc-fab-btn {
+  box-shadow: ulu.cssvar-use("box-shadow-200");
+  border-radius: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
 }
 
 .api-docs__demos {

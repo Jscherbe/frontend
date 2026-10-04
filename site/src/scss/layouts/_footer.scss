@@ -1,0 +1,25 @@
+@use "vars";
+@use "ulu";
+
+.footer {
+  // Base footer styles
+}
+
+.footer__inner {
+  padding: 2rem 0;
+  border-top: 1px solid ulu.cssvar-use("color-border");
+}
+
+.footer__layout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer__links {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}

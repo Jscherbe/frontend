@@ -61,6 +61,18 @@ export default async function(eleventyConfig) {
   // Allow importing MD from outside sources (ie. Changelog)
   eleventyConfig.addPlugin(EleventyRenderPlugin);
 
+  // Collections for contextual sidebar
+  eleventyConfig.addCollection("docsNav", function(collectionApi) {
+    return collectionApi.getAll().filter(item => {
+      return item.url.startsWith('/sass/') || item.url.startsWith('/javascript/');
+    });
+  });
+  eleventyConfig.addCollection("guideNav", function(collectionApi) {
+    return collectionApi.getAll().filter(item => {
+      return item.url.startsWith('/guide/');
+    });
+  });
+
   // Builds Navigation
   eleventyConfig.addPlugin(navTreePlugin, {
     toHtml: {
@@ -107,10 +119,13 @@ function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
 }
 function menuToggleFormatter({ node, options }) {
   const classname = options.class;
+  const isComponentCategory = node.url.startsWith("/sass/components/") && node.url.split("/").length === 5;
+  const extraClass = isComponentCategory ? "nav-tree__toggle-content--label" : "";
+  const iconHtml = isComponentCategory ? "" : `<span class="${ classname }__toggle-icon fas fa-chevron-down" aria-hidden="true"></span>`;
   return `
-    <span class="${ classname }__toggle-content">
+    <span class="${ classname }__toggle-content ${ extraClass }">
       ${ menuLinkFormatter({ node, options }) }
     </span>
-    <span class="${ classname }__toggle-icon fas fa-chevron-down" aria-hidden="true"></span>
+    ${iconHtml}
   `;
 }

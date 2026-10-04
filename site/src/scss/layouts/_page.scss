@@ -7,8 +7,13 @@ $sidebar-width: 18rem;
 .page {
   background-color: ulu.cssvar-use("color-background");
   display: grid;
-  grid-template-areas: "header body toc";
+  grid-template-areas: 
+    "header header header"
+    "sidebar body toc"
+    "footer footer footer";
   grid-template-columns: $sidebar-width minmax(0, 1fr) minmax(0, 15rem);
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
   transition: grid-template-columns 0.2s ease;
   
   @media print {
@@ -23,15 +28,30 @@ $sidebar-width: 18rem;
 }
 
 .page--toc-inline {
-  grid-template-areas: "header toc" "header body";
+  grid-template-areas: 
+    "header header"
+    "sidebar toc"
+    "sidebar body"
+    "footer footer";
   grid-template-columns: $sidebar-width minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
 }
 
 .page--sidebar-collapsed {
   grid-template-columns: 0px minmax(0, 1fr) minmax(0, 15rem);
-  .page__header {
+  .page__sidebar {
     visibility: hidden;
     pointer-events: none;
+  }
+  &.page--toc-inline {
+    grid-template-columns: 0px minmax(0, 1fr);
+  }
+}
+
+.page--no-sidebar {
+  grid-template-columns: 0px minmax(0, 1fr) minmax(0, 15rem);
+  .page__sidebar {
+    display: none;
   }
   &.page--toc-inline {
     grid-template-columns: 0px minmax(0, 1fr);
@@ -53,7 +73,7 @@ $sidebar-width: 18rem;
     display: none;
   }
 }
-.page__header,
+.page__sidebar,
 .page__toc {
   height: 100vh;
   position: sticky;
@@ -62,17 +82,26 @@ $sidebar-width: 18rem;
   @media print {
     display: none !important;
   }
-  
+}
+.page__sidebar {
+  grid-area: sidebar;
+  background-color: ulu.cssvar-use("color-header-background");
 }
 .page__header {
   grid-area: header;
+  position: sticky;
+  top: 0;
   z-index: ulu.layout-get("z-index-above");
+  background-color: ulu.cssvar-use("color-header-background");
   @include ulu.breakpoint-max("medium") {
     height: auto;
   }
   .fullscreen-layout & {
     height: ulu.cssvar-use("header-height");
   }
+}
+.page__footer {
+  grid-area: footer;
 }
 .page__body {
   grid-area: body;

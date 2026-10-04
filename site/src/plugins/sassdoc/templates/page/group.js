@@ -88,8 +88,10 @@ export default ({ title, info, groupName }, markup) => {
   if (demos.length > 0) {
     const tabDemosId = `tab-${ groupName }-demos`;
     const tabApiId = `tab-${ groupName }-api`;
+    const tabJsId = `tab-${ groupName }-js`;
     const panelDemosId = `panel-${ groupName }-demos`;
     const panelApiId = `panel-${ groupName }-api`;
+    const panelJsId = `panel-${ groupName }-js`;
 
     const demosMarkup = demos.map(d => renderDemo(d, groupName)).join("\n\n");
 
@@ -105,36 +107,61 @@ export default ({ title, info, groupName }, markup) => {
       <div class="tabs__tablist" role="tablist" data-ulu-tablist='{ "equalHeights": true }'>
         <button class="tabs__tab" role="tab" id="${ tabDemosId }" aria-selected="true" aria-controls="${ panelDemosId }">Demos</button>
         <button class="tabs__tab" role="tab" id="${ tabApiId }" aria-selected="false" aria-controls="${ panelApiId }">SCSS API</button>
+        <button class="tabs__tab" role="tab" id="${ tabJsId }" aria-selected="false" aria-controls="${ panelJsId }">JS</button>
       </div>
     </div>
+    
     <div role="tabpanel" id="${ panelDemosId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--demos" aria-labelledby="${ tabDemosId }">
 {% capture demosHtml %}
 {% renderTemplate "njk" %}
 ${ demosMarkup }
 {% endrenderTemplate %}
 {% endcapture %}
-      <div class="api-docs__toc container-fit">
-        <div class="page-toc page-toc--inline margin-bottom-large">
-          {{ demosHtml | toc }}
+      
+      <div class="api-docs__toc-fab">
+        <button class="button button--icon button--primary api-docs__toc-fab-btn" data-ulu-popover-trigger="${panelDemosId}-toc" aria-label="Jump to section">
+          <span class="fas fa-list" aria-hidden="true"></span>
+        </button>
+        <div id="${panelDemosId}-toc" data-ulu-popover='{ "position": "top-end" }' hidden>
+          <div class="popover__content">
+            <div class="type-small type-bold margin-bottom-small">Jump To</div>
+            {{ demosHtml | toc }}
+          </div>
         </div>
       </div>
+
       <div class="api-docs__demos">
         {{ demosHtml }}
       </div>
     </div>
+    
     <div role="tabpanel" id="${ panelApiId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--api" aria-labelledby="${ tabApiId }" hidden>
 {% capture apiHtml %}
 {% renderTemplate "md" %}
 ${ markup }
 {% endrenderTemplate %}
 {% endcapture %}
-      <div class="api-docs__toc container-fit">
-        <div class="page-toc page-toc--inline margin-bottom-large">
-          {{ apiHtml | toc }}
+      
+      <div class="api-docs__toc-fab">
+        <button class="button button--icon button--primary api-docs__toc-fab-btn" data-ulu-popover-trigger="${panelApiId}-toc" aria-label="Jump to section">
+          <span class="fas fa-list" aria-hidden="true"></span>
+        </button>
+        <div id="${panelApiId}-toc" data-ulu-popover='{ "position": "top-end" }' hidden>
+          <div class="popover__content">
+            <div class="type-small type-bold margin-bottom-small">Jump To</div>
+            {{ apiHtml | toc }}
+          </div>
         </div>
       </div>
+
       <div class="api-docs__content wysiwyg container-fit">
         {{ apiHtml }}
+      </div>
+    </div>
+    
+    <div role="tabpanel" id="${ panelJsId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--js" aria-labelledby="${ tabJsId }" hidden>
+      <div class="api-docs__content wysiwyg container-fit">
+        <p><em>JS documentation for ${groupName} will be injected here.</em></p>
       </div>
     </div>
   </div>

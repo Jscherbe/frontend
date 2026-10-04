@@ -1,76 +1,60 @@
-{% set menuTree = collections.all | navTree({ 
-  includeIndex: false 
-})  %}
-{% set menu = menuTree | navTreeToHtml({ 
-  wrapper: false, 
-  collapsible: true,
-  class: "nav-tree" 
-}) %}
-
-{% set externalLink -%}
-  <div class="button-group">
-    <button 
-      class="button button--small button--secondary button--icon button--icon-small" 
-      data-ulu-theme-toggle='{ 
-        "savePreference" : true,
-        "checkMediaQuery" : true,
-        "group" : "page"
-      }'
-    >
-      <span class="hidden-visually">Toggle Theme to <span data-ulu-theme-toggle-label>Dark</span></span>
-      <span class="fas fa-moon" data-ulu-theme-toggle-icon></span>
-    </button>
-    <a 
-      class="button button--small button--secondary button--icon button--icon-small" 
-      href="https://www.npmjs.com/package/@ulu/frontend" aria-label="View on Github"
-    >
-      <span class="fab fa-github" aria-hidden="true"></span>
-    </a>
-    <a 
-      class="button button--small button--secondary button--icon button--icon-small" 
-      href="https://www.npmjs.com/package/@ulu/frontend"
-    >
-      {# <span style="font-size: 70%">NPM</span> #}
-      <span class="fab fa-npm" aria-hidden="true"></span>
-    </a>
-  </div>
-{%- endset %}
-
 <header class="page__header header">
   <a href="#main" class="skip-link hidden-visually-focusable">
     Skip to main content
   </a>
-  <div class="header__main">
+  
+  <div class="header__inner">
     <a class="header__logo" href="/">
       {% include "partials/logo.njk" %}
     </a>
-    <button
-      class="header__mobile-toggle hidden-min-medium button button--icon button--secondary"
-      data-ulu-dialog-trigger="mobile-menu"
-      aria-label="Open Menu"
-    >
-      <span class="fas fa-bars" aria-hidden="true"></span>
-    </button>
-  </div>
-  <nav class="header__nav">
-    <h2 class="hidden-visually">Main Menu</h2>
-    <div class="header__nav-menu">
-      {{ menu | safe }}
-    </div>
-    <div class="header__nav-links">
-      {{ externalLink | safe }}
-    </div>
-    <div 
-      id="mobile-menu"
-      data-ulu-modal-builder='{
-        "title" : "Menu",
-        "position" : "right"
-      }'
-    >
-      {{ menu | safe }}
-      <div class="margin-top">
-        {{ externalLink | safe }}
+
+    <div class="header__content">
+      <div class="header__top">
+        <div class="header__nav-links">
+          <a class="header__link" href="/changelog/" title="Changelog (v{{ site.meta.version }})">
+            <span style="font-size: 0.85em; font-weight: bold;">v{{ site.meta.version }}</span>
+          </a>
+          <button 
+            class="header__link header__icon-btn" 
+            data-ulu-theme-toggle='{ 
+              "savePreference" : true,
+              "checkMediaQuery" : true,
+              "group" : "page"
+            }'
+            aria-label="Toggle Theme"
+          >
+            <span class="fas fa-moon" data-ulu-theme-toggle-icon></span>
+          </button>
+          <a 
+            class="header__link header__icon-btn" 
+            href="{{ site.meta.author.url }}" aria-label="View on Github"
+            target="_blank" rel="noopener"
+          >
+            <span class="fab fa-github" aria-hidden="true"></span>
+          </a>
+          <a 
+            class="header__link header__icon-btn" 
+            href="https://www.npmjs.com/package/@ulu/frontend"
+            aria-label="View on NPM"
+            target="_blank" rel="noopener"
+          >
+            <span class="fab fa-npm" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="header__bottom">
+        <nav class="header__nav-main nav-strip nav-strip--right" aria-label="Main Navigation">
+          <ul class="nav-strip__list">
+            <li class="nav-strip__item">
+              <a class="nav-strip__link {% if page.url.startsWith('/guide/') %}is-active{% endif %}" href="/guide/">Guides</a>
+            </li>
+            <li class="nav-strip__item">
+              <a class="nav-strip__link {% if page.url.startsWith('/sass/') or page.url.startsWith('/javascript/') %}is-active{% endif %}" href="/sass/">Docs</a>
+            </li>
+          </ul>
+        </nav>
       </div>
     </div>
-  </nav>
+  </div>
 </header>

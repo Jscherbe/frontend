@@ -1,73 +1,72 @@
 @use "vars";
 @use "ulu";
 
-$padding: 1rem;
-$breakpoint: "medium";
-
 .header {
-  background-color: ulu.cssvar-use("color-header-background");
-  @include ulu.breakpoint-min($breakpoint) {
-    display: flex;
-    flex-direction: column;
-  }
+  background-color: ulu.cssvar-use("color-header-main-background");
+  color: ulu.color-get("white");
 }
-.header__main {
-  width: 100%;
-  height: ulu.cssvar-use-ulu("header-height");
+
+.header__inner {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+}
+
+.header__logo {
   display: flex;
   align-items: center;
-  padding: 0 $padding;
-  // border-bottom: ulu.element-get-rule-style("light");
-  background-color: ulu.cssvar-use("color-header-main-background");
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  // Not using header height on larger screens
-  @include ulu.breakpoint-min("medium") {
-    height: auto;
-    padding: $padding;
-  }
-  .fullscreen-layout & {
-    padding-top: 0;
-    padding-bottom: 0;
-    height: 100%;
-  }
+  color: inherit;
+  text-decoration: none;
 }
-.header__mobile-toggle {
-  margin: 0 0 0 auto;
-  @include ulu.breakpoint-min($breakpoint) {
-    display: none;
-  }
-}
-.header__nav {
-  width: 100%;
-  flex-grow: 1;
+
+.header__content {
   display: flex;
   flex-direction: column;
-  @include ulu.breakpoint-max($breakpoint) {
-    display: none;
+  justify-content: space-between;
+}
+
+.header__top {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+  padding-bottom: 0.25rem;
+  // border-bottom: 1px solid rgba(255, 255, 255, 0.1); // Optional divider if requested
+}
+
+.header__nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header__link {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  
+  &:hover,
+  &:focus {
+    color: ulu.color-get("white");
   }
 }
-.header__nav-menu,
-.header__nav-links {
-  padding: $padding;
+
+.header__icon-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 1.1rem;
 }
-.header__nav-links {
-  margin-top: auto;
-  // border-top: ulu.element-get-rule-style("light");
-  padding-top: 0.6em;
-  // padding: $padding $padding 0 $padding;
-  // padding: 0.1em $padding;
-  // width: 100%;
-  // margin-top: auto;
-  // background-color: ulu.color-tint(vars.$color-gray-dark, 90%);
-  // position: fixed;
-  // top: 0.25rem;
-  // right: 1rem;
+
+.header__bottom {
+  display: flex;
+  justify-content: flex-end;
+  // The nav-strip handles its own padding, but we can add some top spacing if needed
 }
-// .header__nav {
-//   margin-left: auto;
-//   .nav {
-//     display: flex;
-//   }
-// }
+
+.header .nav-strip {
+  --ulu-nav-strip-color: rgba(255, 255, 255, 0.75);
+  --ulu-nav-strip-color-active: #fff;
+  --ulu-nav-strip-color-hover: #fff;
+}

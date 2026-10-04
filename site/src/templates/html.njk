@@ -1,16 +1,30 @@
 <!doctype html>
 <html lang="en">
 	{% include "partials/head.njk" %}
-	<body class="page {% if tocInline %}page--toc-inline{% else %}page--toc-sidebar{% endif %} theme-light">
+	
+	{% set isDocs = page.url.startsWith("/sass/") or page.url.startsWith("/javascript/") %}
+	{% set isGuide = page.url.startsWith("/guide/") %}
+	{% set sidebarCollection = false %}
+	{% if isDocs %}
+		{% set sidebarCollection = collections.docsNav %}
+	{% elif isGuide %}
+		{% set sidebarCollection = collections.guideNav %}
+	{% endif %}
+	{% set hasSidebar = sidebarCollection.length > 0 %}
+
+	<body class="page {% if tocInline %}page--toc-inline{% endif %} {% if not hasSidebar %}page--no-sidebar{% else %}page--has-sidebar{% endif %} theme-light">
 		{% include "partials/header.njk" %}
-		<button class="button button--icon button--secondary site-sidebar-toggle" id="site-sidebar-toggle" aria-label="Toggle Sidebar" title="Toggle Sidebar">
-			<span class="fas fa-chevron-left" id="site-sidebar-toggle-icon" aria-hidden="true"></span>
-		</button>
+		{% if hasSidebar %}
+			<button class="button button--icon button--secondary site-sidebar-toggle" id="site-sidebar-toggle" aria-label="Toggle Sidebar" title="Toggle Sidebar">
+				<span class="fas fa-chevron-left" id="site-sidebar-toggle-icon" aria-hidden="true"></span>
+			</button>
+		{% endif %}
 		{% if toc !== false %}
 			<div class="page__toc page-toc {% if tocInline %}page-toc--inline container{% endif %}">
 				{{ content | toc | safe }}
 			</div>
 		{% endif %}
+		{% include "partials/sidebar.njk" %}
 		<main id="main" class="page__body">
 
 			{# @todo need to set this up in modal #}
