@@ -1,4 +1,9 @@
 Important:
+  ☐ Consider adding a badge layout?
+    ☐ To handle the common badge/user like layouts (inline badge on the right text on the left and stacked badge layout)
+      * Would this be useful, does this conflict with graphic-text layout?
+      * This can already be accomplished with simple atomic like layouts
+      * Not sure if this is useful to maintain and has a clear use/need for a component in this library, may be site specific 
   ☐ @important In form theme checkbox/radios expand larger than bounds as they have max-width 100% (but the input takes up space and they have flex-shrink 0), should have a style just for labels of radio/checkbox to flex 1 1 auto
     * Updated wbg app when this is updated
   ☐ Should captioned figure allow center / center (has option in base builder)
