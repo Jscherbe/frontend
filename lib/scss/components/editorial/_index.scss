@@ -1,0 +1,21 @@
+////
+/// @group index
+/// Index of editorial component styles.
+////
+
+@forward "callout" as callout-*;
+@forward "headline-label" as headline-label-*;
+@forward "links" as links-*;
+@forward "pull-quote" as pull-quote-*;
+@forward "rule" as rule-*;
+@forward "rule-inline" as rule-inline-*;
+@forward "wysiwyg" as wysiwyg-*;
+
+@use "callout";
+@use "headline-label";
+@use "links";
+@use "pull-quote";
+@use "rule";
+@use "rule-inline";
+@use "wysiwyg";
+

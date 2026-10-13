@@ -50,16 +50,18 @@ $item-margin-y: 3px;
   padding-right: 1em;
   flex-grow: 1;
 }
-.nav-tree__toggle-content--label {
+.nav-tree__text--label {
   font-size: 0.8em;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  font-weight: bold;
   color: ulu.color-get("type-tertiary");
-  margin-top: 1rem;
 }
-.nav-tree__toggle:has(.nav-tree__toggle-content--label) {
+.nav-tree__link:has(.nav-tree__text--label) {
   pointer-events: none;
   background-color: transparent !important;
+  margin-top: 1rem;
+  padding-bottom: 0.2em;
 }
 .nav-tree__toggle-icon {
   margin-left: auto;

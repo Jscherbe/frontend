@@ -1,0 +1,25 @@
+////
+/// @group index
+/// Index of lists component styles.
+////
+
+@forward "counter-list" as counter-list-*;
+@forward "data-list" as data-list-*;
+@forward "data-table" as data-table-*;
+@forward "definition-list" as definition-list-*;
+@forward "list-inline" as list-inline-*;
+@forward "list-lines" as list-lines-*;
+@forward "list-ordered" as list-ordered-*;
+@forward "list-unordered" as list-unordered-*;
+@forward "sticky-list" as sticky-list-*;
+
+@use "counter-list";
+@use "data-list";
+@use "data-table";
+@use "definition-list";
+@use "list-inline";
+@use "list-lines";
+@use "list-ordered";
+@use "list-unordered";
+@use "sticky-list";
+

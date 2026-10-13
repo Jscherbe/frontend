@@ -4,23 +4,25 @@
 ////
 
 @forward "collapsible";
+@forward "editorial";
 @forward "elements";
+@forward "feedback";
 @forward "forms";
 @forward "layout";
+@forward "lists";
 @forward "navigation";
-@forward "systems";
-@forward "visualizations";
 
 @use "sass:list";
 
 @use "../utils";
 @use "collapsible";
+@use "editorial";
 @use "elements";
+@use "feedback";
 @use "forms";
 @use "layout";
+@use "lists";
 @use "navigation";
-@use "systems";
-@use "visualizations";
 
 
 /// Default includes, all modules
@@ -37,6 +39,7 @@ $all-includes: (
   "button-verbose",
   "breadcrumb",
   "callout",
+  "captioned-figure",
   "card",
   "card-grid",
   "counter-list",
@@ -51,9 +54,9 @@ $all-includes: (
   "form-theme",
   "graphic-text-group",
   "headline-label",
-  "input-group",
-  "rule-inline",
+  "hero",
   "image-grid",
+  "input-group",
   "links",
   "list-lines",
   "list-inline",
@@ -65,6 +68,7 @@ $all-includes: (
   "overlay-section",
   "pager",
   "panel",
+  "placeholder-block",
   "popover",
   "progress-bar",
   "progress-circle",
@@ -72,13 +76,14 @@ $all-includes: (
   "rail",
   "ratio-box",
   "rule",
+  "rule-inline",
   "scroll-slider",
   "skeleton",
   "skip-link",
   "sticky-list",
   "slider",
+  "spoke-spinner",
   "switch",
-  "hero",
   "tabs",
   "table-scroller",
   "tag",
@@ -86,12 +91,8 @@ $all-includes: (
   "tile-grid",
   "tile-button",
   "tile-grid-overlay",
-  "placeholder-block",
-  "pull-quote",
   "vignette",
-  "captioned-figure",
-  "spoke-spinner",
-  "wysiwyg",
+  "wysiwyg"
 );
 
 /// Current included modules (for output when using styles), defaults to all
@@ -133,8 +134,14 @@ $current-includes: $all-includes;
   @if (list.index($includes, "adaptive-spacing")) {
     @include layout.adaptive-spacing-styles;
   }
-  @if (list.index($includes, "hero")) {
-    @include layout.hero-styles;
+  @if (list.index($includes, "badge")) {
+    @include elements.badge-styles;
+  }
+  @if (list.index($includes, "badge-stack")) {
+    @include elements.badge-stack-styles;
+  }
+  @if (list.index($includes, "basic-hero")) {
+    @include layout.basic-hero-styles;
   }
   @if (list.index($includes, "button")) {
     @include elements.button-styles;
@@ -148,23 +155,11 @@ $current-includes: $all-includes;
   @if (list.index($includes, "breadcrumb")) {
     @include navigation.breadcrumb-styles;
   }
-  @if (list.index($includes, "badge")) {
-    @include elements.badge-styles;
-  }
-  @if (list.index($includes, "badge-stack")) {
-    @include elements.badge-stack-styles;
-  }
-  @if (list.index($includes, "basic-hero")) {
-    @include layout.basic-hero-styles;
-  }
-  @if (list.index($includes, "tag")) {
-    @include elements.tag-styles;
-  }
-  @if (list.index($includes, "tagged")) {
-    @include elements.tagged-styles;
-  }
   @if (list.index($includes, "callout")) {
-    @include elements.callout-styles;
+    @include editorial.callout-styles;
+  }
+  @if (list.index($includes, "captioned-figure")) {
+    @include layout.captioned-figure-styles;
   }
   @if (list.index($includes, "card")) {
     @include elements.card-styles;
@@ -173,7 +168,7 @@ $current-includes: $all-includes;
     @include elements.card-grid-styles;
   }
   @if (list.index($includes, "counter-list")) {
-    @include elements.counter-list-styles;
+    @include lists.counter-list-styles;
   }
   @if (list.index($includes, "css-icon")) {
     @include elements.css-icon-styles;
@@ -182,13 +177,13 @@ $current-includes: $all-includes;
     @include layout.data-grid-styles;
   }
   @if (list.index($includes, "data-table")) {
-    @include elements.data-table-styles;
+    @include lists.data-table-styles;
   }
   @if (list.index($includes, "data-list")) {
-    @include elements.data-list-styles;
+    @include lists.data-list-styles;
   }
   @if (list.index($includes, "definition-list")) {
-    @include elements.definition-list-styles;
+    @include lists.definition-list-styles;
   }
   @if (list.index($includes, "fill-context")) {
     @include layout.fill-context-styles;
@@ -206,10 +201,10 @@ $current-includes: $all-includes;
     @include layout.graphic-text-group-styles;
   }
   @if (list.index($includes, "headline-label")) {
-    @include elements.headline-label-styles;
+    @include editorial.headline-label-styles;
   }
-  @if (list.index($includes, "rule-inline")) {
-    @include elements.rule-inline-styles;
+  @if (list.index($includes, "hero")) {
+    @include layout.hero-styles;
   }
   @if (list.index($includes, "image-grid")) {
     @include layout.image-grid-styles;
@@ -218,19 +213,19 @@ $current-includes: $all-includes;
     @include forms.input-group-styles;
   }
   @if (list.index($includes, "links")) {
-    @include elements.links-styles;
+    @include editorial.links-styles;
   }
   @if (list.index($includes, "list-lines")) {
-    @include elements.list-lines-styles;
+    @include lists.list-lines-styles;
   }
   @if (list.index($includes, "list-inline")) {
-    @include elements.list-inline-styles;
-  }
-  @if (list.index($includes, "list-unordered")) {
-    @include elements.list-unordered-styles;
+    @include lists.list-inline-styles;
   }
   @if (list.index($includes, "list-ordered")) {
-    @include elements.list-ordered-styles;
+    @include lists.list-ordered-styles;
+  }
+  @if (list.index($includes, "list-unordered")) {
+    @include lists.list-unordered-styles;
   }
   @if (list.index($includes, "menu-stack")) {
     @include navigation.menu-stack-styles;
@@ -251,19 +246,19 @@ $current-includes: $all-includes;
     @include layout.panel-styles;
   }
   @if (list.index($includes, "placeholder-block")) {
-    @include elements.placeholder-block-styles;
+    @include feedback.placeholder-block-styles;
   }
   @if (list.index($includes, "popover")) {
     @include collapsible.popover-styles;
   }
   @if (list.index($includes, "progress-bar")) {
-    @include visualizations.progress-bar-styles;
+    @include feedback.progress-bar-styles;
   }
   @if (list.index($includes, "progress-circle")) {
-    @include visualizations.progress-circle-styles;
+    @include feedback.progress-circle-styles;
   }
   @if (list.index($includes, "pull-quote")) {
-    @include elements.pull-quote-styles;
+    @include editorial.pull-quote-styles;
   }
   @if (list.index($includes, "rail")) {
     @include layout.rail-styles;
@@ -272,22 +267,28 @@ $current-includes: $all-includes;
     @include layout.ratio-box-styles;
   }
   @if (list.index($includes, "rule")) {
-    @include elements.rule-styles;
+    @include editorial.rule-styles;
+  }
+  @if (list.index($includes, "rule-inline")) {
+    @include editorial.rule-inline-styles;
   }
   @if (list.index($includes, "scroll-slider")) {
     @include collapsible.scroll-slider-styles;
   }
   @if (list.index($includes, "skeleton")) {
-    @include systems.skeleton-styles;
+    @include feedback.skeleton-styles;
   }
   @if (list.index($includes, "skip-link")) {
     @include navigation.skip-link-styles;
   }
   @if (list.index($includes, "sticky-list")) {
-    @include elements.sticky-list-styles;
+    @include lists.sticky-list-styles;
   }
   @if (list.index($includes, "slider")) {
     @include collapsible.slider-styles;
+  }
+  @if (list.index($includes, "spoke-spinner")) {
+    @include feedback.spoke-spinner-styles;
   }
   @if (list.index($includes, "switch")) {
     @include forms.switch-styles;
@@ -297,6 +298,12 @@ $current-includes: $all-includes;
   }
   @if (list.index($includes, "table-scroller")) {
     @include layout.table-scroller-styles;
+  }
+  @if (list.index($includes, "tag")) {
+    @include elements.tag-styles;
+  }
+  @if (list.index($includes, "tagged")) {
+    @include elements.tagged-styles;
   }
   @if (list.index($includes, "tile-grid")) {
     @include elements.tile-grid-styles;
@@ -310,13 +317,7 @@ $current-includes: $all-includes;
   @if (list.index($includes, "vignette")) {
     @include elements.vignette-styles;
   }
-  @if (list.index($includes, "captioned-figure")) {
-    @include layout.captioned-figure-styles;
-  }
-  @if (list.index($includes, "spoke-spinner")) {
-    @include elements.spoke-spinner-styles;
-  }
   @if (list.index($includes, "wysiwyg")) {
-    @include systems.wysiwyg-styles;
+    @include editorial.wysiwyg-styles;
   }
 }

@@ -123,6 +123,8 @@ const commonConfig = {
                 item.groupPath = newGroupPath;
                 item.path = `${ newGroupPath }#${ item.id }`;
               });
+            } else {
+              page.frontmatter.notInMenuTree = true;
             }
           }
         }
@@ -197,12 +199,13 @@ async function output() {
 
 const fallbackIntros = {
   collapsible: "Interactive components for collapse, toggle, dropdown, modal, and tab behaviors.",
-  elements: "Primitive styled blocks and inline components (buttons, badges, icons, cards, lists, tags).",
+  editorial: "Editorial and rich content components for articles, callouts, and body copy.",
+  elements: "Primitive styled blocks and inline components (buttons, badges, icons, cards, tags).",
+  feedback: "Status indicators, progression widgets, and empty/loading state blocks.",
   forms: "Theme systems and wrapper layouts for inputs and form structures.",
   layout: "Structural layout systems, alignments, grids, and rail alignments.",
-  navigation: "Structured navigation components (breadcrumbs, menu stacks, pager).",
-  systems: "Rich visual systems (WYSIWYG layout formatting, skeleton loading blocks).",
-  visualizations: "Visual status display and progression widgets (progress bar/circle)."
+  lists: "List structures, tables, and data presentation components.",
+  navigation: "Structured navigation components (breadcrumbs, menu stacks, pager)."
 };
 
 function getCategoryIntro(cat) {

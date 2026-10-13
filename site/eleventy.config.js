@@ -80,7 +80,14 @@ export default async function(eleventyConfig) {
       formatToggle: menuToggleFormatter,
       shouldCollapseNode({ node, depth }) {
         const demoPage = node.url.startsWith("/demos/");
-        return demoPage ? depth < 2 : true;
+        if (demoPage) {
+          return depth < 2;
+        }
+        const isComponentCategory = node.url.startsWith("/sass/components/") && node.url.split("/").length === 5;
+        if (isComponentCategory) {
+          return false;
+        }
+        return true;
       }
     }
   }); 
@@ -107,25 +114,24 @@ export default async function(eleventyConfig) {
 function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
   const { data } = node.entry;
   const classname = options.class;
+  const isComponentCategory = node.url.startsWith("/sass/components/") && node.url.split("/").length === 5;
+  const extraClass = isComponentCategory ? `${ classname }__text--label` : "";
   const icon = () => `
     <span class="${ classname }__icon ${ data.iconClass }" aria-hidden="true"></span>
   `;
   return `
     ${ data.iconClass && !isCollapsibleIndex ? icon() : "" }
-    <span class="${ classname }__text">
+    <span class="${ classname }__text ${ extraClass }">
       ${ isCollapsibleIndex ? "Introduction" : data.title }
     </span>
   `;
 }
 function menuToggleFormatter({ node, options }) {
   const classname = options.class;
-  const isComponentCategory = node.url.startsWith("/sass/components/") && node.url.split("/").length === 5;
-  const extraClass = isComponentCategory ? "nav-tree__toggle-content--label" : "";
-  const iconHtml = isComponentCategory ? "" : `<span class="${ classname }__toggle-icon fas fa-chevron-down" aria-hidden="true"></span>`;
   return `
-    <span class="${ classname }__toggle-content ${ extraClass }">
+    <span class="${ classname }__toggle-content">
       ${ menuLinkFormatter({ node, options }) }
     </span>
-    ${iconHtml}
+    <span class="${ classname }__toggle-icon fas fa-chevron-down" aria-hidden="true"></span>
   `;
 }

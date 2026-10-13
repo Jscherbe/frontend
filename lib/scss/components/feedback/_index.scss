@@ -1,0 +1,17 @@
+////
+/// @group index
+/// Index of feedback component styles.
+////
+
+@forward "placeholder-block" as placeholder-block-*;
+@forward "progress-bar" as progress-bar-*;
+@forward "progress-circle" as progress-circle-*;
+@forward "skeleton" as skeleton-*;
+@forward "spoke-spinner" as spoke-spinner-*;
+
+@use "placeholder-block";
+@use "progress-bar";
+@use "progress-circle";
+@use "skeleton";
+@use "spoke-spinner";
+
