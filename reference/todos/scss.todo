@@ -1,4 +1,5 @@
 Important:
+  ☐ Card title needs line-height setting
   ☐ @VERY-IMPORTANT Vendors have changed the defaults for dialog we need to account for 'color'
     * We should probably set dialog { color: inherit; background-color: transparent; } to our base and then maybe don't touch modals normally uses body but maybe we add an option
     * Currently modals are using black which isn't what we want
