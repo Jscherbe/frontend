@@ -15,6 +15,13 @@
   - **New Component**: Added `ScrollAnchors` class and component initializer (`data-ulu-scroll-anchors`) for managing active states across multiple section targets and remote indicators.
   - Built with a single shared `IntersectionObserver`, direction-based entry resolution, sticky reading tracking across heading gaps, and fallback bounds scanning on quick scroll/refresh.
   - Decoupled target/remote architecture supporting declarative data attributes (`data-ulu-scroll-anchors-target`, `data-ulu-scroll-anchors-remote`), links, buttons, and steppers with opt-in ARIA support.
+- Core Logger Module (`js/core/logger.js`)
+  - **New Module**: Added zero-dependency `Logger` class and `LOG_LEVELS` map for leveled console output (`debug`, `info`, `warn`, `error`, `silent`).
+  - Supports global log level configuration via `updateSettings({ logLevel: "..." })` (defaults to `"warn"`).
+  - Supports per-instance overrides (`debug: true` or `level: "..."`) and helper methods for console groups (`group`, `groupCollapsed`, `groupEnd`) and `table`.
+  - Re-exported from core for library consumers building modular UI components.
+  - Migrated all UI and Core modules to `Logger`, replacing ad-hoc `console` statements and `ComponentInitializer.log`.
+  - Deprecated legacy `class-logger.js` in favor of `Logger`.
 
 ## 0.7.2
 

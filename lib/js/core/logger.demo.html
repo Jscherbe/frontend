@@ -1,0 +1,165 @@
+<!-- @ulu-demo
+  title: Interactive Console Logger
+  description: |
+    Test the leveled `Logger` class and dynamic `logLevel` settings. Open your browser Developer Tools Console (`F12` or `Cmd + Option + I`) to view formatted, namespaced console output in real time.
+-->
+<div class="card" style="margin-bottom: 2rem;">
+  <div class="card__body" style="padding: 1.5rem;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--theme-border, #e0e0e0);">
+      <div>
+        <label for="demo-logger-global-level" style="font-weight: 600; display: block; margin-bottom: 0.25rem;">Global Log Level:</label>
+        <span class="type-small" style="color: var(--theme-color-secondary, #666);">Calls <code>window.Ulu.updateSettings({ logLevel: ... })</code></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <select id="demo-logger-global-level" class="form-theme__select" style="min-width: 140px; padding: 0.4rem 0.75rem; border: 1px solid var(--theme-border, #ccc); border-radius: 4px;">
+          <option value="debug">debug (0)</option>
+          <option value="info">info (1)</option>
+          <option value="warn" selected>warn (2 - default)</option>
+          <option value="error">error (3)</option>
+          <option value="silent">silent (4)</option>
+        </select>
+        <span id="demo-logger-current-level" class="type-small" style="padding: 0.25rem 0.5rem; background: var(--theme-surface-variant, #f0f0f0); border-radius: 4px; font-family: monospace;">Current: warn</span>
+      </div>
+    </div>
+    <div style="margin-bottom: 1.5rem;">
+      <h4 class="h5" style="margin-top: 0; margin-bottom: 0.5rem;">Standard Logger Methods:</h4>
+      <p class="type-small" style="margin-bottom: 0.75rem; color: var(--theme-color-secondary, #666);">Output from instance <code>new window.Ulu.Logger("DemoModule")</code> using the active global log level:</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <button type="button" class="button button--small" id="demo-logger-btn-debug" style="border-left: 4px solid #8a8a8a;">logger.debug()</button>
+        <button type="button" class="button button--small" id="demo-logger-btn-info" style="border-left: 4px solid #0284c7;">logger.info()</button>
+        <button type="button" class="button button--small" id="demo-logger-btn-warn" style="border-left: 4px solid #f59e0b;">logger.warn()</button>
+        <button type="button" class="button button--small" id="demo-logger-btn-error" style="border-left: 4px solid #ef4444;">logger.error()</button>
+        <button type="button" class="button button--small button--secondary" id="demo-logger-btn-group">logger.groupCollapsed() &amp; table()</button>
+      </div>
+    </div>
+    <div style="margin-bottom: 1.5rem;">
+      <h4 class="h5" style="margin-top: 0; margin-bottom: 0.5rem;">Per-Instance Overrides:</h4>
+      <p class="type-small" style="margin-bottom: 0.75rem; color: var(--theme-color-secondary, #666);">Test instances configured with specific options:</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <button type="button" class="button button--small button--secondary" id="demo-logger-btn-forced-debug">Force Debug ({ debug: true })</button>
+        <button type="button" class="button button--small button--secondary" id="demo-logger-btn-custom-prefix">Custom Prefix ({ prefix: "APP:" })</button>
+        <button type="button" class="button button--small button--secondary" id="demo-logger-btn-strict-error">Strict Error Only ({ level: "error" })</button>
+      </div>
+    </div>
+    <div style="padding: 1rem; background: var(--theme-surface-variant, #f9f9f9); border: 1px solid var(--theme-border, #e5e5e5); border-radius: 6px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <span style="font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--theme-color-secondary, #666);">Console Output Activity</span>
+        <span class="type-small" style="color: var(--theme-color-secondary, #888);">Press F12 / Cmd+Opt+I to view the DevTools console</span>
+      </div>
+      <pre id="demo-logger-status" style="margin: 0; padding: 0.75rem; background: #1e1e1e; color: #4ade80; border-radius: 4px; font-size: 0.85rem; overflow-x: auto; white-space: pre-wrap;">Ready. Click any button above or select a log level to test console output.</pre>
+    </div>
+  </div>
+</div>
+<script>
+  addEventListener("DOMContentLoaded", () => {
+    const levelSelect = document.getElementById("demo-logger-global-level");
+    const levelBadge = document.getElementById("demo-logger-current-level");
+    const statusPre = document.getElementById("demo-logger-status");
+    const btnDebug = document.getElementById("demo-logger-btn-debug");
+    const btnInfo = document.getElementById("demo-logger-btn-info");
+    const btnWarn = document.getElementById("demo-logger-btn-warn");
+    const btnError = document.getElementById("demo-logger-btn-error");
+    const btnGroup = document.getElementById("demo-logger-btn-group");
+    const btnForcedDebug = document.getElementById("demo-logger-btn-forced-debug");
+    const btnCustomPrefix = document.getElementById("demo-logger-btn-custom-prefix");
+    const btnStrictError = document.getElementById("demo-logger-btn-strict-error");
+    const getUlu = () => window.Ulu || {};
+    const updateStatus = (action, willLog, details = "") => {
+      if (!statusPre) return;
+      const time = new Date().toLocaleTimeString();
+      const statusText = willLog ? "EMITTED TO CONSOLE" : "SUPPRESSED (below active level)";
+      const statusColor = willLog ? "#4ade80" : "#fca5a5";
+      statusPre.innerHTML = `[${ time }] ${ action }\nResult: <span style="color: ${ statusColor }; font-weight: bold;">${ statusText }</span>${ details ? "\n" + details : "" }`;
+    };
+    if (levelSelect) {
+      const ulu = getUlu();
+      const current = ulu.getSetting ? ulu.getSetting("logLevel") : "warn";
+      levelSelect.value = current || "warn";
+      if (levelBadge) {
+        levelBadge.textContent = `Current: ${ levelSelect.value }`;
+      }
+      levelSelect.addEventListener("change", (e) => {
+        const newLevel = e.target.value;
+        const { updateSettings } = getUlu();
+        if (updateSettings) {
+          updateSettings({ logLevel: newLevel });
+        }
+        if (levelBadge) {
+          levelBadge.textContent = `Current: ${ newLevel }`;
+        }
+        updateStatus(`updateSettings({ logLevel: "${ newLevel }" })`, true, `Global minimum level is now "${ newLevel }".`);
+        console.log(`[Demo UI] Global log level changed to: "${ newLevel }"`);
+      });
+    }
+    const defaultLogger = () => {
+      const { Logger } = getUlu();
+      return Logger ? new Logger("DemoModule") : null;
+    };
+    btnDebug?.addEventListener("click", () => {
+      const logger = defaultLogger();
+      if (!logger) return;
+      const should = logger.shouldLog("debug");
+      logger.debug("Debug event triggered", { timestamp: Date.now(), state: "active", count: 42 });
+      updateStatus("logger.debug(\"Debug event triggered\", { ... })", should);
+    });
+    btnInfo?.addEventListener("click", () => {
+      const logger = defaultLogger();
+      if (!logger) return;
+      const should = logger.shouldLog("info");
+      logger.info("Module initialized successfully", { version: "0.8.0", ready: true });
+      updateStatus("logger.info(\"Module initialized successfully\", { ... })", should);
+    });
+    btnWarn?.addEventListener("click", () => {
+      const logger = defaultLogger();
+      if (!logger) return;
+      const should = logger.shouldLog("warn");
+      logger.warn("Element width was 0px, falling back to viewport width", { width: 0, fallback: 1024 });
+      updateStatus("logger.warn(\"Element width was 0px...\", { ... })", should);
+    });
+    btnError?.addEventListener("click", () => {
+      const logger = defaultLogger();
+      if (!logger) return;
+      const should = logger.shouldLog("error");
+      logger.error("Required target element [data-target] not found in DOM", { selector: "[data-target]" });
+      updateStatus("logger.error(\"Required target element not found...\", { ... })", should);
+    });
+    btnGroup?.addEventListener("click", () => {
+      const logger = defaultLogger();
+      if (!logger) return;
+      const should = logger.shouldLog("debug");
+      logger.groupCollapsed("Observer Batch Execution (3 targets)");
+      logger.table([
+        { target: "#intro", intersecting: true, ratio: "0.85" },
+        { target: "#features", intersecting: false, ratio: "0.00" },
+        { target: "#contact", intersecting: false, ratio: "0.00" }
+      ]);
+      logger.debug("Active target resolved to #intro");
+      logger.groupEnd();
+      updateStatus("logger.groupCollapsed() + table() + groupEnd()", should, should ? "Check console for expandable group and table." : "Requires debug level to show group/table.");
+    });
+    btnForcedDebug?.addEventListener("click", () => {
+      const { Logger } = getUlu();
+      if (!Logger) return;
+      const forcedLogger = new Logger("ForcedDebugModule", { debug: true });
+      forcedLogger.debug("This debug message prints even if global level is warn/error!", { debug: true });
+      updateStatus("new Logger(\"ForcedDebugModule\", { debug: true }).debug(...)", true, "Instance has debug: true override.");
+    });
+    btnCustomPrefix?.addEventListener("click", () => {
+      const { Logger } = getUlu();
+      if (!Logger) return;
+      const customLogger = new Logger("Billing", { prefix: "APP:" });
+      customLogger.warn("Payment invoice pending approval", { invoiceId: "INV-9821" });
+      updateStatus("new Logger(\"Billing\", { prefix: \"APP:\" }).warn(...)", customLogger.shouldLog("warn"), "Prefix is formatted as APP:Billing:");
+    });
+    btnStrictError?.addEventListener("click", () => {
+      const { Logger } = getUlu();
+      if (!Logger) return;
+      const strictLogger = new Logger("StrictModule", { level: "error" });
+      const warnLogged = strictLogger.shouldLog("warn");
+      const errorLogged = strictLogger.shouldLog("error");
+      strictLogger.warn("This warning is suppressed by instance level: 'error'");
+      strictLogger.error("Critical: strict instance error logged!", { code: 500 });
+      updateStatus("strictLogger (level: 'error')", true, `logger.warn() was ${ warnLogged ? "logged" : "suppressed" }; logger.error() was ${ errorLogged ? "logged" : "suppressed" }.`);
+    });
+  });
+</script>

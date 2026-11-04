@@ -32,6 +32,8 @@ These exports originate from the `lib/js/core/` directory and provide the founda
 - `getSettings`
 - `getSetting`
 - `getUluEventName`
+- `LOG_LEVELS`
+- `Logger`
 - `updateSetting`
 - `updateSettings`
 - `wrapSettingString`

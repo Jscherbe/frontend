@@ -159,7 +159,8 @@ async function output() {
     fs.ensureDirSync(targetDir);
 
     const demoKey = moduleName;
-    const demos = cachedSnippets[demoKey] || [];
+    const baseKey = path.basename(moduleName);
+    const demos = cachedSnippets[demoKey] || cachedSnippets[baseKey] || [];
     
     const filename = `${ urlize(moduleName) }.md`;
     const filepath = path.resolve(path.join(targetDir, filename));

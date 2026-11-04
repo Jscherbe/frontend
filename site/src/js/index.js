@@ -9,8 +9,10 @@ import { init as initDocsToc } from "./docs-toc.js";
 window.Ulu = ulu;
 
 // Set options
-ulu.classLoggerSet({ debug: true });
-ulu.updateSetting("cssvarPrefix", "site");
+ulu.updateSettings({
+  logLevel: "warn",
+  cssvarPrefix: "site"
+});
 ulu.fontAwesomeConfigureIcons();
 
 // Init components

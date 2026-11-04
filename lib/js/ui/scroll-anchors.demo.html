@@ -3,12 +3,11 @@
   description: |
     Classic in-page navigation using standard `<a>` links matching section targets by their `href="#id"`. As you scroll through the viewport, the sticky `nav-strip` dynamically updates and maintains the active link state across content gaps without flickering or dead zones.
 -->
-<div data-ulu-scroll-anchors='{ 
+<div class="demo-scroll-box" data-ulu-scroll-anchors='{ 
     "rootSelector": "#demo-scroll-anchors-viewport-1",
     "snapOffset": 20
-  }' 
-  style="border: 1px solid #ccc; border-radius: 6px; overflow: hidden; background: #fff;">
-  <div style="position: sticky; top: 0; z-index: 10; background: #fafafa; border-bottom: 1px solid #ccc; padding: 0.5rem 1rem;">
+  }'>
+  <div class="demo-scroll-box__header">
     <nav class="nav-strip nav-strip--rule" aria-label="Demo In-Page Navigation">
       <ul class="nav-strip__list">
         <li class="nav-strip__item">
@@ -26,23 +25,23 @@
       </ul>
     </nav>
   </div>
-  <div id="demo-scroll-anchors-viewport-1" style="height: 320px; overflow-y: auto; padding: 1.5rem; scroll-behavior: smooth;">
-    <section id="demo-anchors-intro" data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+  <div id="demo-scroll-anchors-viewport-1" class="demo-scroll-box__viewport">
+    <section id="demo-anchors-intro" class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4" style="margin-top: 0;">1. Introduction</h4>
       <p>Scroll down through this box. As sections cross the reading threshold (20% from the top), the corresponding remote navigation item above automatically becomes active.</p>
       <p>Because ScrollAnchors tracks reading position continuously, the active state remains on Section 1 even while scrolling past long blocks of intermediate text and paragraphs.</p>
     </section>
-    <section id="demo-anchors-features" data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+    <section id="demo-anchors-features" class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4">2. Key Features</h4>
       <p>Unlike independent scroll triggers, ScrollAnchors utilizes a single unified IntersectionObserver. Multiple entries passing through the threshold are sorted by scroll direction.</p>
       <p>Scrolling downward prioritizes the latest section entered, while scrolling upward reactivates the previous section as it returns into view.</p>
     </section>
-    <section id="demo-anchors-engine" data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+    <section id="demo-anchors-engine" class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4">3. Observer Engine &amp; Fallbacks</h4>
       <p>If a user drags the scrollbar rapidly or jumps across multiple sections, a debounced boundary check immediately determines the highest section above the threshold.</p>
       <p>This guarantees the active state never gets lost or falls into an empty dead zone between headings.</p>
     </section>
-    <section id="demo-anchors-conclusion" data-ulu-scroll-anchors-target style="padding-bottom: 18rem;">
+    <section id="demo-anchors-conclusion" class="demo-scroll-box__section demo-scroll-box__section--last" data-ulu-scroll-anchors-target>
       <h4 class="h4">4. Conclusion &amp; Edge Handling</h4>
       <p>By default, the final section stays active when reaching the bottom of the content. You can optionally configure <code>deactivateLastItem: true</code> if you wish for it to deactivate upon leaving the viewport.</p>
     </section>
@@ -54,32 +53,31 @@
   description: |
     Shows that remotes are not limited to anchor links. Remote indicators can be `<button>` elements matching target sections via `data-ulu-scroll-anchors-remote="[target-id]"`. Clicking any button smoothly scrolls the viewport to that step without altering the browser URL hash.
 -->
-<div data-ulu-scroll-anchors='{ 
+<div class="demo-scroll-box" data-ulu-scroll-anchors='{ 
     "rootSelector": "#demo-scroll-anchors-viewport-2",
     "snapOffset": 20
-  }' 
-  style="border: 1px solid #ccc; border-radius: 6px; overflow: hidden; background: #fff;">
-  <div style="position: sticky; top: 0; z-index: 10; background: #fafafa; border-bottom: 1px solid #ccc; padding: 0.75rem 1rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+  }'>
+  <div class="demo-scroll-box__header">
     <strong style="font-size: 0.85rem; margin-right: 0.25rem;">Steps:</strong>
     <button type="button" class="button button--small is-active" data-ulu-scroll-anchors-remote="demo-step-account">1. Account Details</button>
     <button type="button" class="button button--small" data-ulu-scroll-anchors-remote="demo-step-profile">2. Profile Setup</button>
     <button type="button" class="button button--small" data-ulu-scroll-anchors-remote="demo-step-preferences">3. Preferences</button>
     <button type="button" class="button button--small" data-ulu-scroll-anchors-remote="demo-step-confirm">4. Confirmation</button>
   </div>
-  <div id="demo-scroll-anchors-viewport-2" style="height: 320px; overflow-y: auto; padding: 1.5rem; scroll-behavior: smooth;">
-    <section id="demo-step-account" data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+  <div id="demo-scroll-anchors-viewport-2" class="demo-scroll-box__viewport">
+    <section id="demo-step-account" class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4" style="margin-top: 0;">Step 1: Account Details</h4>
       <p>Scroll down or click any of the step buttons above. Because remotes use <code>data-ulu-scroll-anchors-remote="[target-id]"</code>, these buttons have no <code>href</code> and do not alter the URL hash.</p>
     </section>
-    <section id="demo-step-profile" data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+    <section id="demo-step-profile" class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4">Step 2: Profile Setup</h4>
       <p>The buttons above automatically receive the <code>is-active</code> class as each step scrolls into the reading threshold.</p>
     </section>
-    <section id="demo-step-preferences" data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+    <section id="demo-step-preferences" class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4">Step 3: Preferences</h4>
       <p>Clicking any button triggers smooth in-container scrolling directly to that specific section, keeping the active step button in perfect sync.</p>
     </section>
-    <section id="demo-step-confirm" data-ulu-scroll-anchors-target style="padding-bottom: 18rem;">
+    <section id="demo-step-confirm" class="demo-scroll-box__section demo-scroll-box__section--last" data-ulu-scroll-anchors-target>
       <h4 class="h4">Step 4: Confirmation</h4>
       <p>The final step remains active upon reaching the bottom of the content flow.</p>
     </section>
@@ -91,32 +89,31 @@
   description: |
     Demonstrates remotes synchronized with targets purely by their 1-to-1 document order (no IDs and no `href` attributes required). As cards scroll through the viewport, the corresponding dot indicator automatically highlights.
 -->
-<div data-ulu-scroll-anchors='{ 
+<div class="demo-scroll-box" data-ulu-scroll-anchors='{ 
     "rootSelector": "#demo-scroll-anchors-viewport-3",
     "snapOffset": 25
-  }' 
-  style="border: 1px solid #ccc; border-radius: 6px; overflow: hidden; background: #fff;">
-  <div style="position: sticky; top: 0; z-index: 10; display: flex; gap: 0.75rem; justify-content: center; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #ccc; background: #fafafa;">
+  }'>
+  <div class="demo-scroll-box__header demo-scroll-box__header--center">
     <span class="type-small type-light" style="margin-right: 0.25rem;">Active Panel:</span>
-    <button type="button" class="button button--small button--icon is-active" data-ulu-scroll-anchors-remote aria-label="Panel 1" style="border-radius: 50%; width: 24px; height: 24px; padding: 0; min-width: 0; font-size: 0.7rem;">1</button>
-    <button type="button" class="button button--small button--icon" data-ulu-scroll-anchors-remote aria-label="Panel 2" style="border-radius: 50%; width: 24px; height: 24px; padding: 0; min-width: 0; font-size: 0.7rem;">2</button>
-    <button type="button" class="button button--small button--icon" data-ulu-scroll-anchors-remote aria-label="Panel 3" style="border-radius: 50%; width: 24px; height: 24px; padding: 0; min-width: 0; font-size: 0.7rem;">3</button>
-    <button type="button" class="button button--small button--icon" data-ulu-scroll-anchors-remote aria-label="Panel 4" style="border-radius: 50%; width: 24px; height: 24px; padding: 0; min-width: 0; font-size: 0.7rem;">4</button>
+    <button type="button" class="button button--small button--icon demo-scroll-box__dot is-active" data-ulu-scroll-anchors-remote aria-label="Panel 1">1</button>
+    <button type="button" class="button button--small button--icon demo-scroll-box__dot" data-ulu-scroll-anchors-remote aria-label="Panel 2">2</button>
+    <button type="button" class="button button--small button--icon demo-scroll-box__dot" data-ulu-scroll-anchors-remote aria-label="Panel 3">3</button>
+    <button type="button" class="button button--small button--icon demo-scroll-box__dot" data-ulu-scroll-anchors-remote aria-label="Panel 4">4</button>
   </div>
-  <div id="demo-scroll-anchors-viewport-3" style="height: 320px; overflow-y: auto; padding: 1.5rem; scroll-behavior: smooth;">
-    <section data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+  <div id="demo-scroll-anchors-viewport-3" class="demo-scroll-box__viewport">
+    <section class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4" style="margin-top: 0;">Panel 1: Zero-Config Indexing</h4>
       <p>Neither these panels nor the dot buttons above have IDs or href attributes. ScrollAnchors automatically maps remotes to targets 1-to-1 based on their position in the DOM.</p>
     </section>
-    <section data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+    <section class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4">Panel 2: Pager &amp; Carousel Dots</h4>
       <p>This pattern is ideal for card streams, image sliders, or pagination indicators where assigning unique IDs to every item is unnecessary.</p>
     </section>
-    <section data-ulu-scroll-anchors-target style="padding-bottom: 8rem;">
+    <section class="demo-scroll-box__section" data-ulu-scroll-anchors-target>
       <h4 class="h4">Panel 3: Interactive Clicking</h4>
       <p>Clicking any dot indicator above automatically resolves its positional index and smoothly scrolls the container directly to that panel.</p>
     </section>
-    <section data-ulu-scroll-anchors-target style="padding-bottom: 18rem;">
+    <section class="demo-scroll-box__section demo-scroll-box__section--last" data-ulu-scroll-anchors-target>
       <h4 class="h4">Panel 4: Wrap-Up</h4>
       <p>Works seamlessly in bounded scroll containers or full document viewports with identical zero-config semantics.</p>
     </section>
