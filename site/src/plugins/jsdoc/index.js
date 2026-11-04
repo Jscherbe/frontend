@@ -174,8 +174,7 @@ async function output() {
 function outputTemplate(moduleName, pageTitle, content, demos = []) {
   const key = urlize(moduleName);
   const layout = "sassdoc";
-  const toc = false;
-  const tocInline = true;
+  const toc = true;
 
   if (demos.length > 0) {
     const tabDemosId = `tab-${ key }-demos`;
@@ -190,7 +189,6 @@ function outputTemplate(moduleName, pageTitle, content, demos = []) {
 title: ${ pageTitle }
 layout: ${ layout }
 toc: ${ toc }
-tocInline: ${ tocInline }
 ---
 <div class="api-docs">
   <div class="api-docs__tabs tabs tabs--full-width">
@@ -200,34 +198,18 @@ tocInline: ${ tocInline }
         <button class="tabs__tab" role="tab" id="${ tabApiId }" aria-selected="false" aria-controls="${ panelApiId }">JS API</button>
       </div>
     </div>
-    <div role="tabpanel" id="${ panelDemosId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--demos" aria-labelledby="${ tabDemosId }">
-{% capture demosHtml %}
+    <div role="tabpanel" id="${ panelDemosId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--demos" data-docs-toc-context aria-labelledby="${ tabDemosId }">
+      <div class="api-docs__demos">
 {% renderTemplate "njk" %}
 ${ demosMarkup }
 {% endrenderTemplate %}
-{% endcapture %}
-      <div class="api-docs__toc container-fit">
-        <div class="page-toc page-toc--inline margin-bottom-large">
-          {{ demosHtml | toc }}
-        </div>
-      </div>
-      <div class="api-docs__demos">
-        {{ demosHtml }}
       </div>
     </div>
-    <div role="tabpanel" id="${ panelApiId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--api" aria-labelledby="${ tabApiId }" hidden>
-{% capture apiHtml %}
+    <div role="tabpanel" id="${ panelApiId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--api" data-docs-toc-context aria-labelledby="${ tabApiId }" hidden>
+      <div class="api-docs__content wysiwyg container-fit">
 {% renderTemplate "md" %}
 ${ content }
 {% endrenderTemplate %}
-{% endcapture %}
-      <div class="api-docs__toc container-fit">
-        <div class="page-toc page-toc--inline margin-bottom-large">
-          {{ apiHtml | toc }}
-        </div>
-      </div>
-      <div class="api-docs__content wysiwyg container-fit">
-        {{ apiHtml }}
       </div>
     </div>
   </div>
@@ -240,22 +222,13 @@ ${ content }
 title: ${ pageTitle }
 layout: ${ layout }
 toc: ${ toc }
-tocInline: ${ tocInline }
 ---
-<div class="api-docs">
+<div class="api-docs" data-docs-toc-context>
   <div class="api-docs__no-tabs container-fit">
-{% capture apiHtml %}
+    <div class="api-docs__content wysiwyg">
 {% renderTemplate "md" %}
 ${ content }
 {% endrenderTemplate %}
-{% endcapture %}
-    <div class="api-docs__toc">
-      <div class="page-toc page-toc--inline">
-        {{ apiHtml | toc }}
-      </div>
-    </div>
-    <div class="api-docs__content wysiwyg">
-      {{ apiHtml }}
     </div>
   </div>
 </div>

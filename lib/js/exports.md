@@ -83,6 +83,10 @@ These exports originate from the `lib/js/ui/` directory.
 - `proxyClickSetDefaults`
 - `proxyClickSetupProxy`
 - `Resizer`
+- `ScrollAnchors`
+- `scrollAnchorsDefaults`
+- `scrollAnchorsInit`
+- `scrollAnchorsInitializer`
 - `scrollSliderInit`
 - `scrollSliderInitializer`
 - `Scrollpoint`

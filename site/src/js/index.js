@@ -3,6 +3,7 @@ import * as ulu from "@Lib/js/index.js";
 import { init as initListGrid, setConfig as setConfigListGrid } from "./list-grid-switcher.js";
 import { init as initLiveDemo } from "./live-demo.js";
 import { init as initDataCopyContent } from "./data-copy-content.js";
+import { init as initDocsToc } from "./docs-toc.js";
 
 // Add global (so we use it in demos)
 window.Ulu = ulu;
@@ -22,6 +23,7 @@ ulu.modalBuilderInit();
 ulu.dialogInit();
 ulu.proxyClickInit();
 ulu.scrollpointInit();
+ulu.scrollAnchorsInit();
 ulu.printInit();
 ulu.printDetailsInit();
 ulu.scrollSliderInit();
@@ -50,6 +52,7 @@ setConfigListGrid({
 initListGrid();
 initLiveDemo();
 initDataCopyContent();
+initDocsToc();
 
 const handleHashJump = (hash) => {
   if (!hash) {

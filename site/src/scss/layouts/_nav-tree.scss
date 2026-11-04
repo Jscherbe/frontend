@@ -63,6 +63,9 @@ $item-margin-y: 3px;
   margin-top: 1rem;
   padding-bottom: 0.2em;
 }
+.nav-tree__item:has(> .nav-tree) > .nav-tree__link {
+  font-weight: bold;
+}
 .nav-tree__toggle-icon {
   margin-left: auto;
   width: 1em;

@@ -9,9 +9,12 @@
   - Exposed direct core mixins: `form.input-text()`, `form.select()`, `form.textarea()`, `form.checkbox()`, `form.radio()`, allowing standalone controls to be styled without `.form-theme` wrapper.
   - To prevent style conflicts on custom checkbox elements (like `.switch`), default checkboxes/radios inside `.form-theme` are now scoped to wrapper classes (`.form-theme__item--checkbox` / `.form-theme__item--radio` / `.form-theme__checkbox-wrapper`) or direct classes (`.form-theme__checkbox`).
   - Added `.form-theme--auto` modifier class to restore automatic, unscoped checkbox/radio styling container-wide.
-
 - Switch Component (`scss/component/_switch.scss`, `js/ui/switch.js`)
   - **New Component**: Added independent switch toggle and segmented switch group component.
+- ScrollAnchors Component (`js/ui/scroll-anchors.js`)
+  - **New Component**: Added `ScrollAnchors` class and component initializer (`data-ulu-scroll-anchors`) for managing active states across multiple section targets and remote indicators.
+  - Built with a single shared `IntersectionObserver`, direction-based entry resolution, sticky reading tracking across heading gaps, and fallback bounds scanning on quick scroll/refresh.
+  - Decoupled target/remote architecture supporting declarative data attributes (`data-ulu-scroll-anchors-target`, `data-ulu-scroll-anchors-remote`), links, buttons, and steppers with opt-in ARIA support.
 
 ## 0.7.2
 

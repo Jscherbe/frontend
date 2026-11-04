@@ -94,8 +94,7 @@ const commonConfig = {
       // Add eleventy layout 
       data?.pages?.forEach(page => {
         page.frontmatter.layout = "sassdoc";
-        page.frontmatter.toc = false;
-        page.frontmatter.tocInline = true;
+        page.frontmatter.toc = true;
         
         const groupName = page.frontmatter.sassdocGroupName || page.groupName;
         const groupItems = data.groups?.[groupName];
@@ -240,10 +239,9 @@ function writeCategoryIndexPages() {
     const title = cat.charAt(0).toUpperCase() + cat.slice(1);
     const intro = getCategoryIntro(cat);
     const content = `---
-title: ${title}
+title: ${ title }
 layout: sassdoc
-toc: false
-tocInline: true
+toc: true
 ---
 
 <div class="api-docs">

@@ -3,15 +3,16 @@
 
 // $z-index: ulu.layout-get("z-index-fixed") - 2; 
 $sidebar-width: 18rem;
+$header-height: 4.5rem;
 
 .page {
   background-color: ulu.cssvar-use("color-background");
   display: grid;
   grid-template-areas: 
-    "header header header"
-    "sidebar body toc"
-    "footer footer footer";
-  grid-template-columns: $sidebar-width minmax(0, 1fr) minmax(0, 15rem);
+    "header header"
+    "sidebar body"
+    "footer footer";
+  grid-template-columns: $sidebar-width minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
   transition: grid-template-columns 0.2s ease;
@@ -27,41 +28,26 @@ $sidebar-width: 18rem;
   }
 }
 
-.page--toc-inline {
-  grid-template-areas: 
-    "header header"
-    "sidebar toc"
-    "sidebar body"
-    "footer footer";
-  grid-template-columns: $sidebar-width minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr auto;
-}
-
 .page--sidebar-collapsed {
-  grid-template-columns: 0px minmax(0, 1fr) minmax(0, 15rem);
+  grid-template-columns: 0px minmax(0, 1fr);
   .page__sidebar {
     visibility: hidden;
     pointer-events: none;
-  }
-  &.page--toc-inline {
-    grid-template-columns: 0px minmax(0, 1fr);
+    overflow: hidden;
   }
 }
 
 .page--no-sidebar {
-  grid-template-columns: 0px minmax(0, 1fr) minmax(0, 15rem);
+  grid-template-columns: 0px minmax(0, 1fr);
   .page__sidebar {
     display: none;
-  }
-  &.page--toc-inline {
-    grid-template-columns: 0px minmax(0, 1fr);
   }
 }
 
 .site-sidebar-toggle {
   position: fixed;
-  top: 1rem;
-  left: calc(#{$sidebar-width} + 1.25rem);
+  top: calc(#{ $header-height } + 0.75rem);
+  left: calc(#{ $sidebar-width } + 1.25rem);
   z-index: 999;
   transition: left 0.2s ease;
   
@@ -73,19 +59,17 @@ $sidebar-width: 18rem;
     display: none;
   }
 }
-.page__sidebar,
-.page__toc {
-  height: 100vh;
+.page__sidebar {
+  height: calc(100vh - #{ $header-height });
   position: sticky;
-  top: 0;
+  top: $header-height;
   overflow-y: auto;
+  grid-area: sidebar;
+  background-color: ulu.cssvar-use("color-header-background");
+  min-width: 0;
   @media print {
     display: none !important;
   }
-}
-.page__sidebar {
-  grid-area: sidebar;
-  background-color: ulu.cssvar-use("color-header-background");
 }
 .page__header {
   grid-area: header;
@@ -106,18 +90,8 @@ $sidebar-width: 18rem;
 .page__body {
   grid-area: body;
 }
-.page__toc {
-  grid-area: toc;
-  @include ulu.breakpoint-max("medium") {
-    height: auto;
-    position: static;
-  }
-}
 .page__body-top {
   padding-top: 6rem;
-  .page--toc-inline & {
-    padding-top: 3rem;
-  }
   @include ulu.breakpoint-max("small") {
     padding-top: 3rem;
   }

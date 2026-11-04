@@ -78,16 +78,8 @@ export default async function(eleventyConfig) {
     toHtml: {
       formatLink: menuLinkFormatter,
       formatToggle: menuToggleFormatter,
-      shouldCollapseNode({ node, depth }) {
-        const demoPage = node.url.startsWith("/demos/");
-        if (demoPage) {
-          return depth < 2;
-        }
-        const isComponentCategory = node.url.startsWith("/sass/components/") && node.url.split("/").length === 5;
-        if (isComponentCategory) {
-          return false;
-        }
-        return true;
+      shouldCollapseNode() {
+        return false;
       }
     }
   }); 
