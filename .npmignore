@@ -7,4 +7,8 @@ site/
 
 jsdoc.json
 vite.config.js
+vitest.config.js
 tsconfig.json
+tests/
+lib/js/**/*.test.js
+lib/js/**/*.tests.js

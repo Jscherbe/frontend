@@ -1,6 +1,10 @@
 {
   "include": ["./lib/js/**/*"],
-  "exclude" : ["lib/js/deprecated"],
+  "exclude" : [
+    "lib/js/deprecated",
+    "lib/js/**/*.test.js",
+    "lib/js/**/*.tests.js"
+  ],
   "compilerOptions": {
     "skipLibCheck" : true,
     "allowJs": true,
