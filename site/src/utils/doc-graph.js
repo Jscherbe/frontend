@@ -1,0 +1,910 @@
+import fs from "fs-extra";
+import path from "path";
+import yaml from "yaml";
+import { urlize } from "@ulu/utils/string.js";
+import { when } from "@ulu/utils/templating.js";
+
+const libDir = path.resolve("./lib/");
+const scssDir = path.resolve("./lib/scss/");
+const jsDir = path.resolve("./lib/js/");
+
+/**
+ * Strips the minimum common indentation from a string
+ * @param {String} str
+ * @returns {String}
+ */
+export function stripIndent(str) {
+  const match = str.match(/^[ \t]*(?=\S)/gm);
+  if (!match) return str;
+  const indent = Math.min(...match.map(x => x.length));
+  const re = new RegExp(`^[ \\t]{${ indent }}`, "gm");
+  return indent > 0 ? str.replace(re, "") : str;
+}
+
+/**
+ * Formats a hyphenated module or component slug into a human-readable title
+ * @param {String} str
+ * @returns {String}
+ */
+export function formatTitle(str) {
+  const abbreviations = {
+    "ui": "UI",
+    "css": "CSS",
+    "js": "JS",
+    "api": "API",
+    "scss": "SCSS",
+    "html": "HTML",
+    "id": "ID",
+    "dom": "DOM",
+    "iframe": "Iframe"
+  };
+  return str.split("-").map(word => {
+    const lower = word.toLowerCase();
+    if (abbreviations[lower]) {
+      return abbreviations[lower];
+    }
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  }).join(" ");
+}
+
+/**
+ * Parses YAML frontmatter and markdown content from a markdown string
+ * @param {String} rawContent
+ * @returns {Object} { frontmatter, content }
+ */
+export function parseFrontmatter(rawContent) {
+  const match = rawContent.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!match) {
+    return {
+      frontmatter: {},
+      content: rawContent.trim()
+    };
+  }
+  let frontmatter = {};
+  try {
+    frontmatter = yaml.parse(match[1]) || {};
+  } catch (err) {
+    console.error("Error parsing markdown frontmatter:", err);
+  }
+  return {
+    frontmatter,
+    content: match[2].trim()
+  };
+}
+
+/**
+ * Resolves the documentation URL and category info for an SCSS file
+ * @param {String} filePath Absolute or relative path to the SCSS file
+ * @returns {Object}
+ */
+export function getScssFileMeta(filePath) {
+  const absPath = path.resolve(filePath);
+  const relToScss = path.relative(scssDir, absPath).replace(/\\/g, "/");
+  const parts = relToScss.split("/");
+  const baseName = path.basename(absPath).replace(/\.(demo\.html|scss|md)$/, "").replace(/^_/, "");
+  const slug = urlize(baseName);
+
+  if (parts[0] === "components" && parts.length >= 3) {
+    const subCategory = parts[1];
+    return {
+      name: baseName,
+      slug,
+      title: formatTitle(baseName),
+      section: "components",
+      subCategory,
+      relPath: relToScss,
+      key: `components/${ subCategory }/${ baseName }`,
+      url: `/sass/components/${ subCategory }/${ slug }/`
+    };
+  }
+  if (parts[0] === "base") {
+    return {
+      name: baseName,
+      slug,
+      title: formatTitle(baseName),
+      section: "base",
+      subCategory: null,
+      relPath: relToScss,
+      key: `base/${ baseName }`,
+      url: `/sass/base/${ slug }/`
+    };
+  }
+  if (parts[0] === "helpers") {
+    return {
+      name: baseName,
+      slug,
+      title: formatTitle(baseName),
+      section: "helpers",
+      subCategory: null,
+      relPath: relToScss,
+      key: `helpers/${ baseName }`,
+      url: `/sass/helpers/${ slug }/`
+    };
+  }
+  return {
+    name: baseName,
+    slug,
+    title: formatTitle(baseName),
+    section: "core",
+    subCategory: null,
+    relPath: relToScss,
+    key: `core/${ baseName }`,
+    url: `/sass/core/${ slug }/`
+  };
+}
+
+/**
+ * Scans JS barrel files (core/index.js, ui/index.js, utils/index.js) and module files
+ * to build a complete map of JS modules, their public @ulu/frontend exports, and data-* attributes.
+ * @returns {Object} Map of moduleName -> moduleInfo
+ */
+export function buildJsModulesIndex() {
+  const categories = ["core", "ui", "utils"];
+  const modules = {};
+
+  for (const category of categories) {
+    const catDir = path.join(jsDir, category);
+    if (!fs.existsSync(catDir)) continue;
+
+    // 1. Parse barrel index.js for public re-exports
+    const barrelPath = path.join(catDir, "index.js");
+    const barrelExportsByFile = {};
+
+    if (fs.existsSync(barrelPath)) {
+      const barrelContent = fs.readFileSync(barrelPath, "utf-8");
+      const exportRegex = /export\s*\{([\s\S]*?)\}\s*from\s*["']\.\/([^"']+)\.js["']/g;
+      let match;
+      while ((match = exportRegex.exec(barrelContent)) !== null) {
+        const specifiersRaw = match[1];
+        const fileSlug = match[2];
+        if (!barrelExportsByFile[fileSlug]) {
+          barrelExportsByFile[fileSlug] = [];
+        }
+        const specifiers = specifiersRaw
+          .split(",")
+          .map(s => s.replace(/\/\/.*$/gm, "").trim())
+          .filter(Boolean);
+
+        for (const spec of specifiers) {
+          const asMatch = spec.match(/^(\S+)\s+as\s+(\S+)$/);
+          if (asMatch) {
+            barrelExportsByFile[fileSlug].push({
+              internalName: asMatch[1],
+              publicName: asMatch[2]
+            });
+          } else {
+            barrelExportsByFile[fileSlug].push({
+              internalName: spec,
+              publicName: spec
+            });
+          }
+        }
+      }
+    }
+
+    // 2. Scan all .js source files in category directory
+    const files = fs.readdirSync(catDir).filter(
+      f => f.endsWith(".js") && !f.endsWith(".test.js") && f !== "index.js"
+    );
+
+    for (const file of files) {
+      const moduleName = path.basename(file, ".js");
+      const filePath = path.join(catDir, file);
+      const source = fs.readFileSync(filePath, "utf-8");
+      const exportsList = barrelExportsByFile[moduleName] || [];
+      const exportMap = {};
+      exportsList.forEach(e => {
+        exportMap[e.internalName] = e.publicName;
+      });
+
+      const initEntry = exportsList.find(e => e.internalName === "init");
+      const defaultsEntry = exportsList.find(e => e.internalName === "defaults");
+      const setDefaultsEntry = exportsList.find(e => e.internalName === "setDefaults");
+      const classEntry = exportsList.find(e => /^[A-Z]/.test(e.publicName) && e.publicName !== "LOG_LEVELS");
+
+      // Extract base data attributes
+      const baseAttributes = new Set();
+      const knownAttributes = new Set();
+
+      const baseAttrRegex = /baseAttribute\s*[:=]\s*["']([^"']+)["']/g;
+      let attrMatch;
+      while ((attrMatch = baseAttrRegex.exec(source)) !== null) {
+        baseAttributes.add(attrMatch[1]);
+        knownAttributes.add(attrMatch[1]);
+      }
+
+      // Check for explicit data-ulu-* strings in the file
+      const literalAttrRegex = /["'](\[?(?:data-ulu-[a-z0-9-]+|data-grid(?:-item)?)\]?)["']/g;
+      while ((attrMatch = literalAttrRegex.exec(source)) !== null) {
+        const cleaned = attrMatch[1].replace(/^\[|\]$/g, "");
+        if (cleaned.endsWith("-init") || cleaned.endsWith("-child-init")) continue;
+        knownAttributes.add(cleaned);
+        if (baseAttributes.size === 0) {
+          // Derive base prefix for modules like programmatic-modal or print-details
+          const derived = cleaned
+            .replace(/-(trigger|opened|close|content|arrow|target|remote|source|state)$/, "");
+          baseAttributes.add(derived);
+        }
+      }
+
+      // Check initializer.getAttribute("...") / initializer.attributeSelector("...") / key: "..."
+      const baseArr = Array.from(baseAttributes);
+      if (baseArr.length > 0) {
+        const primaryBase = baseArr[0];
+        const subKeyRegex = /(?:getAttribute|attributeSelector)\(\s*["']([a-z0-9-]+)["']\s*\)|key\s*:\s*["']([a-z0-9-]+)["']/g;
+        while ((attrMatch = subKeyRegex.exec(source)) !== null) {
+          const subKey = attrMatch[1] || attrMatch[2];
+          if (subKey && subKey !== "init") {
+            knownAttributes.add(`${ primaryBase }-${ subKey }`);
+          }
+        }
+      }
+
+      // Load optional colocated .md prose for this JS module
+      const mdPath = path.join(catDir, `${ moduleName }.md`);
+      let prose = null;
+      if (fs.existsSync(mdPath)) {
+        prose = parseFrontmatter(fs.readFileSync(mdPath, "utf-8"));
+      }
+
+      modules[moduleName] = {
+        name: moduleName,
+        slug: urlize(moduleName),
+        title: prose?.frontmatter?.title || formatTitle(moduleName),
+        category,
+        url: `/javascript/${ category }/${ urlize(moduleName) }/`,
+        filePath,
+        relPath: path.relative(libDir, filePath).replace(/\\/g, "/"),
+        exports: exportsList,
+        exportMap,
+        publicExports: exportsList.map(e => e.publicName),
+        initExport: initEntry ? initEntry.publicName : null,
+        classExport: classEntry ? classEntry.publicName : null,
+        defaultsExport: defaultsEntry ? defaultsEntry.publicName : null,
+        setDefaultsExport: setDefaultsEntry ? setDefaultsEntry.publicName : null,
+        baseAttributes: Array.from(baseAttributes),
+        knownAttributes: Array.from(knownAttributes),
+        prose,
+        usedInScss: [],
+        relatedScssNames: new Set(prose?.frontmatter?.relatedScss || [])
+      };
+    }
+  }
+
+  return modules;
+}
+
+/**
+ * Detects which JS modules are referenced by data-* attributes in an HTML snippet
+ * or explicitly listed in relatedJs metadata.
+ * @param {String} html
+ * @param {Object} jsModules Map from buildJsModulesIndex()
+ * @param {Array<String>} [explicitRelatedJs=[]]
+ * @returns {Array<Object>}
+ */
+export function detectJsModulesInHtml(html, jsModules, explicitRelatedJs = []) {
+  const matchedByModule = new Map();
+
+  // Add explicit relatedJs first
+  for (const modName of explicitRelatedJs) {
+    const mod = jsModules[modName];
+    if (mod) {
+      matchedByModule.set(mod.name, {
+        module: mod,
+        matchedAttributes: new Set(mod.baseAttributes)
+      });
+    }
+  }
+
+  if (html) {
+    // Build prefix list sorted by length descending so more specific prefixes match first
+    const prefixEntries = [];
+    for (const mod of Object.values(jsModules)) {
+      for (const baseAttr of mod.baseAttributes) {
+        prefixEntries.push({ baseAttr, mod });
+      }
+    }
+    prefixEntries.sort((a, b) => b.baseAttr.length - a.baseAttr.length);
+
+    // Match data-* attributes in HTML
+    const attrRegex = /\b(data-(?:ulu-[a-z0-9-]+|grid(?:-item)?))\b/g;
+    let match;
+    while ((match = attrRegex.exec(html)) !== null) {
+      const attr = match[1];
+      const found = prefixEntries.find(
+        entry => attr === entry.baseAttr || attr.startsWith(`${ entry.baseAttr }-`)
+      );
+      if (found) {
+        if (!matchedByModule.has(found.mod.name)) {
+          matchedByModule.set(found.mod.name, {
+            module: found.mod,
+            matchedAttributes: new Set()
+          });
+        }
+        matchedByModule.get(found.mod.name).matchedAttributes.add(attr);
+      }
+    }
+  }
+
+  return Array.from(matchedByModule.values()).map(({ module: mod, matchedAttributes }) => ({
+    name: mod.name,
+    title: mod.title,
+    category: mod.category,
+    url: mod.url,
+    initExport: mod.initExport,
+    classExport: mod.classExport,
+    publicExports: mod.publicExports,
+    matchedAttributes: Array.from(matchedAttributes)
+  }));
+}
+
+/**
+ * Finds and parses a colocated .md prose file for a given SCSS or JS source file
+ * @param {String} sourceFilePath
+ * @returns {Object|null}
+ */
+export function getColocatedProseForFile(sourceFilePath) {
+  if (!sourceFilePath) return null;
+  const dir = path.dirname(sourceFilePath);
+  const base = path.basename(sourceFilePath).replace(/\.(scss|js|demo\.html)$/, "");
+  const cleanBase = base.replace(/^_/, "");
+
+  const candidates = [
+    path.join(dir, `${ base }.md`),
+    path.join(dir, `_${ cleanBase }.md`),
+    path.join(dir, `${ cleanBase }.md`)
+  ];
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      const raw = fs.readFileSync(candidate, "utf-8");
+      return {
+        filePath: candidate,
+        ...parseFrontmatter(raw)
+      };
+    }
+  }
+  return null;
+}
+
+let cachedGraph = null;
+
+/**
+ * Builds (or returns cached) unified documentation graph connecting
+ * SCSS components, JS modules, colocated .demo.html snippets, and colocated .md prose.
+ * @param {Boolean} [forceRefresh=false]
+ * @returns {Object}
+ */
+export function getDocGraph(forceRefresh = false) {
+  if (cachedGraph && !forceRefresh) {
+    return cachedGraph;
+  }
+
+  const jsModules = buildJsModulesIndex();
+  const snippetsByName = {};
+  const scssSnippetsByRelPath = {};
+  const jsSnippetsByName = {};
+  const scssProseByRelPath = {};
+  const scssMetaByName = {};
+
+  // Scan all files in lib/ for .demo.html and colocated .md files
+  const walk = (dir) => {
+    let results = [];
+    if (!fs.existsSync(dir)) return results;
+    for (const entry of fs.readdirSync(dir)) {
+      const fullPath = path.join(dir, entry);
+      const stat = fs.statSync(fullPath);
+      if (stat.isDirectory()) {
+        results = results.concat(walk(fullPath));
+      } else {
+        results.push(fullPath);
+      }
+    }
+    return results;
+  };
+
+  const allLibFiles = walk(libDir);
+
+  // 1. Index SCSS files and their colocated .md prose
+  for (const filePath of allLibFiles) {
+    if (filePath.startsWith(scssDir) && filePath.endsWith(".scss")) {
+      const base = path.basename(filePath, ".scss");
+      if (base === "_index") continue;
+      const meta = getScssFileMeta(filePath);
+      const prose = getColocatedProseForFile(filePath);
+      meta.prose = prose;
+      meta.filePath = filePath;
+
+      // Prefer components over core/base/helpers when looking up by short name
+      if (!scssMetaByName[meta.name] || meta.section === "components") {
+        scssMetaByName[meta.name] = meta;
+      }
+      if (prose) {
+        scssProseByRelPath[meta.relPath] = prose;
+        const explicitJs = prose.frontmatter?.relatedJs || [];
+        for (const jsName of explicitJs) {
+          if (jsModules[jsName]) {
+            jsModules[jsName].relatedScssNames.add(meta.name);
+            const alreadyLinked = jsModules[jsName].usedInScss.some(u => u.url === meta.url);
+            if (!alreadyLinked) {
+              jsModules[jsName].usedInScss.push({
+                name: meta.name,
+                title: meta.title,
+                url: meta.url,
+                section: meta.section,
+                subCategory: meta.subCategory,
+                demos: []
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Parse all .demo.html files
+  const demoFiles = allLibFiles.filter(f => f.endsWith(".demo.html"));
+
+  for (const filePath of demoFiles) {
+    const content = fs.readFileSync(filePath, "utf-8");
+    const isScss = filePath.startsWith(scssDir);
+    const componentName = path.basename(filePath, ".demo.html").replace(/^_/, "");
+    const scssMeta = isScss ? getScssFileMeta(filePath) : null;
+    const siblingScssRelPath = scssMeta
+      ? scssMeta.relPath.replace(/\.demo\.html$/, ".scss")
+      : null;
+    const fileProse = getColocatedProseForFile(filePath);
+
+    const regex = /<!--\s*@ulu-demo([\s\S]*?)-->/g;
+    let match;
+    const demos = [];
+
+    while ((match = regex.exec(content)) !== null) {
+      const rawYaml = match[1];
+      let metadata = {};
+      try {
+        metadata = yaml.parse(stripIndent(rawYaml)) || {};
+      } catch (e) {
+        console.error(`Error parsing YAML in ${ filePath }:`, e);
+      }
+
+      const startOfHtml = match.index + match[0].length;
+      const nextMatchIndex = content.indexOf("<!-- @ulu-demo", startOfHtml);
+      const htmlSnippet = nextMatchIndex !== -1
+        ? content.substring(startOfHtml, nextMatchIndex).trim()
+        : content.substring(startOfHtml).trim();
+
+      const explicitJs = Array.isArray(metadata.relatedJs) ? metadata.relatedJs : [];
+      const usedJs = detectJsModulesInHtml(htmlSnippet, jsModules, explicitJs);
+
+      const demoObj = {
+        ...metadata,
+        html: htmlSnippet,
+        usedJs,
+        sourceType: isScss ? "scss" : "js",
+        sourceComponent: componentName,
+        sourceTitle: scssMeta ? scssMeta.title : formatTitle(componentName),
+        sourceUrl: scssMeta ? scssMeta.url : null
+      };
+
+      demos.push(demoObj);
+
+      // Link back to JS modules when an SCSS demo uses a JS behavior
+      if (isScss && scssMeta) {
+        for (const jsRef of usedJs) {
+          const jsMod = jsModules[jsRef.name];
+          if (!jsMod) continue;
+          jsMod.relatedScssNames.add(scssMeta.name);
+          let entry = jsMod.usedInScss.find(u => u.url === scssMeta.url);
+          if (!entry) {
+            entry = {
+              name: scssMeta.name,
+              title: scssMeta.title,
+              url: scssMeta.url,
+              section: scssMeta.section,
+              subCategory: scssMeta.subCategory,
+              demos: []
+            };
+            jsMod.usedInScss.push(entry);
+          }
+          entry.demos.push({
+            title: demoObj.title || "Example",
+            anchor: urlize(demoObj.title || "Example"),
+            matchedAttributes: jsRef.matchedAttributes,
+            demo: demoObj
+          });
+        }
+      }
+    }
+
+    if (demos.length > 0) {
+      if (isScss && siblingScssRelPath) {
+        scssSnippetsByRelPath[siblingScssRelPath] = {
+          meta: scssMeta,
+          prose: fileProse,
+          demos
+        };
+        // Only set snippetsByName if not already set by a component (components take priority over base/helpers/core)
+        if (!snippetsByName[componentName] || scssMeta.section === "components") {
+          snippetsByName[componentName] = demos;
+        }
+      } else {
+        jsSnippetsByName[componentName] = demos;
+        if (!snippetsByName[componentName]) {
+          snippetsByName[componentName] = demos;
+        }
+      }
+    }
+  }
+
+  // 3. Also link any JS module frontmatter relatedScss to SCSS meta
+  for (const jsMod of Object.values(jsModules)) {
+    for (const scssName of jsMod.relatedScssNames) {
+      const meta = scssMetaByName[scssName];
+      if (meta && !jsMod.usedInScss.some(u => u.url === meta.url)) {
+        jsMod.usedInScss.push({
+          name: meta.name,
+          title: meta.title,
+          url: meta.url,
+          section: meta.section,
+          subCategory: meta.subCategory,
+          demos: []
+        });
+      }
+    }
+  }
+
+  cachedGraph = {
+    jsModules,
+    snippetsByName,
+    scssSnippetsByRelPath,
+    jsSnippetsByName,
+    scssProseByRelPath,
+    scssMetaByName
+  };
+
+  return cachedGraph;
+}
+
+/**
+ * Resolves the colocated demos, prose, and related JS modules for a SassDoc group page
+ * @param {String} groupName
+ * @param {Array<Object>} groupItems
+ * @param {Object} options
+ * @returns {Object} { demos, prose, relatedJs, scssMeta }
+ */
+export function getScssPageContext(groupName, groupItems = [], options = {}) {
+  const graph = getDocGraph();
+  const firstFile = groupItems?.[0]?.data?.file?.path;
+  let relToScss = null;
+
+  if (firstFile && options?.dir) {
+    const absFile = path.resolve(options.dir, firstFile);
+    relToScss = path.relative(scssDir, absFile).replace(/\\/g, "/");
+  }
+
+  const byPath = relToScss ? graph.scssSnippetsByRelPath[relToScss] : null;
+  const demos = byPath ? byPath.demos : [];
+  const prose = relToScss
+    ? (graph.scssProseByRelPath[relToScss] || getColocatedProseForFile(path.join(scssDir, relToScss)))
+    : null;
+  const scssMeta = relToScss
+    ? getScssFileMeta(path.join(scssDir, relToScss))
+    : graph.scssMetaByName[groupName] || null;
+
+  // Collect all unique JS modules used across demos + explicit frontmatter relatedJs + JS modules linking here
+  const relatedJsMap = new Map();
+
+  const explicitRelatedJs = prose?.frontmatter?.relatedJs || [];
+  for (const jsName of explicitRelatedJs) {
+    const mod = graph.jsModules[jsName];
+    if (mod) {
+      relatedJsMap.set(mod.name, {
+        name: mod.name,
+        title: mod.title,
+        category: mod.category,
+        url: mod.url,
+        initExport: mod.initExport,
+        classExport: mod.classExport,
+        publicExports: mod.publicExports,
+        matchedAttributes: [...mod.baseAttributes]
+      });
+    }
+  }
+
+  for (const demo of demos) {
+    for (const jsRef of demo.usedJs || []) {
+      if (!relatedJsMap.has(jsRef.name)) {
+        relatedJsMap.set(jsRef.name, {
+          ...jsRef,
+          matchedAttributes: [...(jsRef.matchedAttributes || [])]
+        });
+      } else {
+        const existing = relatedJsMap.get(jsRef.name);
+        const mergedAttrs = new Set([...existing.matchedAttributes, ...(jsRef.matchedAttributes || [])]);
+        existing.matchedAttributes = Array.from(mergedAttrs);
+      }
+    }
+  }
+
+  // Also check if any JS module explicitly declared relatedScss for this component
+  if (scssMeta && scssMeta.section === "components") {
+    for (const mod of Object.values(graph.jsModules)) {
+      if (mod.relatedScssNames.has(groupName) && !relatedJsMap.has(mod.name)) {
+        relatedJsMap.set(mod.name, {
+          name: mod.name,
+          title: mod.title,
+          category: mod.category,
+          url: mod.url,
+          initExport: mod.initExport,
+          classExport: mod.classExport,
+          publicExports: mod.publicExports,
+          matchedAttributes: [...mod.baseAttributes]
+        });
+      }
+    }
+  }
+
+  return {
+    demos,
+    prose,
+    relatedJs: Array.from(relatedJsMap.values()),
+    scssMeta
+  };
+}
+
+/**
+ * Resolves the colocated demos, prose, public exports, and related SCSS components for a JS module page
+ * @param {String} moduleName
+ * @returns {Object} { jsModule, demos, prose, usedInScss }
+ */
+export function getJsPageContext(moduleName) {
+  const graph = getDocGraph();
+  const baseKey = path.basename(moduleName);
+  const jsModule = graph.jsModules[baseKey] || graph.jsModules[moduleName] || null;
+  const prose = jsModule?.prose || null;
+  const usedInScss = jsModule?.usedInScss || [];
+
+  // 1. Prefer dedicated JS demos in lib/js/**/*.demo.html
+  let demos = graph.jsSnippetsByName[baseKey] || [];
+
+  // 2. If no dedicated JS demo file, pull in SCSS component demos that showcase this JS module
+  if (demos.length === 0 && usedInScss.length > 0) {
+    const collected = [];
+    for (const scssEntry of usedInScss) {
+      for (const d of scssEntry.demos) {
+        collected.push({
+          ...d.demo,
+          fromScssComponent: {
+            name: scssEntry.name,
+            title: scssEntry.title,
+            url: scssEntry.url
+          }
+        });
+      }
+    }
+    demos = collected;
+  }
+
+  return {
+    jsModule,
+    demos,
+    prose,
+    usedInScss
+  };
+}
+
+let modalCount = 0;
+
+/**
+ * Renders a single demo item with optional JS behavior badges and source component links
+ * @param {Object} demo
+ * @param {String} defaultTitle
+ * @param {Object} [options={}]
+ * @returns {String}
+ */
+export function renderDemoItem(demo, defaultTitle, options = {}) {
+  const { showJsBadges = true, showScssSource = false } = options;
+  const isFullscreen = demo.previewMode === "fullscreen" || demo.fullscreen;
+  const isNoContainer = demo.noContainer || demo.nocontainer;
+  const modalId = `demo-modal-${ ++modalCount }`;
+  const modalTitle = `${ demo.title || defaultTitle } Demo`;
+  const componentHtml = when(demo.wrapperClass, c => `<div class="${ c }">\n${ demo.html }\n</div>`, demo.html);
+
+  const usedJs = demo.usedJs || [];
+  let metaBadgesMarkup = "";
+
+  if ((showJsBadges && usedJs.length > 0) || (showScssSource && demo.fromScssComponent)) {
+    const pills = [];
+    if (showScssSource && demo.fromScssComponent) {
+      pills.push(`
+        <span class="api-docs__demo-pill">
+          <span class="api-docs__demo-pill-label">SCSS Component:</span>
+          <a href="${ demo.fromScssComponent.url }">${ demo.fromScssComponent.title }</a>
+        </span>
+      `);
+    }
+    if (showJsBadges && usedJs.length > 0) {
+      for (const js of usedJs) {
+        const attrs = (js.matchedAttributes || []).map(a => `<code>${ a }</code>`).join(", ");
+        const exportHint = js.initExport ? `<code>${ js.initExport }()</code>` : (js.classExport ? `<code>${ js.classExport }</code>` : "");
+        pills.push(`
+          <span class="api-docs__demo-pill">
+            <span class="api-docs__demo-pill-label">JS Behavior:</span>
+            <a href="${ js.url }"><strong>${ js.title }</strong></a>
+            ${ attrs ? `<span class="api-docs__demo-pill-attrs">(${ attrs })</span>` : "" }
+            ${ exportHint ? `<span class="api-docs__demo-pill-export">&rarr; ${ exportHint }</span>` : "" }
+          </span>
+        `);
+      }
+    }
+    metaBadgesMarkup = `<div class="api-docs__demo-meta">${ pills.join("") }</div>`;
+  }
+
+  const titleAndDesc = `
+<h3 class="h3" id="${ urlize(demo.title || "Example") }">${ demo.title || "Example" }</h3>
+${ when(demo.description, d => `<p>${ d }</p>`) }
+${ metaBadgesMarkup }
+  `;
+
+  if (isNoContainer) {
+    return `
+<div class="container">
+  ${ titleAndDesc }
+</div>
+
+<!-- Live Preview (Unconstrained) -->
+<div data-toc-exclude>
+  ${ when(isFullscreen, () => `
+    <div class="container">
+      <button class="button" data-ulu-dialog-trigger="${ modalId }">
+        <span class="button__icon fas fa-expand" aria-hidden="true"></span>
+        <span>View Fullscreen Demo</span>
+      </button>
+    </div>
+  `, componentHtml) }
+</div>
+
+<!-- Code Block (Constrained) -->
+<div class="container">
+  {% CodePreview "html", { preview: false } %}
+  ${ componentHtml }
+  {% endCodePreview %}
+</div>
+
+${ when(isFullscreen, () => `
+<div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>
+${ componentHtml }
+</div>
+`) }
+    `;
+  }
+
+  return `
+<div class="container">
+  ${ titleAndDesc }
+
+  {% CodePreview %}
+
+  ${ when(isFullscreen, () => `
+  <div>
+    <button class="button" data-ulu-dialog-trigger="${ modalId }">
+      <span class="button__icon fas fa-expand" aria-hidden="true"></span>
+      <span>View Fullscreen Demo</span>
+    </button>
+  </div>
+  `, componentHtml) }
+
+  {% endCodePreview %}
+
+  ${ when(isFullscreen, () => `
+  <div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>
+  ${ componentHtml }
+  </div>
+  `) }
+</div>
+  `;
+}
+
+/**
+ * Renders the "Interactive Behaviors" bridge callout for an SCSS component page
+ * @param {Array<Object>} relatedJs
+ * @returns {String}
+ */
+export function renderScssBehaviorBridge(relatedJs = []) {
+  if (!relatedJs || relatedJs.length === 0) return "";
+
+  const initImports = relatedJs
+    .map(j => j.initExport || j.classExport)
+    .filter(Boolean);
+
+  const importSnippet = initImports.length > 0
+    ? `<code>import { ${ initImports.join(", ") } } from "@ulu/frontend";</code>`
+    : "";
+
+  const itemsHtml = relatedJs.map(js => {
+    const attrs = (js.matchedAttributes || []).map(a => `<code>${ a }</code>`).join(", ");
+    const exportCode = js.initExport
+      ? `<code>${ js.initExport }()</code>`
+      : (js.classExport ? `<code>new ${ js.classExport }()</code>` : "");
+    return `
+      <li class="api-docs__bridge-item">
+        <a href="${ js.url }" class="api-docs__bridge-link"><strong>${ js.title }</strong> (<code>${ js.name }</code>)</a>
+        ${ attrs ? `<span class="api-docs__bridge-detail">Attributes: ${ attrs }</span>` : "" }
+        ${ exportCode ? `<span class="api-docs__bridge-detail">Entry: ${ exportCode }</span>` : "" }
+      </li>
+    `;
+  }).join("");
+
+  return `
+<div class="api-docs__bridge callout crop-margins" data-toc-exclude>
+  <div class="api-docs__bridge-header">
+    <strong>Paired JavaScript Behaviors</strong>
+    ${ importSnippet ? `<span class="api-docs__bridge-import">${ importSnippet }</span>` : "" }
+  </div>
+  <p class="type-small">
+    In <code>@ulu/frontend</code>, SCSS classes define visual presentation while reusable JavaScript modules attach interactive behavior via <code>data-ulu-*</code> attributes:
+  </p>
+  <ul class="api-docs__bridge-list">
+    ${ itemsHtml }
+  </ul>
+</div>
+  `;
+}
+
+/**
+ * Renders the "Module Contract & Usage" bridge callout for a JS module page
+ * @param {Object} jsModule
+ * @param {Array<Object>} usedInScss
+ * @returns {String}
+ */
+export function renderJsModuleBridge(jsModule, usedInScss = []) {
+  if (!jsModule) return "";
+
+  const hasExports = jsModule.publicExports && jsModule.publicExports.length > 0;
+  const primaryExports = [
+    jsModule.initExport,
+    jsModule.classExport,
+    jsModule.setDefaultsExport,
+    jsModule.defaultsExport
+  ].filter(Boolean);
+  const importList = primaryExports.length > 0 ? primaryExports : jsModule.publicExports.slice(0, 4);
+
+  const importCode = importList.length > 0
+    ? `import { ${ importList.join(", ") } } from "@ulu/frontend";`
+    : null;
+
+  const allExportsMarkup = hasExports
+    ? jsModule.exports.map(e => {
+        if (e.internalName !== e.publicName) {
+          return `<code>${ e.publicName }</code> <span class="type-small type-light">(alias for <code>${ e.internalName }</code>)</span>`;
+        }
+        return `<code>${ e.publicName }</code>`;
+      }).join(", ")
+    : "";
+
+  const attrsMarkup = jsModule.knownAttributes && jsModule.knownAttributes.length > 0
+    ? jsModule.knownAttributes.map(a => `<code>${ a }</code>`).join(", ")
+    : "";
+
+  const scssLinksMarkup = usedInScss && usedInScss.length > 0
+    ? usedInScss.map(s => `<a href="${ s.url }"><strong>${ s.title }</strong></a>`).join(", ")
+    : "";
+
+  if (!importCode && !attrsMarkup && !scssLinksMarkup) return "";
+
+  return `
+<div class="api-docs__bridge callout crop-margins" data-toc-exclude>
+  <div class="api-docs__bridge-header">
+    <strong>Toolkit Usage &amp; DOM Contract</strong>
+    ${ importCode ? `<span class="api-docs__bridge-import"><code>${ importCode }</code></span>` : "" }
+  </div>
+  <ul class="api-docs__bridge-list">
+    ${ allExportsMarkup ? `<li class="api-docs__bridge-item"><strong>Package Exports:</strong> <span>${ allExportsMarkup }</span></li>` : "" }
+    ${ attrsMarkup ? `<li class="api-docs__bridge-item"><strong>DOM Attributes:</strong> <span>${ attrsMarkup }</span></li>` : "" }
+    ${ scssLinksMarkup ? `<li class="api-docs__bridge-item"><strong>Used With SCSS Components:</strong> <span>${ scssLinksMarkup }</span></li>` : "" }
+  </ul>
+</div>
+  `;
+}
+

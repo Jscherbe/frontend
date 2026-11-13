@@ -194,7 +194,7 @@ export function setup(root) {
       if (h.hasAttribute("data-toc-exclude") || h.closest("[data-toc-exclude]")) {
         return false;
       }
-      if (h.closest(".live-demo__preview")) {
+      if (h.closest(".live-demo__preview") || h.closest(".demo-preview__rendered")) {
         return false;
       }
       return h.textContent.trim().length > 0;

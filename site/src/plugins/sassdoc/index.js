@@ -3,6 +3,7 @@ import path from "path";
 import { outputPages } from "@ulu/sassdoc-to-markdown";
 import templates from "./templates/index.js";
 import customAnnotations from "./annotations/index.js";
+import { getDocGraph } from "../../utils/doc-graph.js";
 
 const isSubdir = (parent, dir) => {
   const relative = path.relative(parent, dir);
@@ -89,7 +90,13 @@ const commonConfig = {
   },
   buildEnd: (data) => {
     if (process.env.BUILD_MCP) {
-      Object.assign(mcpDataAccumulator, getCleanMcpData(data.groups));
+      const cleaned = getCleanMcpData(data.groups);
+      for (const [groupName, items] of Object.entries(cleaned)) {
+        if (!mcpDataAccumulator[groupName]) {
+          mcpDataAccumulator[groupName] = [];
+        }
+        mcpDataAccumulator[groupName].push(...items);
+      }
     } else {
       // Add eleventy layout 
       data?.pages?.forEach(page => {
@@ -178,6 +185,7 @@ async function output() {
   if (running) return;
   try {
     running = true;
+    getDocGraph(true);
     mcpDataAccumulator = {};
     configs.forEach(c => cleanOutputDir(c));
     await Promise.all(configs.map(c => outputPages(c)));

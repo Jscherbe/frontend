@@ -46,6 +46,11 @@ When developing new SCSS components or maintaining existing ones, adhere to the 
     *   Use the `<!-- @ulu-demo ... -->` YAML annotation to define variations.
     *   Demos should be succinct, high-quality examples of the component's API and states. Omit verbose or redundant examples.
     *   Use the `wrapperClass` property in the YAML config for any documentation-only styles (e.g., `.demo-theme-box`).
+    *   Any `data-ulu-*` (or `data-grid`) attributes used inside `.demo.html` snippets are automatically scanned by `site/src/utils/doc-graph.js` to cross-link the SCSS component with its paired JS behavior modules (and vice versa).
+
+4.  **Colocated Prose (`.md`):**
+    *   Any SCSS component or JS module can have an optional colocated `.md` file (e.g., `_modal.md` alongside `_modal.scss`, or `dialog.md` alongside `dialog.js`).
+    *   Supports optional YAML frontmatter (`intro`, `relatedJs: [...]`, `relatedScss: [...]`) and Markdown body prose rendered in the **Overview & Demos** tab and exported into `dist/mcp-data.json`.
 
 ## Documentation
 
