@@ -1,7 +1,7 @@
 ////
 /// @group ratio-box
+/// Aspect-ratio container (defaulting to 4:3 with 16:9, 1:1, and custom presets) for responsive iframes, embedded videos, and cropped media.
 ////
-/// Uses aspect-ratio to keep ratio. Defaults to 4/3 (standard). Used for responsive iframe or images (object-fit), etc.
 
 @use "sass:map";
 @use "sass:math";

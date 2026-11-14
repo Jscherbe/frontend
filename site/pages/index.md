@@ -1,76 +1,65 @@
 ---
-title: Modular Theming Library
-# layout: basic
-intro: Lightweight, Versatile, Standardized Configuration, Flexible
-# highlights:
-#   - title: "Modular"
-#     description: "Choose only the components you need, or easily include everything in one step"
-#     links:
-#       - text: "Showcase"
-#         url: "/showcase/"
-#   - title: "Configurable"
-#     description: "Everything has a common configuration pattern. All configuration is documented in API documentation"
-#     links:
-#       - text: "Sass API"
-#         url: "/sass/"
-#       - text: "Javascript API"
-#         url: "/javascript/"
-  # - title: "Accessible"
-  #   description: "Built with accessibility standards in mind"
+title: Modular Theming & UI Toolkit
+intro: Lightweight, Styling-Agnostic JavaScript, Configurable SCSS, Built for Full Themes or À La Carte Use
 ---
 
-## Lightweight & Efficient
+**`@ulu/frontend`** is a modular SCSS and JavaScript frontend toolkit designed for building custom themes, accessible UI components, and responsive layouts with minimal overhead. Use the complete system together for a tiny footprint, or pick individual SCSS modules and JavaScript behaviors à la carte.
 
-This library is designed with performance in mind. The core bundles are very small, ensuring a minimal impact on your site's load times.
+<div class="callout margin-bottom-medium">
+
+**Quick Start:** New to the library? Start with the **[Installation & Setup](/guide/installation/)** guide, learn how styles and behaviors connect in **[Using Components & Behaviors](/guide/using-components/)**, or jump straight into the **[Sass Documentation](/sass/)** and **[JavaScript Documentation](/javascript/)**.
+
+</div>
+
+## Explore the Documentation
+
+- **[Guides](/guide/)**: Step-by-step walkthroughs covering [Installation](/guide/installation/), [Recommended Project Setup](/guide/recommended-setup/), [SCSS System & Theming](/guide/theming/), [Light/Dark Mode](/guide/theming-light-dark/), [JavaScript System](/guide/javascript-system/), and [Using Components & Behaviors](/guide/using-components/).
+- **[Sass System & Components](/sass/)**: Interactive live demos, architectural overviews, Paired JavaScript Behavior callouts, and SassDoc API references across **[Core](/sass/core/)**, **[Base](/sass/base/)**, **[Components](/sass/components/)**, and **[Helpers](/sass/helpers/)**.
+- **[JavaScript API & Behaviors](/javascript/)**: Styling-agnostic UI controllers (`data-ulu-*`), core lifecycle utilities, DOM contracts, and JSDoc API references across **Core**, **UI**, and **Utils**.
+
+---
+
+## Lightweight & Tree-Shakable
+
+The library is engineered for performance. Even when importing the entire system, the core bundles remain remarkably small:
 
 - **JavaScript (UMD):** ~20kb (gzipped)
 - **CSS (Full Bundle):** ~19kb (gzipped)
 
-Thanks to the modular architecture, the final footprint in your project can be even smaller. By importing only the SCSS and JavaScript modules you need, you can take advantage of tree-shaking to keep your application lean.
+Because both the SCSS and JavaScript layers are strictly modular, your production footprint can be even smaller. Import only the SCSS modules and ES module exports (`@ulu/frontend`) your project uses and let your bundler tree-shake the rest.
 
-## Modular
+## Decoupled Styles & Behaviors
 
-Choose only the components you need, or easily include everything in one step.
+Unlike monolithic frameworks that hardcode JavaScript controllers to specific CSS class names, `@ulu/frontend` intentionally separates **visual presentation (SCSS)** from **interactive behavior (JavaScript)**:
 
-The SCSS and JavaScript are modularized for flexibility. Refer to the SCSS API for documentation on SCSS modules and the JS API for JavaScript modules.
+- **General-Purpose JS Controllers:** JavaScript behaviors bind via `data-ulu-*` attributes (such as `data-ulu-dialog`, `data-ulu-details-group`, `data-ulu-proxy-click`, and `data-ulu-tablist`) rather than visual classes.
+- **Many-to-Many Flexibility:** A single JS behavior can power multiple visual components (for example, [`proxy-click`](/javascript/ui/proxy-click/) powers clickable [Cards](/sass/components/elements/card/), [Tile Grids](/sass/components/elements/tile-grid/), and [Data Tables](/sass/components/lists/data-table/)), or a single visual component can combine multiple JS behaviors (such as [Modal](/sass/components/collapsible/modal/) using [`dialog`](/javascript/ui/dialog/) and [`modal-builder`](/javascript/ui/modal-builder/)).
+- **Use Together or Independently:** Drop Ulu's JavaScript behaviors onto completely custom markup and styling, or use Ulu's SCSS components with your own framework or native HTML elements. See **[Using Components & Behaviors](/guide/using-components/)** for a complete mapping.
 
-**Key benefits of modularization:**
+## Configurable & Customizable
 
-- **Customization**: The JavaScript is decoupled from component styling, allowing you to use it independently for custom components (e.g., special popovers, dialogs, etc.).
-- **Efficiency**: Choose only the components you need to reduce bundle size and improve performance.
+Every SCSS and JavaScript module follows a consistent configuration pattern—once you learn how to configure one module, you know how to configure all of them:
 
-## Configurable and Customizable
-
-This library offers a standardized and flexible approach to configuring both SCSS and JS modules. Once you've learned how to configure one module, the APIs for all others follow a similar pattern.
-
-This library is designed to facilitate the creation of highly customizable themes. The default styles are intentionally minimal to provide a solid foundation for customization. While the defaults are sensible, color is entirely up to you. Begin by adjusting the default palette in the color module, and then fine-tune individual component color settings as needed. This approach aims to address the challenge of creating diverse and distinctive themes that can serve as a foundation for various site designs. The components showcased in the demos demonstrate the default styling. 
-
-Note: This library supports the use of CSS custom properties. Define your custom properties and then pass them as configuration for colors and other elements. Refer to the scss core cssvars module for more information on helper mixins and functions related to custom properties.
+- **SCSS Configuration Modules (`set()`):** Configure typography scales, color palettes, spacing, and component tokens *before* any CSS is emitted. Nothing is output until you call a module's `styles()` mixin or import a stylesheet module. See **[SCSS System & Theming](/guide/theming/)**.
+- **Foundational Design System:** Start by setting your palette in [`color`](/sass/core/color/) and type scale in [`typography`](/sass/core/typography/), then fine-tune individual components as needed.
+- **CSS Custom Properties & Multi-Theme Support:** Use the [`cssvar`](/sass/core/cssvar/) and [`themes`](/sass/core/themes/) modules (paired with the [`theme-toggle`](/javascript/ui/theme-toggle/) JS behavior) to orchestrate `:root` and `.theme-*` design tokens for seamless light, dark, and inverted theme contexts. See **[Theming (Light/Dark Mode)](/guide/theming-light-dark/)**.
+- **Adjustable Selectors:** Component selectors are managed through the [`selector`](/sass/core/selector/) lookup module so you can rename classes globally to avoid collisions when integrating into legacy or third-party stylesheets.
 
 ## Breakpoint Management System
 
-This library simplifies the process of defining and managing breakpoints in your layout. It provides a flexible framework for defining breakpoints (points where styles should change) and using them in various scenarios:
+Define named responsive breakpoints once and share them across both SCSS and JavaScript:
 
-- **Below the breakpoint:** Use styles intended for smaller screens.
-- **Above the breakpoint:** Use styles intended for larger screens.
-- **Between breakpoints:** Use styles that adapt to specific screen sizes.
+- **Below, Above, or Between Breakpoints:** Author clean media queries using [`breakpoint`](/sass/core/breakpoint/) mixins (`breakpoint-min`, `breakpoint-max`, `breakpoint-between`, or directional `breakpoint.from()`).
+- **CSS-to-JS Synchronization:** Export your SCSS breakpoints via custom properties on `:root` and consume them dynamically in JavaScript with the [`breakpoints`](/javascript/ui/breakpoints/) UI module to trigger responsive layout logic when crosses occur.
 
-The library also includes helpful utilities for passing breakpoint information to JavaScript. Additionally, a dedicated JavaScript module is available for managing breakpoints dynamically and implementing responsive behaviors.
+## Print Support
 
-For in-depth details and examples, please refer to the scss core breakpoint module and the javascript ui breakpoints module.
+While most components print cleanly via the base [`print`](/sass/base/print/) stylesheet, interactive or collapsible components (such as native `<details>` accordions or dialogs) often require DOM adjustments before printing. The JavaScript [`print`](/javascript/ui/print/) and [`print-details`](/javascript/ui/print-details/) modules provide utilities to expand collapsible content and prepare views automatically for print output.
 
-## Printing
+## Unified Docs & AI Agent Support (`@ulu/mcp`)
 
-While most components can be printed directly, certain components, such as those with interactive or collapsible elements, may require JavaScript assistance to ensure optimal print output. The JavaScript modules provided offer the necessary mechanisms for managing print behavior in these specific cases.
+Every component and module page in this documentation site combines:
 
-## Javascript
-
- Javascript modules are mostly used for static/traditional sites, a Vue specific library is in development that offers the same functionality for Vue apps.
-
-
-
-
-
-
-
-
+1. **Overview & Demos:** Architectural guidance, live rendered HTML examples with source code inspection, and **Paired JavaScript Behavior** / **Toolkit Usage & DOM Contract** callouts showing how SCSS and JS connect.
+2. **Deep API Reference:** Complete SassDoc (variables, `set()` options, mixins, functions) and JSDoc (public `@ulu/frontend` exports, constructor options, methods) generated directly from source comments.
+3. **Model Context Protocol (`@ulu/mcp`):** During build, the documentation graph compiles into structured MCP provider data (`dist/mcp-data.json`), giving AI coding assistants instant access to module overviews, HTML demo snippets, required `data-ulu-*` attributes, and API signatures without reading the entire source tree into context.

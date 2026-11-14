@@ -20,12 +20,14 @@ ${ proseContent }
     `
     : "";
 
-  if (demos.length > 0) {
+  if (demos.length > 0 || proseContent) {
     const tabDemosId = `tab-${ groupName }-demos`;
     const tabApiId = `tab-${ groupName }-api`;
     const panelDemosId = `panel-${ groupName }-demos`;
     const panelApiId = `panel-${ groupName }-api`;
-    const firstTabLabel = proseContent ? "Overview & Demos" : "Demos";
+    const firstTabLabel = demos.length > 0
+      ? (proseContent ? "Overview & Demos" : "Demos")
+      : "Overview";
 
     const demosMarkup = demos
       .map(d => renderDemoItem(d, title || groupName, { showJsBadges: true }))
@@ -49,9 +51,7 @@ ${ proseContent }
     
     <div role="tabpanel" id="${ panelDemosId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--demos" data-docs-toc-context aria-labelledby="${ tabDemosId }">
       ${ proseBlock }
-      <div class="api-docs__demos">
-        ${ demosMarkup }
-      </div>
+      ${ demosMarkup ? `<div class="api-docs__demos">${ demosMarkup }</div>` : "" }
     </div>
     
     <div role="tabpanel" id="${ panelApiId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--api" data-docs-toc-context aria-labelledby="${ tabApiId }" hidden>

@@ -1,8 +1,7 @@
-
 ////
 /// @group sticky-list
+/// Two-column list layout where category headings stick to the viewport top in the first column while their associated items scroll alongside them.
 ////
-/// Sticky first column, sticky elements inside adjacent columns to first. (Sticky list with header)
 
 @use "sass:map";
 @use "sass:meta";

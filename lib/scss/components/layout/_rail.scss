@@ -1,10 +1,7 @@
 ////
 /// @group rail
+/// Horizontal flex toolbar container for aligning inline items (icons, labels, buttons, or controls) with configurable item spacing and pushed end-alignments.
 ////
-/// A horizontal, flexible container for arranging diverse inline elements.
-/// It provides a consistent layout for icons, labels, buttons, or other
-/// modular components, aligning content to either end or centering it.
-/// Item spacing is controlled via margins, allowing for individual item gap adjustments.
 
 @use "sass:map";
 @use "sass:meta";

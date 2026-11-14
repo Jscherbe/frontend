@@ -1,7 +1,7 @@
 ////
 /// @group wysiwyg
+/// Scoped prose wrapper (`.wysiwyg`) that automatically formats raw HTML elements (headings, lists, tables, blockquotes) inside CMS or rich-text content areas, with `.wysiwyg__exclude` opt-out support.
 ////
-/// For auto formatting general HTML elements (used around editor/body text). This selector can't currently be changed.
 
 @use "sass:list";
 @use "sass:map";

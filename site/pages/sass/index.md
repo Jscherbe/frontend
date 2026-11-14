@@ -5,17 +5,17 @@ iconClass: fab fa-sass
 layout: default
 ---
 
-Sass is broken into modules. Each module can be configured by calling it's set() mixin and passing the configuration options you want to change. 
+The `@ulu/frontend` Sass library is organized into modular `@use` packages. Each module can be configured before outputting CSS by calling its `set()` mixin (or via the forwarded `ulu.<module>-set()` mixin when using the hub pattern) and passing a map of options you want to customize.
 
 ## Organization
 
-**The modules are broken into the following categories:**
+**Modules are organized into the following layers:**
 
-- **Core:** These are the root level modules (ie. @ulu/frontend/scss/breakpoint.scss). They are contain core mixins which are used throughout the other modules (breakpoint, element, etc). They don't output styles, all other modules (base, components, etc) are used to output styles.
-- **Base:** These modules provide styles for top/base of the stylesheet styles (normalize, general html elements, shared keyframes, etc).
-- **Components:** These modules provide styles for individual components (button, card, etc).
-- **Helpers:** These modules provide bottom of the stylesheet overriding styles (display utilities, typographic overriding utilities, etc)
-- **Stylesheets:** This contains modules for outputting entire stylesheets. Normally you will want to construct your own stylesheet by call
+- **[Core](/sass/core/):** Root-level foundational modules (e.g., `@ulu/frontend/scss/breakpoint`, `color`, `typography`, `cssvar`, `themes`, `selector`). Core modules provide configuration registries, functions, and mixins used throughout the rest of the library and **never output CSS on their own**.
+- **[Base](/sass/base/):** Top-of-stylesheet foundational styles including CSS reset/normalize, `:root` custom property output, default HTML element formatting, shared `@keyframes`, and print resets.
+- **[Components](/sass/components/):** Self-contained visual UI components organized into functional categories (**[Collapsible](/sass/components/collapsible/)**, **[Editorial](/sass/components/editorial/)**, **[Elements](/sass/components/elements/)**, **[Feedback](/sass/components/feedback/)**, **[Forms](/sass/components/forms/)**, **[Layout](/sass/components/layout/)**, **[Lists](/sass/components/lists/)**, and **[Navigation](/sass/components/navigation/)**). Each component page includes live demos, Paired JavaScript Behavior badges, and its full SCSS API reference.
+- **[Helpers](/sass/helpers/):** Bottom-of-stylesheet single-purpose utility classes (color, display, layout, typography, units, and visibility overrides) designed to take precedence over base and component rules.
+- **Stylesheets:** Convenience entry points (`@ulu/frontend/scss/stylesheets/full`, `base-styles`, `component-styles`, `helper-styles`) that output an entire layer's styles in one `@use` statement. See the **[SCSS System & Theming](/guide/theming/)** guide for recommended setup patterns.
 
 ## Property/Argument Types
 
@@ -26,20 +26,20 @@ Throughout the Sass API documentation the following types of arguments are annot
 - **{List}**: Ordered collection of items.
 - **{Map}**: Unordered collection of key-value pairs.
 - **{Boolean}**: True or false values.
-- **{Color}**: Represents color values (e.g., #fff, rgb(255, 255, 255)).
-- **{Dimension}**: Represents measurements (e.g., 10px, 2rem).
-- **{Time}**: Represents time values (e.g., 2s, 100ms).
-- **{Angle}**: Represents angle values (e.g., 45deg, 1rad).
-- **{CssValue}**: Value: Represents values specific to CSS properties (e.g., border value, box shadow value).
-- **{Gradient}**: Represents gradient values (e.g., linear-gradient, radial-gradient).
+- **{Color}**: Represents color values (e.g., `#fff`, `rgb(255, 255, 255)`).
+- **{Dimension}**: Represents measurements (e.g., `10px`, `2rem`).
+- **{Time}**: Represents time values (e.g., `2s`, `100ms`).
+- **{Angle}**: Represents angle values (e.g., `45deg`, `1rad`).
+- **{CssValue}**: Represents values specific to CSS properties (e.g., border value, box shadow value).
+- **{Gradient}**: Represents gradient values (e.g., `linear-gradient`, `radial-gradient`).
 
-## Design Descisions
+## Design Decisions
 
 ### Adjustable Selectors
 
 Components and other selectors in the system can be changed to avoid conflicts with pre-existing selectors, especially when working within a different base theme. This design approach offers flexibility, allowing the stylesheet to be used as a complete theme or as individual components as needed. This adaptability is crucial, as project requirements, client preferences, legacy systems, budget constraints, and other factors may limit the extent to which a theme can be customized. By making selectors changeable, you can leverage the same tool across diverse project types, selecting and applying only the necessary components.
 
-The core selector module manages selectors (basically a lookup system). This way no matter where you request a selector (ie. in the component, vs in a module created for your theme/system) it will be the altered selector (versus just passing the selector directly to the component). 
+The core [`selector`](/sass/core/selector/) module manages selectors as a centralized lookup system. This way, no matter where you request a selector (in the component itself or in a custom module created for your theme), it resolves to the configured selector.
 
 ### Why not make everything mixins?
 
@@ -47,6 +47,6 @@ By using a combination of mixins and components, we can create a flexible and ef
 
 ### Minimalist Configuration Approach
 
-We've intentionally kept the configuration simple and static. This allows for maximum flexibility and customization. For instance, the color palette is deliberately basic, avoiding pre-defined themes. 
+We've intentionally kept the configuration simple and static. This allows for maximum flexibility and customization. For instance, the color palette is deliberately basic, avoiding pre-defined themes.
 
-Instead of imposing assumptions, we provide a foundation upon which you can build your own complex theme systems (that has assumptions). You can define base colors, typography, and other foundational elements in your theme system, then map these assumptions to the simple configuration in Ulu.
+Instead of imposing assumptions, we provide a foundation upon which you can build your own complex theme systems. You can define base colors, typography, and other foundational elements in your theme system, then map those tokens into Ulu's configuration via [`color`](/sass/core/color/), [`typography`](/sass/core/typography/), [`cssvar`](/sass/core/cssvar/), and [`themes`](/sass/core/themes/).

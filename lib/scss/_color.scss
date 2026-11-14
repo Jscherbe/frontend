@@ -1,5 +1,6 @@
 ////
 /// @group color
+/// Core color management system providing semantic palette configuration, CSS custom property bindings, and color lookup functions (`color.get()`) used across all components and themes.
 ////
 
 @use "sass:map";

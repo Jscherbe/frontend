@@ -1,8 +1,7 @@
 ////
 /// @group button
+/// Core button configuration module defining base button typography, padding, border, and size presets. Include the `button` component to output `.button` classes, or use these mixins directly on custom selectors.
 ////
-
-/// This is the core button module. It handles the styling, sizes and other styling attributes of buttons. You can include the "component" button to print the button styles/sizes or you can use the mixins from the core module.
 
 @use "sass:map";
 @use "sass:meta";

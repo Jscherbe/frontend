@@ -78,11 +78,15 @@ import { dialogInit } from "@ulu/frontend";
 dialogInit();
 ```
 
-## Result
+## Understanding the SCSS & JavaScript Relationship
 
-1.  **Styles:** The SCSS mixin generates the necessary `.modal` classes.
-2.  **Behavior:** The `dialogInit()` function finds elements with `data-ulu-dialog` and `data-ulu-dialog-trigger`.
-3.  **Interaction:** 
-    -   Clicking the trigger opens the dialog (using `showModal()`).
-    -   Clicking the backdrop or close buttons closes it.
-    -   The library handles additional features like pausing background videos on close.
+In `@ulu/frontend`, **SCSS components** and **JavaScript modules** do not have a rigid 1-to-1 mapping. Instead, the library acts as a composable toolkit where visual styles (CSS classes) and interactive behaviors (`data-ulu-*` attributes) can be mixed and matched à la carte:
+
+- **One SCSS Component with Multiple JS Behaviors:** The [`modal`](/sass/components/collapsible/modal/) SCSS component styles `<dialog class="modal">`, while its behavior can be driven by [`dialog`](/javascript/ui/dialog/) (`data-ulu-dialog`) alone, simplified with [`modal-builder`](/javascript/ui/modal-builder/) (`data-ulu-modal-builder`), or generated dynamically with [`programmatic-modal`](/javascript/ui/programmatic-modal/).
+- **General-Purpose JS Behaviors Used Across Many Components:**
+  - [`proxy-click`](/javascript/ui/proxy-click/) (`data-ulu-proxy-click`) makes an entire container clickable by forwarding clicks to an inner link—used on [`card`](/sass/components/elements/card/), [`card-grid`](/sass/components/elements/card-grid/), [`data-list`](/sass/components/lists/data-list/), and custom layouts.
+  - [`details-group`](/javascript/ui/details-group/) (`data-ulu-details-group`) coordinates exclusive open/close behavior across native `<details>` elements (such as [`accordion`](/sass/components/collapsible/accordion/)).
+  - [`collapsible`](/javascript/ui/collapsible/) (`Collapsible`) provides accessible disclosure state management for custom dropdowns, drawers, and [`popover`](/javascript/ui/popover/).
+- **Pure CSS Components:** Most visual components (`button`, `badge`, `callout`, `rail`, `hero`, `data-table`) require zero JavaScript.
+
+Whenever an SCSS component demo uses a JavaScript behavior, its documentation page automatically displays a **Paired JavaScript Behaviors** summary at the top of the page (and badges on individual demos) showing the exact `data-ulu-*` attributes and `@ulu/frontend` imports required.

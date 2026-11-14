@@ -87,14 +87,21 @@ async function output() {
   // create a documentation file for each module
   for (const moduleName of moduleNames) {
     const template = `{{#module name="${ moduleName }"}}{{>docs}}{{/module}}`;
+    const moduleDoc = templateData.find(id => id.kind === "module" && id.name === moduleName);
+    const renderData = templateData.map(item => {
+      if (item === moduleDoc) {
+        const { description: _omitted, ...rest } = item;
+        return rest;
+      }
+      return item;
+    });
     const markdown = await jsdoc2md.render({ 
-      data: templateData, 
+      data: renderData, 
       template: template,
       "heading-depth": 1
     });
     
     let dirPart = "";
-    const moduleDoc = templateData.find(id => id.kind === "module" && id.name === moduleName);
     if (moduleDoc && moduleDoc.meta) {
       dirPart = path.relative(src, moduleDoc.meta.path);
     }
@@ -103,11 +110,12 @@ async function output() {
     fs.ensureDirSync(targetDir);
 
     const pageCtx = getJsPageContext(moduleName);
-    const filename = `${ urlize(moduleName) }.md`;
+    const baseModName = path.basename(moduleName);
+    const filename = `${ urlize(baseModName) }.md`;
     const filepath = path.resolve(path.join(targetDir, filename));
     
-    const formattedPageTitle = pageCtx.jsModule?.title || formatTitle(urlize(moduleName));
-    const content = outputTemplate(moduleName, formattedPageTitle, markdown, pageCtx, moduleDoc);
+    const formattedPageTitle = pageCtx.jsModule?.title || formatTitle(urlize(baseModName));
+    const content = outputTemplate(baseModName, formattedPageTitle, markdown, pageCtx, moduleDoc);
     fs.writeFileSync(filepath, content);
   }
 }
@@ -132,12 +140,14 @@ ${ proseContent }
     `
     : "";
 
-  if (demos.length > 0) {
+  if (demos.length > 0 || proseContent) {
     const tabDemosId = `tab-${ key }-demos`;
     const tabApiId = `tab-${ key }-api`;
     const panelDemosId = `panel-${ key }-demos`;
     const panelApiId = `panel-${ key }-api`;
-    const firstTabLabel = proseContent ? "Overview & Demos" : "Demos";
+    const firstTabLabel = demos.length > 0
+      ? (proseContent ? "Overview & Demos" : "Demos")
+      : "Overview";
 
     const demosMarkup = demos
       .map(d => renderDemoItem(d, pageTitle, { showJsBadges: true, showScssSource: true }))
@@ -163,11 +173,13 @@ toc: ${ toc }
     </div>
     <div role="tabpanel" id="${ panelDemosId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--demos" data-docs-toc-context aria-labelledby="${ tabDemosId }">
       ${ proseBlock }
+      ${ demosMarkup ? `
       <div class="api-docs__demos">
 {% renderTemplate "njk" %}
 ${ demosMarkup }
 {% endrenderTemplate %}
       </div>
+      ` : "" }
     </div>
     <div role="tabpanel" id="${ panelApiId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--api" data-docs-toc-context aria-labelledby="${ tabApiId }" hidden>
       <div class="api-docs__content wysiwyg container-fit">

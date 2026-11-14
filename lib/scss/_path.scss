@@ -1,5 +1,6 @@
 ////
 /// @group path
+/// Manages asset path aliases (such as `#fonts` or `#images`) and resolves URL paths in compiled CSS stylesheets.
 ////
 
 @use "sass:map";

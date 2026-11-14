@@ -1,7 +1,7 @@
 ////
 /// @group cssvar
+/// Core utilities for declaring, prefixing, and consuming CSS custom properties (`--ulu-*`) with optional fallback values across modules and themes.
 ////
-/// Provides support for custom-properties implementations
 
 @use "sass:meta";
 @use "sass:map";

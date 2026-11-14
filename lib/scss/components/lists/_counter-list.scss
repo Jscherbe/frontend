@@ -1,6 +1,7 @@
 ////
 /// @group counter-list
-/// Outputs a styled list with counters
+/// Ordered list component featuring prominent circular or badge-styled CSS counters (numeric or alphabetical) aligned beside each list item.
+////
 
 @use "sass:map";
 @use "sass:selector" as sassSelector;

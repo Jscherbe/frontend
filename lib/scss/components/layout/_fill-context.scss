@@ -1,7 +1,7 @@
 ////
 /// @group fill-context
+/// Positions child images or videos using `object-fit: cover` so they fill their parent framing container like a background image.
 ////
-/// Setup images or videos to behave like background images (object-fit).
 
 @use "data-grid";
 @use "../../breakpoint";

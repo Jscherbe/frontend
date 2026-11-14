@@ -202,20 +202,25 @@ export function buildJsModulesIndex() {
       const setDefaultsEntry = exportsList.find(e => e.internalName === "setDefaults");
       const classEntry = exportsList.find(e => /^[A-Z]/.test(e.publicName) && e.publicName !== "LOG_LEVELS");
 
+      // Strip comments before scanning for data-ulu-* literals so JSDoc examples don't false-match
+      const codeWithoutComments = source
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\/\/.*$/gm, "");
+
       // Extract base data attributes
       const baseAttributes = new Set();
       const knownAttributes = new Set();
 
       const baseAttrRegex = /baseAttribute\s*[:=]\s*["']([^"']+)["']/g;
       let attrMatch;
-      while ((attrMatch = baseAttrRegex.exec(source)) !== null) {
+      while ((attrMatch = baseAttrRegex.exec(codeWithoutComments)) !== null) {
         baseAttributes.add(attrMatch[1]);
         knownAttributes.add(attrMatch[1]);
       }
 
-      // Check for explicit data-ulu-* strings in the file
+      // Check for explicit data-ulu-* strings in the file code
       const literalAttrRegex = /["'](\[?(?:data-ulu-[a-z0-9-]+|data-grid(?:-item)?)\]?)["']/g;
-      while ((attrMatch = literalAttrRegex.exec(source)) !== null) {
+      while ((attrMatch = literalAttrRegex.exec(codeWithoutComments)) !== null) {
         const cleaned = attrMatch[1].replace(/^\[|\]$/g, "");
         if (cleaned.endsWith("-init") || cleaned.endsWith("-child-init")) continue;
         knownAttributes.add(cleaned);
@@ -232,7 +237,7 @@ export function buildJsModulesIndex() {
       if (baseArr.length > 0) {
         const primaryBase = baseArr[0];
         const subKeyRegex = /(?:getAttribute|attributeSelector)\(\s*["']([a-z0-9-]+)["']\s*\)|key\s*:\s*["']([a-z0-9-]+)["']/g;
-        while ((attrMatch = subKeyRegex.exec(source)) !== null) {
+        while ((attrMatch = subKeyRegex.exec(codeWithoutComments)) !== null) {
           const subKey = attrMatch[1] || attrMatch[2];
           if (subKey && subKey !== "init") {
             knownAttributes.add(`${ primaryBase }-${ subKey }`);
@@ -247,7 +252,7 @@ export function buildJsModulesIndex() {
         prose = parseFrontmatter(fs.readFileSync(mdPath, "utf-8"));
       }
 
-      modules[moduleName] = {
+      const modObj = {
         name: moduleName,
         slug: urlize(moduleName),
         title: prose?.frontmatter?.title || formatTitle(moduleName),
@@ -268,6 +273,15 @@ export function buildJsModulesIndex() {
         usedInScss: [],
         relatedScssNames: new Set(prose?.frontmatter?.relatedScss || [])
       };
+
+      const mapKey = (modules[moduleName] && category !== "ui")
+        ? `${ category }/${ moduleName }`
+        : moduleName;
+      if (modules[moduleName] && category === "ui") {
+        const prev = modules[moduleName];
+        modules[`${ prev.category }/${ prev.name }`] = prev;
+      }
+      modules[mapKey] = modObj;
     }
   }
 
@@ -661,7 +675,7 @@ export function getScssPageContext(groupName, groupItems = [], options = {}) {
 export function getJsPageContext(moduleName) {
   const graph = getDocGraph();
   const baseKey = path.basename(moduleName);
-  const jsModule = graph.jsModules[baseKey] || graph.jsModules[moduleName] || null;
+  const jsModule = graph.jsModules[moduleName] || graph.jsModules[baseKey] || null;
   const prose = jsModule?.prose || null;
   const usedInScss = jsModule?.usedInScss || [];
 

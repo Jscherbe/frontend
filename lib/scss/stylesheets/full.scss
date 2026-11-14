@@ -1,5 +1,6 @@
 ////
 /// @group stylesheets
+/// Complete pre-configured entry stylesheet that forwards the `@ulu/frontend` Sass API and outputs all base, component, and helper styles in a single import.
 ////
 
 @forward "../";
