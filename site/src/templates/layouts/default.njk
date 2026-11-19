@@ -1,7 +1,12 @@
 {% extends "html.njk" %}
 {% block main %}
-  <div class="page__body-top container ">
-    {% include "partials/page-header.njk" %}
+  <div class="page__content-header">
+    <div class="container-small-fit page__header-band">
+      {% set pageHeader = { noRule: true } %}
+      {% include "partials/page-header.njk" %}
+    </div>
+  </div>
+  <div class="page__body-content container-small-fit">
     <div class="wysiwyg">
       {{ content | safe }}
     </div>

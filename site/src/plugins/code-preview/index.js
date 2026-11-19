@@ -74,18 +74,19 @@ function template(markup, highlighted, config = {}) {
     ${ markup }
   </div>
   ` : "" }
-  <div class="demo-preview__toolbar layout-flex-center">
+  <div class="demo-preview__toolbar">
     <strong class="demo-preview__toolbar-title">
       <span class="fas fa-code" aria-hidden="true"></span> HTML
     </strong>
-    <div class="demo-preview__toolbar-actions margin-left-auto">
+    <div class="demo-preview__toolbar-actions">
       <button 
-        class="button button--icon button--transparent button--small" 
+        class="button button--transparent button--small demo-preview__action-btn" 
         type="button" 
         aria-label="Copy HTML"
         data-copy-content="#${ scriptId }"
       >
         <span class="fas fa-copy" aria-hidden="true"></span>
+        <span>Copy</span>
       </button>
     </div>
   </div>

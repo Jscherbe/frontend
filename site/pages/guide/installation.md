@@ -2,42 +2,46 @@
 title: Installation & Setup
 weight: 10
 ---
-@ulu/frontend is distributed as an NPM package and can be integrated into your project using modern build tools.
-
-## NPM Installation
-
-Install the package via npm:
+Install `@ulu/frontend` via npm:
 
 ```bash
 npm install @ulu/frontend
 ```
 
-## Usage
+> **Peer Dependencies:** If your package manager does not install peer dependencies automatically, ensure `@floating-ui/dom`, `@ulu/utils`, and `swipe-listener` are installed when using UI modules that depend on them (such as popovers, tooltips, or sliders).
 
-Once installed, you can import components and utilities directly from the package in your JavaScript files:
+## JavaScript Imports
+
+All JavaScript modules, classes, and utilities are exported from the single package entry point `@ulu/frontend` for tree-shaking and shared singleton state:
 
 ```javascript
-import { dialogInit, updateSettings } from "@ulu/frontend";
+import { dialogInit, tabsInit, updateSettings } from "@ulu/frontend";
 
-// Initialize dialogs
 dialogInit();
+tabsInit();
 ```
 
-For styling, you can import the pre-built CSS file or, for more control, import the SCSS modules.
+## CSS / SCSS Imports
 
-### Basic CSS Import
+### Option 1: Pre-built CSS (Zero Configuration)
 
-If you don't need to customize the theme, you can import the compiled CSS directly:
+To use the default theme without a Sass build step, import the compiled stylesheet:
 
 ```javascript
-import "@ulu/frontend/dist/style.css";
+import "@ulu/frontend/style.css";
 ```
 
-### SCSS Import
+### Option 2: SCSS System (Custom Theming)
 
-For advanced customization (theming), you will want to import the SCSS modules. This is covered in detail in the [SCSS System & Theming](/guide/theming/) guide.
+To configure colors, typography, layout tokens, and components before generating CSS, import the SCSS modules:
+
+```scss
+@use "@ulu/frontend/scss" as ulu;
+@use "@ulu/frontend/scss/stylesheets/full";
+```
 
 ## Next Steps
 
--   Learn about the [JavaScript System](/guide/javascript-system/) and how initialization works.
--   Dive into [Theming](/guide/theming/) to customize colors, typography, and components.
+- Configure Sass `loadPaths` in **[Recommended Project Setup](/guide/recommended-setup/)**.
+- Learn how the local `_ulu.scss` hub and `set()` mixins work in **[SCSS System & Theming](/guide/theming/)**.
+- Learn how `data-ulu-*` behaviors work in **[JavaScript System](/guide/javascript-system/)**.

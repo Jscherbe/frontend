@@ -1,9 +1,12 @@
-{% set isDocs = page.url.startsWith("/sass/") or page.url.startsWith("/javascript/") %}
+{% set isSass = page.url.startsWith("/sass/") %}
+{% set isJavascript = page.url.startsWith("/javascript/") %}
 {% set isGuide = page.url.startsWith("/guide/") %}
 
 {% set sidebarCollection = false %}
-{% if isDocs %}
-  {% set sidebarCollection = collections.docsNav %}
+{% if isSass %}
+  {% set sidebarCollection = collections.sassNav %}
+{% elif isJavascript %}
+  {% set sidebarCollection = collections.javascriptNav %}
 {% elif isGuide %}
   {% set sidebarCollection = collections.guideNav %}
 {% endif %}
@@ -12,9 +15,10 @@
   {% set menuTree = sidebarCollection | navTree({ 
     includeIndex: false 
   })  %}
-  {% set menu = menuTree | navTreeToHtml({ 
+  {% set sectionNodes = menuTree[0].children if (menuTree and menuTree[0] and menuTree[0].children) else menuTree %}
+  {% set menu = sectionNodes | navTreeToHtml({ 
     wrapper: false, 
-    collapsible: false,
+    collapsible: true,
     class: "nav-tree" 
   }) %}
   

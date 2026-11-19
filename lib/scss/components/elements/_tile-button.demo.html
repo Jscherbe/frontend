@@ -1,0 +1,18 @@
+<!-- @ulu-demo
+  title: Tile Buttons
+  description: |
+    Combine `.tile-button` with `.button` to create stacked icon + label + description action tiles (often paired with `.tile-grid`).
+-->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem;">
+  <button class="button tile-button" type="button">
+    <span class="tile-button__row tile-button__row--icon fas fa-cloud-arrow-up" aria-hidden="true"></span>
+    <span class="tile-button__row type-bold">Upload Assets</span>
+    <span class="tile-button__row tile-button__row--description">PNG, SVG, or PDF</span>
+  </button>
+  <button class="button button--outline tile-button" type="button">
+    <span class="tile-button__row tile-button__row--icon fas fa-sliders" aria-hidden="true"></span>
+    <span class="tile-button__row type-bold">Configure Theme</span>
+    <span class="tile-button__row tile-button__row--description">Customize tokens</span>
+  </button>
+</div>
+

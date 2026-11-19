@@ -13,13 +13,29 @@
 ));
 
 @include ulu.themes-set-tokens((
+  "color-surface" : (
+    "light" : $color-surface-light,
+    "dark" : $color-surface-dark
+  ),
+  "color-surface-1" : (
+    "light" : $color-surface-light-1,
+    "dark" : $color-surface-dark-1
+  ),
+  "color-surface-2" : (
+    "light" : $color-surface-light-2,
+    "dark" : $color-surface-dark-2
+  ),
+  "color-surface-3" : (
+    "light" : $color-surface-light-3,
+    "dark" : $color-surface-dark-3
+  ),
   "color-content-header-background" : (
-    "light" : $color-gray-light-x,
-    "dark" : ulu.color-shade($color-gray-dark, 20%)
+    "light" : $color-surface-light-2,
+    "dark" : $color-surface-dark-2
   ),
   "color-header-main-background" : (
-    "light" : $color-violet-dark,
-    "dark" : ulu.color-shade($color-violet-dark, 20%),
+    "light" : $color-surface-light,
+    "dark" : $color-surface-dark,
   ),
   "color-type" : (
     "light" : $color-type,
@@ -54,12 +70,12 @@
     "dark": $color-gray-light
   ),
   "color-background" : (
-    "light" :white,
-    "dark": ulu.color-shade($color-gray-dark, 30%)
+    "light" : $color-surface-light,
+    "dark" : $color-surface-dark
   ),
   "color-header-background" : (
-    "light" :ulu.color-tint($color-gray-dark, 95%),
-    "dark": ulu.color-shade($color-gray-dark, 40%)
+    "light" : $color-surface-light-1,
+    "dark" : $color-surface-dark-1
   ),
   "color-accent" : (
     "light" : $color-violet-dark,

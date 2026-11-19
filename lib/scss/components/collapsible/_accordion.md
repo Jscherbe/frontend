@@ -1,5 +1,5 @@
 ---
-intro: Outputs accordion component styles that work with native HTML <details> disclosures or custom collapsible markup.
+intro: Outputs accordion component styles that work with native HTML details disclosures or custom collapsible markup.
 relatedJs:
   - details-group
   - collapsible

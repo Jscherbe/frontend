@@ -47,10 +47,16 @@
         <nav class="header__nav-main nav-strip nav-strip--right" aria-label="Main Navigation">
           <ul class="nav-strip__list">
             <li class="nav-strip__item">
+              <a class="nav-strip__link {% if page.url.startsWith('/explore/') %}is-active{% endif %}" href="/explore/">Explore</a>
+            </li>
+            <li class="nav-strip__item">
               <a class="nav-strip__link {% if page.url.startsWith('/guide/') %}is-active{% endif %}" href="/guide/">Guides</a>
             </li>
             <li class="nav-strip__item">
-              <a class="nav-strip__link {% if page.url.startsWith('/sass/') or page.url.startsWith('/javascript/') %}is-active{% endif %}" href="/sass/">Docs</a>
+              <a class="nav-strip__link {% if page.url.startsWith('/sass/') %}is-active{% endif %}" href="/sass/">Sass</a>
+            </li>
+            <li class="nav-strip__item">
+              <a class="nav-strip__link {% if page.url.startsWith('/javascript/') %}is-active{% endif %}" href="/javascript/">JavaScript</a>
             </li>
           </ul>
         </nav>

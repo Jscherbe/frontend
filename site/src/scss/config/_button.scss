@@ -36,5 +36,19 @@
       "background-color" : white,
       "border-color" : white,
     )
+  ),
+  "chip" : (
+    "background-color" : "surface-3",
+    "color" : "type-secondary",
+    "border-color" : transparent,
+    "border-radius" : 999px,
+    "box-shadow" : none,
+    "font-weight" : normal,
+    "hover" : (
+      "background-color" : "surface-3",
+      "color" : "accent",
+      "border-color" : transparent,
+      "box-shadow" : none,
+    )
   )
 ), "merge");

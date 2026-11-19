@@ -400,6 +400,22 @@ export function getDocGraph(forceRefresh = false) {
   const jsSnippetsByName = {};
   const scssProseByRelPath = {};
   const scssMetaByName = {};
+  const scssMetaByRelPath = {};
+
+  const extractScssHeaderDesc = (filePath) => {
+    try {
+      const content = fs.readFileSync(filePath, "utf-8");
+      const match = content.match(/^\/\/\/\/\r?\n([\s\S]*?)\r?\n\/\/\/\//);
+      if (!match) return "";
+      const lines = match[1]
+        .split(/\r?\n/)
+        .map(l => l.replace(/^\/\/\/\s?/, "").trim())
+        .filter(l => l && !l.startsWith("@"));
+      return lines.join(" ").trim();
+    } catch {
+      return "";
+    }
+  };
 
   // Scan all files in lib/ for .demo.html and colocated .md files
   const walk = (dir) => {
@@ -428,6 +444,8 @@ export function getDocGraph(forceRefresh = false) {
       const prose = getColocatedProseForFile(filePath);
       meta.prose = prose;
       meta.filePath = filePath;
+      meta.description = prose?.frontmatter?.intro || extractScssHeaderDesc(filePath);
+      scssMetaByRelPath[meta.relPath] = meta;
 
       // Prefer components over core/base/helpers when looking up by short name
       if (!scssMetaByName[meta.name] || meta.section === "components") {
@@ -541,6 +559,8 @@ export function getDocGraph(forceRefresh = false) {
         // Only set snippetsByName if not already set by a component (components take priority over base/helpers/core)
         if (!snippetsByName[componentName] || scssMeta.section === "components") {
           snippetsByName[componentName] = demos;
+        } else {
+          snippetsByName[componentName] = [...snippetsByName[componentName], ...demos];
         }
       } else {
         jsSnippetsByName[componentName] = demos;
@@ -574,7 +594,8 @@ export function getDocGraph(forceRefresh = false) {
     scssSnippetsByRelPath,
     jsSnippetsByName,
     scssProseByRelPath,
-    scssMetaByName
+    scssMetaByName,
+    scssMetaByRelPath
   };
 
   return cachedGraph;
@@ -731,93 +752,152 @@ export function renderDemoItem(demo, defaultTitle, options = {}) {
   if ((showJsBadges && usedJs.length > 0) || (showScssSource && demo.fromScssComponent)) {
     const pills = [];
     if (showScssSource && demo.fromScssComponent) {
-      pills.push(`
-        <span class="api-docs__demo-pill">
-          <span class="api-docs__demo-pill-label">SCSS Component:</span>
-          <a href="${ demo.fromScssComponent.url }">${ demo.fromScssComponent.title }</a>
-        </span>
-      `);
+      pills.push(
+        `<span class="api-docs__demo-pill"><span class="api-docs__demo-pill-label">SCSS:</span> <a href="${ demo.fromScssComponent.url }"><strong>${ demo.fromScssComponent.title }</strong></a></span>`
+      );
     }
     if (showJsBadges && usedJs.length > 0) {
       for (const js of usedJs) {
         const attrs = (js.matchedAttributes || []).map(a => `<code>${ a }</code>`).join(", ");
         const exportHint = js.initExport ? `<code>${ js.initExport }()</code>` : (js.classExport ? `<code>${ js.classExport }</code>` : "");
-        pills.push(`
-          <span class="api-docs__demo-pill">
-            <span class="api-docs__demo-pill-label">JS Behavior:</span>
-            <a href="${ js.url }"><strong>${ js.title }</strong></a>
-            ${ attrs ? `<span class="api-docs__demo-pill-attrs">(${ attrs })</span>` : "" }
-            ${ exportHint ? `<span class="api-docs__demo-pill-export">&rarr; ${ exportHint }</span>` : "" }
-          </span>
-        `);
+        pills.push(
+          `<span class="api-docs__demo-pill"><span class="api-docs__demo-pill-label">JS:</span> <a href="${ js.url }"><strong>${ js.title }</strong></a>${ attrs ? ` <span class="api-docs__demo-pill-attrs">${ attrs }</span>` : "" }${ exportHint ? ` <span class="api-docs__demo-pill-export">&rarr; ${ exportHint }</span>` : "" }</span>`
+        );
       }
     }
     metaBadgesMarkup = `<div class="api-docs__demo-meta">${ pills.join("") }</div>`;
   }
 
-  const titleAndDesc = `
-<h3 class="h3" id="${ urlize(demo.title || "Example") }">${ demo.title || "Example" }</h3>
-${ when(demo.description, d => `<p>${ d }</p>`) }
-${ metaBadgesMarkup }
-  `;
+  const formatInlineCode = (str) => {
+    if (!str) return "";
+    return str
+      .replace(/^\s*\|\s*\r?\n/, "")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .trim();
+  };
+
+  const titleAndDesc = [
+    `<div class="api-docs__demo-header">`,
+    `<h3 class="h3 api-docs__demo-title" id="${ urlize(demo.title || "Example") }">${ demo.title || "Example" }</h3>`,
+    metaBadgesMarkup,
+    `</div>`,
+    demo.description ? `<p class="api-docs__demo-desc">${ formatInlineCode(demo.description) }</p>` : ""
+  ].filter(Boolean).join("\n");
+
+  const safeLiveHtml = componentHtml
+    .split("\n")
+    .filter(line => line.trim() !== "")
+    .join("\n");
 
   if (isNoContainer) {
-    return `
-<div class="container">
-  ${ titleAndDesc }
-</div>
-
-<!-- Live Preview (Unconstrained) -->
-<div data-toc-exclude>
-  ${ when(isFullscreen, () => `
-    <div class="container">
-      <button class="button" data-ulu-dialog-trigger="${ modalId }">
-        <span class="button__icon fas fa-expand" aria-hidden="true"></span>
-        <span>View Fullscreen Demo</span>
-      </button>
-    </div>
-  `, componentHtml) }
-</div>
-
-<!-- Code Block (Constrained) -->
-<div class="container">
-  {% CodePreview "html", { preview: false } %}
-  ${ componentHtml }
-  {% endCodePreview %}
-</div>
-
-${ when(isFullscreen, () => `
-<div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>
-${ componentHtml }
-</div>
-`) }
-    `;
+    return [
+      `<div class="api-docs__demo">`,
+      `<div class="container-small-fit">`,
+      titleAndDesc,
+      `</div>`,
+      `<div class="api-docs__demo-unconstrained" data-toc-exclude>`,
+      when(isFullscreen, () => `<div class="container-small-fit"><button class="button" data-ulu-dialog-trigger="${ modalId }"><span class="button__icon fas fa-expand" aria-hidden="true"></span><span>View Fullscreen Demo</span></button></div>`, safeLiveHtml),
+      `</div>`,
+      `<div class="container-small-fit">`,
+      `{% CodePreview "html", { preview: false } %}`,
+      componentHtml,
+      `{% endCodePreview %}`,
+      `</div>`,
+      when(isFullscreen, () => `<div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>\n${ safeLiveHtml }\n</div>`),
+      `</div>`
+    ].filter(Boolean).join("\n");
   }
 
-  return `
-<div class="container">
-  ${ titleAndDesc }
+  return [
+    `<div class="api-docs__demo container-small-fit">`,
+    titleAndDesc,
+    `{% CodePreview %}`,
+    when(isFullscreen, () => `<div><button class="button" data-ulu-dialog-trigger="${ modalId }"><span class="button__icon fas fa-expand" aria-hidden="true"></span><span>View Fullscreen Demo</span></button></div>`, componentHtml),
+    `{% endCodePreview %}`,
+    when(isFullscreen, () => `<div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>\n${ safeLiveHtml }\n</div>`),
+    `</div>`
+  ].filter(Boolean).join("\n");
+}
 
-  {% CodePreview %}
+/**
+ * Renders a compact jump bar when a page has multiple demos
+ * @param {Array<Object>} demos
+ * @returns {String}
+ */
+export function renderDemoJumpNav(demos = []) {
+  if (!demos || demos.length <= 1) return "";
+  const links = demos.map(d => {
+    const title = d.title || "Example";
+    const id = urlize(title);
+    return `<a class="api-docs__demo-nav-link" href="#${ id }">${ title }</a>`;
+  }).join("");
 
-  ${ when(isFullscreen, () => `
-  <div>
-    <button class="button" data-ulu-dialog-trigger="${ modalId }">
-      <span class="button__icon fas fa-expand" aria-hidden="true"></span>
-      <span>View Fullscreen Demo</span>
-    </button>
-  </div>
-  `, componentHtml) }
+  return [
+    `<div class="container-small-fit" data-toc-exclude>`,
+    `<nav class="api-docs__demo-nav" aria-label="Examples navigation">`,
+    `<span class="api-docs__demo-nav-label">Examples:</span>`,
+    `<div class="api-docs__demo-nav-links">${ links }</div>`,
+    `</nav>`,
+    `</div>`
+  ].join("\n");
+}
 
-  {% endCodePreview %}
+/**
+ * Renders a compact 1-line header metadata chip row for an SCSS page
+ * @param {Array<Object>} relatedJs
+ * @returns {String}
+ */
+export function renderScssHeaderChips(relatedJs = []) {
+  if (!relatedJs || relatedJs.length === 0) return "";
+  const chips = relatedJs.map(js => {
+    const attr = (js.matchedAttributes || [])[0];
+    const exportName = js.initExport ? `${ js.initExport }()` : (js.classExport || "");
+    return `<a href="${ js.url }" class="button button--chip api-docs__chip"><strong>${ js.title }</strong>${ attr ? ` <code>${ attr }</code>` : "" }${ exportName ? ` <span class="api-docs__chip-muted">&rarr; <code>${ exportName }</code></span>` : "" }</a>`;
+  }).join("");
 
-  ${ when(isFullscreen, () => `
-  <div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>
-  ${ componentHtml }
-  </div>
-  `) }
-</div>
-  `;
+  return [
+    `<div class="api-docs__meta-strip" data-toc-exclude>`,
+    `<span class="api-docs__meta-label">JS Behavior:</span>`,
+    chips,
+    `</div>`
+  ].join("\n");
+}
+
+/**
+ * Renders a compact 1-line header metadata chip row for a JS module page
+ * @param {Object} jsModule
+ * @param {Array<Object>} usedInScss
+ * @returns {String}
+ */
+export function renderJsHeaderChips(jsModule, usedInScss = []) {
+  if (!jsModule) return "";
+  const primaryExports = [
+    jsModule.initExport,
+    jsModule.classExport,
+    jsModule.setDefaultsExport
+  ].filter(Boolean);
+  const importList = primaryExports.length > 0 ? primaryExports : (jsModule.publicExports || []).slice(0, 3);
+  const importCode = importList.length > 0
+    ? `import { ${ importList.join(", ") } } from "@ulu/frontend";`
+    : "";
+
+  const baseAttr = (jsModule.baseAttributes && jsModule.baseAttributes[0])
+    || (jsModule.knownAttributes && jsModule.knownAttributes[0])
+    || "";
+
+  const scssChips = (usedInScss || []).map(s =>
+    `<a href="${ s.url }" class="button button--chip api-docs__chip"><span class="api-docs__chip-muted">SCSS:</span> <strong>${ s.title }</strong></a>`
+  ).join("");
+
+  if (!importCode && !baseAttr && !scssChips) return "";
+
+  return [
+    `<div class="api-docs__meta-strip" data-toc-exclude>`,
+    importCode ? `<span class="tag api-docs__chip"><code>${ importCode }</code></span>` : "",
+    baseAttr ? `<span class="tag api-docs__chip"><span class="api-docs__chip-muted">Attr:</span> <code>${ baseAttr }</code></span>` : "",
+    scssChips,
+    `</div>`
+  ].filter(Boolean).join("\n");
 }
 
 /**
@@ -841,29 +921,27 @@ export function renderScssBehaviorBridge(relatedJs = []) {
     const exportCode = js.initExport
       ? `<code>${ js.initExport }()</code>`
       : (js.classExport ? `<code>new ${ js.classExport }()</code>` : "");
-    return `
-      <li class="api-docs__bridge-item">
-        <a href="${ js.url }" class="api-docs__bridge-link"><strong>${ js.title }</strong> (<code>${ js.name }</code>)</a>
-        ${ attrs ? `<span class="api-docs__bridge-detail">Attributes: ${ attrs }</span>` : "" }
-        ${ exportCode ? `<span class="api-docs__bridge-detail">Entry: ${ exportCode }</span>` : "" }
-      </li>
-    `;
-  }).join("");
+    return [
+      `<li class="api-docs__bridge-item">`,
+      `<a href="${ js.url }" class="api-docs__bridge-link"><strong>${ js.title }</strong> (<code>${ js.name }</code>)</a>`,
+      attrs ? `<span class="api-docs__bridge-detail">Attributes: ${ attrs }</span>` : "",
+      exportCode ? `<span class="api-docs__bridge-detail">Entry: ${ exportCode }</span>` : "",
+      `</li>`
+    ].filter(Boolean).join(" ");
+  }).join("\n");
 
-  return `
-<div class="api-docs__bridge callout crop-margins" data-toc-exclude>
-  <div class="api-docs__bridge-header">
-    <strong>Paired JavaScript Behaviors</strong>
-    ${ importSnippet ? `<span class="api-docs__bridge-import">${ importSnippet }</span>` : "" }
-  </div>
-  <p class="type-small">
-    In <code>@ulu/frontend</code>, SCSS classes define visual presentation while reusable JavaScript modules attach interactive behavior via <code>data-ulu-*</code> attributes:
-  </p>
-  <ul class="api-docs__bridge-list">
-    ${ itemsHtml }
-  </ul>
-</div>
-  `;
+  return [
+    `<div class="api-docs__bridge callout crop-margins" data-toc-exclude>`,
+    `<div class="api-docs__bridge-header">`,
+    `<strong>Paired JavaScript Behaviors</strong>`,
+    importSnippet ? `<span class="api-docs__bridge-import">${ importSnippet }</span>` : "",
+    `</div>`,
+    `<p class="type-small">In <code>@ulu/frontend</code>, SCSS classes define visual presentation while reusable JavaScript modules attach interactive behavior via <code>data-ulu-*</code> attributes:</p>`,
+    `<ul class="api-docs__bridge-list">`,
+    itemsHtml,
+    `</ul>`,
+    `</div>`
+  ].filter(Boolean).join("\n");
 }
 
 /**
@@ -907,18 +985,248 @@ export function renderJsModuleBridge(jsModule, usedInScss = []) {
 
   if (!importCode && !attrsMarkup && !scssLinksMarkup) return "";
 
-  return `
-<div class="api-docs__bridge callout crop-margins" data-toc-exclude>
-  <div class="api-docs__bridge-header">
-    <strong>Toolkit Usage &amp; DOM Contract</strong>
-    ${ importCode ? `<span class="api-docs__bridge-import"><code>${ importCode }</code></span>` : "" }
-  </div>
-  <ul class="api-docs__bridge-list">
-    ${ allExportsMarkup ? `<li class="api-docs__bridge-item"><strong>Package Exports:</strong> <span>${ allExportsMarkup }</span></li>` : "" }
-    ${ attrsMarkup ? `<li class="api-docs__bridge-item"><strong>DOM Attributes:</strong> <span>${ attrsMarkup }</span></li>` : "" }
-    ${ scssLinksMarkup ? `<li class="api-docs__bridge-item"><strong>Used With SCSS Components:</strong> <span>${ scssLinksMarkup }</span></li>` : "" }
-  </ul>
-</div>
-  `;
+  return [
+    `<div class="api-docs__bridge callout crop-margins" data-toc-exclude>`,
+    `<div class="api-docs__bridge-header">`,
+    `<strong>Toolkit Usage &amp; DOM Contract</strong>`,
+    importCode ? `<span class="api-docs__bridge-import"><code>${ importCode }</code></span>` : "",
+    `</div>`,
+    `<ul class="api-docs__bridge-list">`,
+    allExportsMarkup ? `<li class="api-docs__bridge-item"><strong>Package Exports:</strong> <span>${ allExportsMarkup }</span></li>` : "",
+    attrsMarkup ? `<li class="api-docs__bridge-item"><strong>DOM Attributes:</strong> <span>${ attrsMarkup }</span></li>` : "",
+    scssLinksMarkup ? `<li class="api-docs__bridge-item"><strong>Used With SCSS Components:</strong> <span>${ scssLinksMarkup }</span></li>` : "",
+    `</ul>`,
+    `</div>`
+  ].filter(Boolean).join("\n");
+}
+
+/**
+ * Builds the structured visual showcase catalog for the /explore/ page
+ * @returns {Array<Object>}
+ */
+export function getExploreCatalog() {
+  const graph = getDocGraph();
+  const formatInlineCode = (str) => {
+    if (!str) return "";
+    return str.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
+  };
+
+  const sectionDefinitions = [
+    {
+      id: "base",
+      title: "Base & Typography",
+      shortTitle: "Base",
+      url: "/sass/base/",
+      description: "Top-of-stylesheet foundational rules, base headline typography (.h1–.h6), HTML element defaults, containers, themes, and color contexts.",
+      match: (meta) => meta.section === "base",
+      order: ["typography", "elements", "layout", "color", "themes", "keyframes", "root", "print", "normalize"],
+      titleOverrides: {
+        typography: "Typography (Base Headlines .h1–.h6)",
+        elements: "HTML Elements",
+        layout: "Base Layout (Containers & Flex)",
+        color: "Base Color Contexts",
+        themes: "Light & Dark Themes",
+        keyframes: "Shared Keyframes",
+        root: "Root Custom Properties (:root)",
+        print: "Base Print Resets",
+        normalize: "CSS Normalize"
+      }
+    },
+    {
+      id: "elements",
+      title: "Elements & Controls",
+      shortTitle: "Elements",
+      url: "/sass/components/elements/",
+      description: "Buttons, cards, badges, tags, icons, rules, and core visual UI building blocks.",
+      match: (meta) => meta.section === "components" && meta.subCategory === "elements"
+    },
+    {
+      id: "forms",
+      title: "Forms & Inputs",
+      shortTitle: "Forms",
+      url: "/sass/components/forms/",
+      description: "Form layouts, text inputs, selects, checkboxes, radios, switches, and file inputs.",
+      match: (meta) => (meta.section === "components" && meta.subCategory === "forms") || meta.relPath === "_form.scss",
+      order: ["form"],
+      titleOverrides: {
+        form: "Core Form Controls & Layouts"
+      }
+    },
+    {
+      id: "collapsible",
+      title: "Collapsible & Overlays",
+      shortTitle: "Collapsible",
+      url: "/sass/components/collapsible/",
+      description: "Interactive accordions, tabs, modals, popovers, tooltips, flipcards, and collapsible disclosures.",
+      match: (meta) => meta.section === "components" && meta.subCategory === "collapsible"
+    },
+    {
+      id: "navigation",
+      title: "Navigation",
+      shortTitle: "Navigation",
+      url: "/sass/components/navigation/",
+      description: "Breadcrumbs, pagers, progress navigation, nav strips, and vertical navigation trees.",
+      match: (meta) => meta.section === "components" && meta.subCategory === "navigation"
+    },
+    {
+      id: "editorial",
+      title: "Editorial & Content",
+      shortTitle: "Editorial",
+      url: "/sass/components/editorial/",
+      description: "Rich-text (.wysiwyg) containers, callouts, pullquotes, figures, headline labels, and inline rules.",
+      match: (meta) => meta.section === "components" && meta.subCategory === "editorial"
+    },
+    {
+      id: "lists",
+      title: "Lists & Collections",
+      shortTitle: "Lists",
+      url: "/sass/components/lists/",
+      description: "Ordered and unordered lists, icon lists, step lists, inline lists, token lists, and definition lists.",
+      match: (meta) => meta.section === "components" && meta.subCategory === "lists"
+    },
+    {
+      id: "layout",
+      title: "Layout & Grids",
+      shortTitle: "Layout",
+      url: "/sass/components/layout/",
+      description: "CSS grid systems, data grids, sliders, overflow scrollers, split layouts, sticky regions, and rails.",
+      match: (meta) => meta.section === "components" && meta.subCategory === "layout"
+    },
+    {
+      id: "feedback",
+      title: "Feedback & Status",
+      shortTitle: "Feedback",
+      url: "/sass/components/feedback/",
+      description: "Progress bars, circular progress indicators, skeleton placeholders, and empty-state blocks.",
+      match: (meta) => meta.section === "components" && meta.subCategory === "feedback"
+    },
+    {
+      id: "helpers",
+      title: "Helpers & Utilities",
+      shortTitle: "Helpers",
+      url: "/sass/helpers/",
+      description: "Bottom-of-stylesheet override classes for typography scale (.type-*), spacing units (.margin-*, .padding-*), widths, display, color, and print.",
+      match: (meta) => meta.section === "helpers",
+      order: ["typography", "units", "utilities", "layout", "display", "color", "print"],
+      titleOverrides: {
+        typography: "Typography Helpers (.type-*)",
+        units: "Spacing Unit Helpers (.margin-*, .padding-*)",
+        utilities: "General Utilities (.crop-margins, Flex, Auto Margins)",
+        layout: "Width & Max-Width Helpers (.width-*, .max-width-*)",
+        display: "Display & Visibility Helpers (.display-*, .hidden-*)",
+        color: "Color Helpers (.color-*)",
+        print: "Print Helpers (.no-print, .print-only)"
+      }
+    }
+  ];
+
+  const allMetas = Object.values(graph.scssMetaByRelPath);
+
+  return sectionDefinitions.map(sec => {
+    const matched = allMetas.filter(sec.match);
+
+    matched.sort((a, b) => {
+      if (sec.order) {
+        const idxA = sec.order.indexOf(a.name);
+        const idxB = sec.order.indexOf(b.name);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+      }
+      return a.title.localeCompare(b.title);
+    });
+
+    const items = matched.map(meta => {
+      const snippetEntry = graph.scssSnippetsByRelPath[meta.relPath];
+      const demos = snippetEntry ? snippetEntry.demos : [];
+      const prose = meta.prose;
+      const hasTabs = demos.length > 0 || Boolean(prose?.content);
+
+      // Collect unique JS behaviors
+      const jsMap = new Map();
+      const explicitJs = prose?.frontmatter?.relatedJs || [];
+      for (const jsName of explicitJs) {
+        const mod = graph.jsModules[jsName];
+        if (mod) {
+          jsMap.set(mod.name, {
+            name: mod.name,
+            title: mod.title,
+            url: mod.url,
+            attr: mod.baseAttributes?.[0] || mod.knownAttributes?.[0] || "",
+            exportName: mod.initExport ? `${ mod.initExport }()` : (mod.classExport || "")
+          });
+        }
+      }
+      for (const d of demos) {
+        for (const jsRef of d.usedJs || []) {
+          if (!jsMap.has(jsRef.name)) {
+            jsMap.set(jsRef.name, {
+              name: jsRef.name,
+              title: jsRef.title,
+              url: jsRef.url,
+              attr: jsRef.matchedAttributes?.[0] || "",
+              exportName: jsRef.initExport ? `${ jsRef.initExport }()` : (jsRef.classExport || "")
+            });
+          }
+        }
+      }
+      if (meta.section === "components") {
+        for (const mod of Object.values(graph.jsModules)) {
+          if (mod.relatedScssNames.has(meta.name) && !jsMap.has(mod.name)) {
+            jsMap.set(mod.name, {
+              name: mod.name,
+              title: mod.title,
+              url: mod.url,
+              attr: mod.baseAttributes?.[0] || mod.knownAttributes?.[0] || "",
+              exportName: mod.initExport ? `${ mod.initExport }()` : (mod.classExport || "")
+            });
+          }
+        }
+      }
+
+      const displayTitle = sec.titleOverrides?.[meta.name] || meta.title;
+      const primaryDemo = demos[0] || null;
+      const extraDemos = demos.slice(1).map(d => ({
+        title: d.title || "Example",
+        url: `${ meta.url }#${ urlize(d.title || "Example") }`
+      }));
+
+      const searchKeywords = [
+        displayTitle,
+        meta.name,
+        sec.title,
+        meta.description || "",
+        ...Array.from(jsMap.values()).map(j => `${ j.title } ${ j.name } ${ j.attr } ${ j.exportName }`),
+        ...demos.map(d => d.title || "")
+      ].join(" ").toLowerCase();
+
+      return {
+        id: `${ sec.id }-${ meta.name }`,
+        name: meta.name,
+        title: displayTitle,
+        url: meta.url,
+        overviewUrl: prose?.content ? `${ meta.url }#tab-${ meta.name }-overview` : meta.url,
+        apiUrl: hasTabs ? `${ meta.url }#tab-${ meta.name }-api` : meta.url,
+        description: formatInlineCode(meta.description || ""),
+        hasDemos: demos.length > 0,
+        demoCount: demos.length,
+        primaryDemo: primaryDemo ? {
+          title: primaryDemo.title || "Example",
+          description: formatInlineCode(primaryDemo.description || ""),
+          html: primaryDemo.html
+        } : null,
+        extraDemos,
+        relatedJs: Array.from(jsMap.values()),
+        searchKeywords
+      };
+    });
+
+    return {
+      ...sec,
+      demoItems: items.filter(i => i.hasDemos),
+      configOnlyItems: items.filter(i => !i.hasDemos),
+      totalCount: items.length
+    };
+  });
 }
 

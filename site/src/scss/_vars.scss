@@ -17,6 +17,19 @@ $color-violet:                #8c52c3;
 $color-violet-dark:           #683894;
 $color-blue-violet:           rgb(84, 82, 195);
 
+// Neutral / Slate Surface Base & Derived Depth Scale
+$color-neutral:               #64748b;
+
+$color-surface-light:         #ffffff;
+$color-surface-light-1:       color.mix(#ffffff, $color-neutral, 96%);
+$color-surface-light-2:       color.mix(#ffffff, $color-neutral, 91%);
+$color-surface-light-3:       color.mix(#ffffff, $color-neutral, 84%);
+
+$color-surface-dark:          color.mix(#000000, $color-neutral, 85%);
+$color-surface-dark-1:        color.mix(#000000, $color-neutral, 80%);
+$color-surface-dark-2:        color.mix(#000000, $color-neutral, 73%);
+$color-surface-dark-3:        color.mix(#000000, $color-neutral, 65%);
+
 $color-type:                  #323a4f;
 $color-type-secondary:        #3f4963;
 $color-type-tertiary:         #5d6782;

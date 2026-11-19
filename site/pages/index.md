@@ -7,12 +7,13 @@ intro: Lightweight, Styling-Agnostic JavaScript, Configurable SCSS, Built for Fu
 
 <div class="callout margin-bottom-medium">
 
-**Quick Start:** New to the library? Start with the **[Installation & Setup](/guide/installation/)** guide, learn how styles and behaviors connect in **[Using Components & Behaviors](/guide/using-components/)**, or jump straight into the **[Sass Documentation](/sass/)** and **[JavaScript Documentation](/javascript/)**.
+**Quick Start:** Browse the **[Explore UI Library](/explore/)** showcase to see all components, base typography, and helpers in one place, start with the **[Installation & Setup](/guide/installation/)** guide, or jump straight into the **[Sass Documentation](/sass/)** and **[JavaScript Documentation](/javascript/)**.
 
 </div>
 
 ## Explore the Documentation
 
+- **[Explore Visual Showcase](/explore/)**: Compact visual catalog of all base typography & elements, UI components, paired JavaScript behaviors, and utility helpers with live interactive previews and instant filtering.
 - **[Guides](/guide/)**: Step-by-step walkthroughs covering [Installation](/guide/installation/), [Recommended Project Setup](/guide/recommended-setup/), [SCSS System & Theming](/guide/theming/), [Light/Dark Mode](/guide/theming-light-dark/), [JavaScript System](/guide/javascript-system/), and [Using Components & Behaviors](/guide/using-components/).
 - **[Sass System & Components](/sass/)**: Interactive live demos, architectural overviews, Paired JavaScript Behavior callouts, and SassDoc API references across **[Core](/sass/core/)**, **[Base](/sass/base/)**, **[Components](/sass/components/)**, and **[Helpers](/sass/helpers/)**.
 - **[JavaScript API & Behaviors](/javascript/)**: Styling-agnostic UI controllers (`data-ulu-*`), core lifecycle utilities, DOM contracts, and JSDoc API references across **Core**, **UI**, and **Utils**.

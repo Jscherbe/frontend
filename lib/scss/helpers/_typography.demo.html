@@ -1,0 +1,38 @@
+<!-- @ulu-demo
+  title: Type Size Helpers (.type-*)
+  description: |
+    Sizes in `typography.$sizes` flagged with `"helper-class": true` and `"helper-class-prefixed": true` are emitted at the end of the stylesheet with the `.type-` prefix. Unlike `.h1`–`.h6` base classes, `.type-*` helpers only adjust `font-size` and `line-height` so they can override text inside any component without injecting heading margins or bold weight.
+-->
+<div class="crop-margins">
+  <p class="type-large-xxx">.type-large-xxx — Scale Step +4</p>
+  <p class="type-large-xx">.type-large-xx — Scale Step +3</p>
+  <p class="type-large-x">.type-large-x — Scale Step +2</p>
+  <p class="type-large">.type-large — Scale Step +1</p>
+  <p class="type-base">.type-base — Scale Step 0 (Default Body Scale)</p>
+  <p class="type-small">.type-small — Scale Step -1</p>
+  <p class="type-small-x">.type-small-x — Scale Step -2</p>
+</div>
+
+<!-- @ulu-demo
+  title: Font Weights, Families & Text Transforms
+  description: |
+    Combine `.type-*` weight, style, font-family, and transform helpers to adjust text presentation inline or override component defaults.
+-->
+<div class="crop-margins">
+  <p><span class="type-light">.type-light (300)</span> &middot; <span class="type-normal">.type-normal</span> &middot; <span class="type-semibold">.type-semibold (600)</span> &middot; <span class="type-bold">.type-bold</span> &middot; <span class="type-italic">.type-italic</span></p>
+  <p><span class="type-upper">.type-upper (with letter-spacing)</span> &middot; <span class="type-lower">.TYPE-LOWER</span> &middot; <span class="type-title">.type-title capitalization</span></p>
+  <p class="type-family-sans">.type-family-sans — Default UI sans-serif font stack</p>
+  <p class="type-family-serif">.type-family-serif — Editorial serif font stack</p>
+  <p class="type-family-mono">.type-family-mono — Monospace code font stack</p>
+</div>
+
+<!-- @ulu-demo
+  title: Line Height, Measure & Truncation
+  description: |
+    Use `.line-height-dense` or `.line-height-spaced` to adjust vertical rhythm, `.type-max-width-small` to constrain line length for readability, and `.type-truncate` for single-line ellipsis truncation.
+-->
+<div class="crop-margins">
+  <p class="line-height-dense type-max-width-small"><strong>.line-height-dense + .type-max-width-small:</strong> Tighter vertical leading suited for UI cards, captions, or multi-line labels where compact line spacing improves grouping.</p>
+  <p class="type-truncate" style="max-width: 24rem;"><strong>.type-truncate:</strong> This long single-line string is constrained to 24rem and automatically truncates with an ellipsis when it overflows.</p>
+</div>
+

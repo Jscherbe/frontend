@@ -3,7 +3,8 @@
 
 .header {
   background-color: ulu.cssvar-use("color-header-main-background");
-  color: ulu.color-get("white");
+  color: ulu.color-get("type");
+  border-bottom: ulu.element-get-rule-style("light");
 }
 
 .header__inner {
@@ -41,14 +42,14 @@
 }
 
 .header__link {
-  color: rgba(255, 255, 255, 0.75);
+  color: ulu.color-get("type-tertiary");
   text-decoration: none;
   display: flex;
   align-items: center;
   
   &:hover,
   &:focus {
-    color: ulu.color-get("white");
+    color: ulu.color-get("type");
   }
 }
 
@@ -64,10 +65,4 @@
   display: flex;
   justify-content: flex-end;
   // The nav-strip handles its own padding, but we can add some top spacing if needed
-}
-
-.header .nav-strip {
-  --ulu-nav-strip-color: rgba(255, 255, 255, 0.75);
-  --ulu-nav-strip-color-active: #fff;
-  --ulu-nav-strip-color-hover: #fff;
 }

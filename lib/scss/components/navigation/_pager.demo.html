@@ -1,0 +1,25 @@
+<!-- @ulu-demo
+  title: Multi-Page Pager Navigation
+  description: |
+    The `.pager` component formats multi-page result navigation with circular page links, active state styling (`.pager__item--current` or `.is-active`), and previous/next/first/last action controls.
+-->
+<nav class="pager" aria-label="Pagination">
+  <ul class="pager__items">
+    <li class="pager__item pager__item--previous">
+      <a href="#pager" aria-label="Previous page"><span aria-hidden="true">&lsaquo;</span></a>
+    </li>
+    <li class="pager__item is-active">
+      <a href="#pager" aria-current="page">1</a>
+    </li>
+    <li class="pager__item">
+      <a href="#pager">2</a>
+    </li>
+    <li class="pager__item">
+      <a href="#pager">3</a>
+    </li>
+    <li class="pager__item pager__item--next">
+      <a href="#pager" aria-label="Next page"><span aria-hidden="true">&rsaquo;</span></a>
+    </li>
+  </ul>
+</nav>
+

@@ -62,14 +62,19 @@ export default async function(eleventyConfig) {
   eleventyConfig.addPlugin(EleventyRenderPlugin);
 
   // Collections for contextual sidebar
-  eleventyConfig.addCollection("docsNav", function(collectionApi) {
+  eleventyConfig.addCollection("sassNav", function(collectionApi) {
     return collectionApi.getAll().filter(item => {
-      return item.url.startsWith('/sass/') || item.url.startsWith('/javascript/');
+      return item.url.startsWith("/sass/");
+    });
+  });
+  eleventyConfig.addCollection("javascriptNav", function(collectionApi) {
+    return collectionApi.getAll().filter(item => {
+      return item.url.startsWith("/javascript/");
     });
   });
   eleventyConfig.addCollection("guideNav", function(collectionApi) {
     return collectionApi.getAll().filter(item => {
-      return item.url.startsWith('/guide/');
+      return item.url.startsWith("/guide/");
     });
   });
 
@@ -78,8 +83,8 @@ export default async function(eleventyConfig) {
     toHtml: {
       formatLink: menuLinkFormatter,
       formatToggle: menuToggleFormatter,
-      shouldCollapseNode() {
-        return false;
+      shouldCollapseNode({ depth }) {
+        return depth === 1;
       }
     }
   }); 

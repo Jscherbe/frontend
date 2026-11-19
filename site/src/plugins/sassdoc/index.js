@@ -104,6 +104,9 @@ const commonConfig = {
         page.frontmatter.toc = true;
         
         const groupName = page.frontmatter.sassdocGroupName || page.groupName;
+        if (groupName === "index") {
+          page.frontmatter.notInMenuTree = true;
+        }
         const groupItems = data.groups?.[groupName];
         const firstItem = groupItems?.[0];
         const firstItemFile = firstItem?.data?.file;
@@ -253,9 +256,12 @@ toc: true
 ---
 
 <div class="api-docs">
-  <div class="api-docs__no-tabs container-fit">
-    <div class="type-large api-docs__intro">
-      ${intro}
+  <div class="page__content-header">
+    <div class="container-small-fit page__header-band">
+      <h1 class="page__title h1 no-margin-top">${ title }</h1>
+      <div class="api-docs__lead type-large type-light">
+        ${ intro }
+      </div>
     </div>
   </div>
 </div>

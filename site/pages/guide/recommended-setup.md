@@ -2,19 +2,11 @@
 title: Recommended Project Setup
 weight: 15
 ---
-While @ulu/frontend works out-of-the-box, we recommend a specific setup for projects that require deep customization. This "opinionated" approach simplifies imports and makes managing configuration much easier.
+For projects that customize the SCSS theme, add your local SCSS directory to your bundler's Sass `loadPaths`. This lets any stylesheet or component import your configured local hub (`@use "ulu"`) without relative path traversal (`../../../ulu`).
 
-## SCSS Build Configuration
+## Vite Configuration
 
-The library's SCSS system relies heavily on configuration modules. To make importing these modules clean and absolute (e.g., `@use "config"` instead of `@use "../../../config"`), we recommend configuring your bundler's SCSS preprocessor.
-
-### Why Configure `loadPaths`?
-
-By adding your project's SCSS source directory to the `loadPaths` (or `includePaths`), you can create "hub" files that act as central configuration points. This is essential for the [Theming workflow](/guide/theming/).
-
-### Vite Example
-
-In your `vite.config.js`:
+In `vite.config.js`:
 
 ```javascript
 import path from "path";
@@ -24,18 +16,15 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        // Add your local SCSS directory to load paths
-        // This allows you to use absolute imports like @use "config"
         loadPaths: [
-          path.resolve(__dirname, "src/scss/"), 
+          path.resolve(__dirname, "src/scss/")
         ],
-        // Use modern compiler API for better performance
-        api: "modern-compiler", 
-        quietDeps: true,
-      },
-    },
-  },
+        api: "modern-compiler",
+        quietDeps: true
+      }
+    }
+  }
 });
 ```
 
-This simple configuration change is the key to unlocking the full power of the "Configuration Module" pattern described in the [SCSS System & Theming](./theming/) guide.
+With `loadPaths` configured, see **[SCSS System & Theming](/guide/theming/)** to set up your `src/scss/_ulu.scss` hub and `config/` partials.

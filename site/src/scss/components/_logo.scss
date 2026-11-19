@@ -8,20 +8,21 @@
   &,
   &:hover,
   &:focus {
-    color: white;
+    color: ulu.color-get("type");
   }
 }
 .logo__main {
+  color: ulu.color-get("accent");
   font-weight: bold;
   text-transform: uppercase;
   margin-right: 0.5em;
   padding-right: 0.5em;
-  border-right: 1px solid rgba(0,0,0,0.4);
+  border-right: 1px solid ulu.cssvar-use("color-rule");
   @include ulu.typography-size("large-x", $only-font-size: true);
   
 }
 .logo__subtitle {
-  opacity: 0.5;
+  color: ulu.color-get("type-tertiary");
   font-weight: ulu.typography-get("font-weight-light");
   @include ulu.typography-size("small", $only-font-size: true);
 }

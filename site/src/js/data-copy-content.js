@@ -47,4 +47,31 @@ export function init() {
         });
     });
   });
+
+  const filterInput = document.querySelector("[data-explore-filter]");
+  if (filterInput) {
+    const sections = Array.from(document.querySelectorAll("[data-explore-section]"));
+    filterInput.addEventListener("input", () => {
+      const query = filterInput.value.trim().toLowerCase();
+      sections.forEach(sec => {
+        const items = Array.from(sec.querySelectorAll("[data-explore-item]"));
+        let visibleCount = 0;
+        items.forEach(item => {
+          const keywords = (item.getAttribute("data-explore-item") || "").toLowerCase();
+          const matches = !query || keywords.includes(query);
+          if (matches) {
+            item.removeAttribute("hidden");
+            visibleCount++;
+          } else {
+            item.setAttribute("hidden", "");
+          }
+        });
+        if (visibleCount === 0) {
+          sec.setAttribute("hidden", "");
+        } else {
+          sec.removeAttribute("hidden");
+        }
+      });
+    });
+  }
 }

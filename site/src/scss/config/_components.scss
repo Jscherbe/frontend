@@ -153,9 +153,13 @@ $wysiwyg-headings: ulu.component-wysiwyg-get("headline-sizes");
 ));
 
 @include ulu.component-tabs-set((
-  "tabpanel-background-color" : ulu.cssvar-use("color-header-background"),
+  "tabpanel-background-color" : ulu.color-get("surface"),
 ));
 
 @include ulu.component-tag-set((
-  "background-color": ulu.cssvar-use("color-table-header-background")
-))
+  "background-color": ulu.color-get("surface-3"),
+  "color": ulu.color-get("type-secondary"),
+  "padding": (0.25rem 0.65rem),
+  "border-radius": 999px,
+  "margin-between": 0
+));

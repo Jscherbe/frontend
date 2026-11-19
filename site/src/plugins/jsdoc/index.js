@@ -9,6 +9,8 @@ import {
   getDocGraph,
   getJsPageContext,
   renderDemoItem,
+  renderDemoJumpNav,
+  renderJsHeaderChips,
   renderJsModuleBridge
 } from "../../utils/doc-graph.js";
 
@@ -95,11 +97,12 @@ async function output() {
       }
       return item;
     });
-    const markdown = await jsdoc2md.render({ 
+    const rawMarkdown = await jsdoc2md.render({ 
       data: renderData, 
       template: template,
       "heading-depth": 1
     });
+    const markdown = rawMarkdown.replace(/^#\s+[^\r\n]+\r?\n+/m, "");
     
     let dirPart = "";
     if (moduleDoc && moduleDoc.meta) {
@@ -111,115 +114,149 @@ async function output() {
 
     const pageCtx = getJsPageContext(moduleName);
     const baseModName = path.basename(moduleName);
-    const filename = `${ urlize(baseModName) }.md`;
+    const isCategoryIndex = moduleDoc?.meta?.filename === "index.js" && baseModName === dirPart;
+    const filename = isCategoryIndex ? "index.md" : `${ urlize(baseModName) }.md`;
     const filepath = path.resolve(path.join(targetDir, filename));
     
     const formattedPageTitle = pageCtx.jsModule?.title || formatTitle(urlize(baseModName));
-    const content = outputTemplate(baseModName, formattedPageTitle, markdown, pageCtx, moduleDoc);
+    const content = outputTemplate(baseModName, formattedPageTitle, markdown, pageCtx, moduleDoc, isCategoryIndex);
     fs.writeFileSync(filepath, content);
   }
 }
 
-function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc) {
+const categoryWeights = {
+  core: 10,
+  ui: 20,
+  utils: 30
+};
+
+function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCategoryIndex = false) {
   const key = urlize(moduleName);
   const layout = "sassdoc";
   const toc = true;
   const { jsModule, demos = [], prose, usedInScss = [] } = pageCtx;
-
-  const introText = prose?.frontmatter?.intro || moduleDoc?.description || "";
-  const bridgeMarkup = renderJsModuleBridge(jsModule, usedInScss);
-  const proseContent = prose?.content || "";
-
-  const proseBlock = proseContent
-    ? `
-      <div class="api-docs__prose wysiwyg container">
-{% renderTemplate "md" %}
-${ proseContent }
-{% endrenderTemplate %}
-      </div>
-    `
+  const extraFrontmatter = isCategoryIndex
+    ? `\nweight: ${ categoryWeights[key] || 50 }\nhideIndexInMenu: true`
     : "";
 
-  if (demos.length > 0 || proseContent) {
-    const tabDemosId = `tab-${ key }-demos`;
-    const tabApiId = `tab-${ key }-api`;
-    const panelDemosId = `panel-${ key }-demos`;
-    const panelApiId = `panel-${ key }-api`;
-    const firstTabLabel = demos.length > 0
-      ? (proseContent ? "Overview & Demos" : "Demos")
-      : "Overview";
+  const rawIntro = prose?.frontmatter?.intro || moduleDoc?.description || "";
+  const introText = rawIntro.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
+  const headerChips = renderJsHeaderChips(jsModule, usedInScss).trim();
+  const bridgeMarkup = renderJsModuleBridge(jsModule, usedInScss).trim();
+  const proseContent = prose?.content || "";
 
+  const tabs = [];
+
+  if (demos.length > 0) {
     const demosMarkup = demos
-      .map(d => renderDemoItem(d, pageTitle, { showJsBadges: true, showScssSource: true }))
-      .join("\n\n");
+      .map(d => renderDemoItem(d, pageTitle, { showJsBadges: true, showScssSource: true }).trim())
+      .join("\n");
+    const jumpNav = renderDemoJumpNav(demos).trim();
 
-    return `\
----
-title: ${ pageTitle }
-layout: ${ layout }
-toc: ${ toc }
----
-<div class="api-docs">
-  <div class="api-docs__intro container-fit">
-    ${ introText ? `<div class="type-large">${ introText }</div>` : "" }
-    ${ bridgeMarkup }
-  </div>
-  <div class="api-docs__tabs tabs tabs--full-width">
-    <div class="container-fit">
-      <div class="tabs__tablist" role="tablist" data-ulu-tablist='{ "equalHeights": true }'>
-        <button class="tabs__tab" role="tab" id="${ tabDemosId }" aria-selected="true" aria-controls="${ panelDemosId }">${ firstTabLabel }</button>
-        <button class="tabs__tab" role="tab" id="${ tabApiId }" aria-selected="false" aria-controls="${ panelApiId }">JS API</button>
-      </div>
-    </div>
-    <div role="tabpanel" id="${ panelDemosId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--demos" data-docs-toc-context aria-labelledby="${ tabDemosId }">
-      ${ proseBlock }
-      ${ demosMarkup ? `
-      <div class="api-docs__demos">
-{% renderTemplate "njk" %}
-${ demosMarkup }
-{% endrenderTemplate %}
-      </div>
-      ` : "" }
-    </div>
-    <div role="tabpanel" id="${ panelApiId }" class="tabs__tabpanel api-docs__tabpanel api-docs__tabpanel--api" data-docs-toc-context aria-labelledby="${ tabApiId }" hidden>
-      <div class="api-docs__content wysiwyg container-fit">
-{% renderTemplate "md" %}
-${ content }
-{% endrenderTemplate %}
-      </div>
-    </div>
-  </div>
-</div>
-`;
+    tabs.push({
+      id: `tab-${ key }-demos`,
+      panelId: `panel-${ key }-demos`,
+      label: "Demos",
+      panelClass: "api-docs__tabpanel--demos",
+      content: [
+        jumpNav,
+        `<div class="api-docs__demos">`,
+        `{% renderTemplate "njk" %}`,
+        demosMarkup,
+        `{% endrenderTemplate %}`,
+        `</div>`
+      ].filter(Boolean).join("\n")
+    });
   }
 
-  return `\
----
-title: ${ pageTitle }
-layout: ${ layout }
-toc: ${ toc }
----
-<div class="api-docs" data-docs-toc-context>
-  <div class="api-docs__no-tabs container-fit">
-    <div class="api-docs__intro">
-      ${ introText ? `<div class="type-large">${ introText }</div>` : "" }
-      ${ bridgeMarkup }
-    </div>
-    ${ proseContent ? `
-    <div class="api-docs__prose wysiwyg">
-{% renderTemplate "md" %}
-${ proseContent }
-{% endrenderTemplate %}
-    </div>
-    ` : "" }
-    <div class="api-docs__content wysiwyg">
-{% renderTemplate "md" %}
-${ content }
-{% endrenderTemplate %}
-    </div>
-  </div>
-</div>
-`;
+  if (proseContent) {
+    tabs.push({
+      id: `tab-${ key }-overview`,
+      panelId: `panel-${ key }-overview`,
+      label: "Overview",
+      panelClass: "api-docs__tabpanel--overview",
+      content: [
+        `<div class="api-docs__overview container-small-fit">`,
+        bridgeMarkup,
+        `<div class="api-docs__prose wysiwyg">`,
+        `{% renderTemplate "md" %}`,
+        proseContent,
+        `{% endrenderTemplate %}`,
+        `</div>`,
+        `</div>`
+      ].filter(Boolean).join("\n")
+    });
+  }
+
+  if (tabs.length > 0) {
+    tabs.push({
+      id: `tab-${ key }-api`,
+      panelId: `panel-${ key }-api`,
+      label: "JS API",
+      panelClass: "api-docs__tabpanel--api",
+      content: [
+        `<div class="api-docs__content wysiwyg container-small-fit">`,
+        `{% renderTemplate "md" %}`,
+        content,
+        `{% endrenderTemplate %}`,
+        `</div>`
+      ].join("\n")
+    });
+
+    const tabButtonsHtml = tabs.map((t, idx) =>
+      `<button class="tabs__tab" role="tab" id="${ t.id }" aria-selected="${ idx === 0 ? "true" : "false" }" aria-controls="${ t.panelId }">${ t.label }</button>`
+    ).join("\n");
+
+    const tabPanelsHtml = tabs.map((t, idx) => [
+      `<div role="tabpanel" id="${ t.panelId }" class="tabs__tabpanel api-docs__tabpanel ${ t.panelClass }" data-docs-toc-context aria-labelledby="${ t.id }"${ idx === 0 ? "" : " hidden" }>`,
+      t.content,
+      `</div>`
+    ].join("\n")).join("\n");
+
+    const bodyHtml = [
+      `<div class="api-docs tabs tabs--full-width">`,
+      `<div class="page__content-header page__content-header--has-tabs">`,
+      `<div class="container-small-fit page__header-band">`,
+      `<h1 class="page__title h1 no-margin-top">${ pageTitle }</h1>`,
+      introText ? `<div class="api-docs__lead type-large type-light">${ introText }</div>` : "",
+      headerChips,
+      `</div>`,
+      `</div>`,
+      `<div class="api-docs__tabs-bar">`,
+      `<div class="container-small-fit">`,
+      `<div class="tabs__tablist" role="tablist" data-ulu-tablist='{ "openByUrlHash": true }'>`,
+      tabButtonsHtml,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+      tabPanelsHtml,
+      `</div>`
+    ].filter(Boolean).join("\n");
+
+    return `---\ntitle: ${ pageTitle }\nlayout: ${ layout }\ntoc: ${ toc }${ extraFrontmatter }\n---\n${ bodyHtml }\n`;
+  }
+
+  const bodyHtml = [
+    `<div class="api-docs" data-docs-toc-context>`,
+    `<div class="page__content-header">`,
+    `<div class="container-small-fit page__header-band">`,
+    `<h1 class="page__title h1 no-margin-top">${ pageTitle }</h1>`,
+    introText ? `<div class="api-docs__lead type-large type-light">${ introText }</div>` : "",
+    headerChips,
+    `</div>`,
+    `</div>`,
+    `<div class="page__body-content container-small-fit">`,
+    bridgeMarkup,
+    `<div class="api-docs__content wysiwyg">`,
+    `{% renderTemplate "md" %}`,
+    content,
+    `{% endrenderTemplate %}`,
+    `</div>`,
+    `</div>`,
+    `</div>`
+  ].filter(Boolean).join("\n");
+
+  return `---\ntitle: ${ pageTitle }\nlayout: ${ layout }\ntoc: ${ toc }${ extraFrontmatter }\n---\n${ bodyHtml }\n`;
 }
 
 export default async function plugin(eleventyConfig) {

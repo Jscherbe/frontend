@@ -1,0 +1,22 @@
+<!-- @ulu-demo
+  title: Margin Cropping (.crop-margins) & Zeroing (.no-margin-*)
+  description: |
+    `.crop-margins` automatically removes `margin-top` from a container's `:first-child` and `margin-bottom` from its `:last-child` so padded containers (cards, callouts, modals) don't double up on internal spacing.
+-->
+<div class="callout crop-margins">
+  <h3 class="h4">First Child Heading (margin-top cropped automatically)</h3>
+  <p>Middle paragraph retains its standard bottom margin to separate content blocks cleanly.</p>
+  <p>Last child paragraph (margin-bottom cropped automatically by <code>.crop-margins</code>).</p>
+</div>
+
+<!-- @ulu-demo
+  title: Flex Alignment & Auto Margin Utilities
+  description: |
+    Combine `.display-flex`, `.align-items-center`, `.flex-wrap`, and `.margin-left-auto` to align toolbars or action rows without writing custom CSS.
+-->
+<div class="callout display-flex align-items-center flex-wrap" style="gap: 0.75rem;">
+  <strong>Toolbar Item</strong>
+  <span class="type-small">Secondary status text</span>
+  <button class="button button--small margin-left-auto" type="button">.margin-left-auto</button>
+</div>
+

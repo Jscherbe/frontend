@@ -2,156 +2,176 @@
 title: SCSS System & Theming
 weight: 30
 ---
-The SCSS architecture of @ulu/frontend relies on a **"Configuration Module"** pattern. Instead of overriding variables after the fact, you configure the library's modules *before* they generate any CSS. This results in a highly customized, efficient stylesheet.
+`@ulu/frontend` uses a **Configuration Module (`set()`)** pattern: you configure core design tokens and component maps *before* outputting CSS, rather than overriding selectors afterward.
 
 ## Consumption Methods
 
-There are three primary ways to consume the SCSS library, depending on your needs:
+### 1. The Local Hub Pattern (Recommended)
 
-### 1. Pre-built Stylesheets (Quick Start)
-These modules are convenience wrappers that output specific sections of the library. You can use them to quickly import the library's styles without manually calling the output mixins.
+The main entry point (`@ulu/frontend/scss`) forwards every module in the library under a single namespace. By creating a local `src/scss/_ulu.scss` file that forwards the library and loads your `config/` directory, every file in your project gets your configured theme with `@use "ulu"`.
 
--   `@use "@ulu/frontend/scss/stylesheets/full";` - Imports everything (Base, Components, Helpers).
--   `@use "@ulu/frontend/scss/stylesheets/base-styles";` - Imports base styles (Normalize, Typography, Elements).
--   `@use "@ulu/frontend/scss/stylesheets/component-styles";` - Imports component styles.
--   `@use "@ulu/frontend/scss/stylesheets/helper-styles";` - Imports helper classes.
+```text
+src/scss/
+├── _ulu.scss          # Forwards @ulu/frontend/scss and loads config/
+├── styles.scss        # Outputs base, component, custom, and helper styles
+└── config/
+    ├── _index.scss    # @use each config partial below
+    ├── _color.scss
+    ├── _typography.scss
+    ├── _element.scss
+    ├── _layout.scss
+    ├── _components.scss
+    └── ...
+```
 
-**Usage:** These modules are fully compatible with configuration. You can configure the library (e.g., in your `_ulu.scss` hub file) and then `@use` these stylesheets to output the CSS with your settings applied.
+**`src/scss/_ulu.scss`:**
+```scss
+@forward "@ulu/frontend/scss";
+@use "config";
+```
 
-### 2. Direct Module Usage
-You can import individual modules directly if you only need specific pieces.
+**`src/scss/config/_color.scss`:**
+```scss
+@use "@ulu/frontend/scss" as ulu;
+
+@include ulu.color-set((
+  "primary": #0055aa,
+  "accent": #0088cc
+));
+```
+
+**`src/scss/styles.scss`:**
+Interleave the pre-built layer stylesheets with your project's own styles so utility helpers always remain at the bottom of the cascade:
+
+```scss
+@use "ulu";
+
+// 1. Base resets & HTML elements
+@use "@ulu/frontend/scss/stylesheets/base-styles";
+@use "base"; // Your project's custom base styles
+
+// 2. UI Components
+@use "@ulu/frontend/scss/stylesheets/component-styles";
+@use "components"; // Your project's custom components
+
+// 3. Override Helpers (kept at the bottom of the stylesheet)
+@use "@ulu/frontend/scss/stylesheets/helper-styles";
+```
+
+*(If you don't need to interleave custom project layers, `@use "@ulu/frontend/scss/stylesheets/full";` outputs Base, Components, and Helpers in one import.)*
+
+### 2. Direct Module Usage (À La Carte)
+
+If you only want a few modules without the hub, import them directly:
 
 ```scss
 @use "@ulu/frontend/scss/element";
 @use "@ulu/frontend/scss/components/button";
 
-.my-class {
-  // Use the module's mixin directly
-  @include button.styles(); 
-  border-bottom: element.get-rule-style("light");
-}
+@include button.styles();
 ```
 
-**Pros:** Granular control.
-**Cons:** Tedious to manage imports; requires configuring each module individually if you want to change defaults.
+---
 
-### 3. The "Hub" Pattern (Recommended)
-This is the standard way to build a theme with @ulu/frontend. The library's main entry point (`@ulu/frontend/scss`) acts as a "hub" that forwards all modules with a `ulu.` prefix.
+## Hub Namespace Prefixes
 
-You can import this directly, or (as we recommend) create a local proxy file to simplify your imports.
+When importing `@ulu/frontend/scss` (or your local `"ulu"` hub), members are prefixed according to their layer in [`lib/scss/_index.scss`](/sass/):
 
-## Understanding Namespacing
+| Layer | Hub Prefix | Examples |
+| :--- | :--- | :--- |
+| **[Core](/sass/core/)** | `ulu.<module>-*` | `ulu.color-set()`, `ulu.typography-size()`, `ulu.element-get()`, `ulu.breakpoint-min()` |
+| **[Base](/sass/base/)** | `ulu.base-<module>-*` | `ulu.base-root-set()`, `ulu.base-elements-set()`, `ulu.base-styles()` |
+| **[Components](/sass/components/)** | `ulu.component-<module>-*` | `ulu.component-card-set()`, `ulu.component-modal-set()`, `ulu.component-styles()` |
+| **[Helpers](/sass/helpers/)** | `ulu.helper-<module>-*` | `ulu.helper-display-set()`, `ulu.helper-styles()` |
 
-When using the **Hub Pattern** or importing the main library entry point (`@ulu/frontend/scss`), you will notice that module names are prefixed.
+---
 
--   **Source:** Inside the library, the `element` module has a function `get-rule-style()`.
--   **Usage:** In your project, you access this via `ulu.element-get-rule-style()`.
+## Core Modules & Fallback Inheritance
 
-**Why?**
-The main library entry point uses Sass `@forward` rules to combine all modules into one namespace while preventing naming collisions. It prefixes every member with its module name.
+Components do not hardcode visual values in isolation. Instead, components use a fallback lookup system (`$-fallbacks`) that pulls defaults from the **[Core](/sass/core/)** modules unless you override a specific key on the component:
+
+- **Palette & Theme Tokens:**
+  - **[`color`](/sass/core/color/):** Central palette and semantic color map (`type`, `background`, `accent`, `rule-light`, etc.) referenced by name across all modules.
+  - **[`cssvar`](/sass/core/cssvar/) & [`themes`](/sass/core/themes/):** Custom property helpers and multi-theme (`:root` / `.theme-dark`) token generation.
+- **Typography & Spacing:**
+  - **[`typography`](/sass/core/typography/):** Font families, weights, and responsive/fluid type scale (`small`, `base`, `large`, `h1`–`h6`).
+  - **[`units`](/sass/core/units/):** Named spacing and sizing scale (`small`, `medium`, `large`) shared by components and utility classes.
+- **Shared Visual Primitives:**
+  - **[`element`](/sass/core/element/):** Global `border-radius`, `box-shadow`, `rule-style` (dividers/borders), focus outlines, and transition timings inherited by cards, modals, popovers, tables, and accordions.
+  - **[`button`](/sass/core/button/) & [`form`](/sass/core/form/):** Core interactive control sizing, padding, and states.
+- **Responsive Layout & Architecture:**
+  - **[`breakpoint`](/sass/core/breakpoint/) & [`layout`](/sass/core/layout/):** Named viewport breakpoints, container widths/padding (`layout-set-containers`), and z-index layers.
+  - **[`selector`](/sass/core/selector/):** Global class prefixing and selector remapping to avoid naming collisions.
+
+Because of fallback inheritance, configuring `color`, `typography`, `element`, `layout`, `units`, and `breakpoint` first automatically themes the majority of the component library.
+
+---
+
+## Configuring Modules (`set()`)
+
+Every module in **Core**, **Base**, **Components**, and **Helpers** exposes a `set()` mixin to override keys in its `$config` map before styles are generated:
 
 ```scss
-// In the library's index.scss
-@forward "element" as element-*;
-@forward "color" as color-*;
-```
-
-This means `color.get("primary")` becomes `ulu.color-get("primary")`. This flat namespace makes it easy to access any tool from the entire system with a single import.
-
-## Recommended Project Structure
-
-To fully utilize the Hub Pattern while keeping your configuration organized, we recommend creating a local "proxy" hub. This setup allows you to import your configured library anywhere in your project using a simple `@use "ulu"`.
-
-> **Note:** This structure works best when you have configured your SCSS load paths. See [Recommended Project Setup](/guide/recommended-setup/) for build configuration details.
-
-```text
-src/scss/
-├── _ulu.scss          # Your Local Hub: Imports config, forwards library
-├── styles.scss        # Main entry point
-├── config/            # Your custom configuration modules
-│   ├── _index.scss    # Imports all config partials
-│   ├── _color.scss    # ulu.color-set(...)
-│   └── ...
-└── ...
-```
-
-### 1. The Local Hub File (`_ulu.scss`)
-
-Create a file named `_ulu.scss` in your SCSS root. This file serves two purposes:
-1.  **Loads Configuration:** It ensures your custom settings (`config/`) are loaded *before* the library is used elsewhere.
-2.  **Exposes the Library:** It forwards the library so any file importing `"ulu"` gets access to all mixins and functions.
-
-```scss
-// src/scss/_ulu.scss
-
-// 1. Forward the library so it is available to importers
-@forward "@ulu/frontend/scss"; 
-
-// 2. Load your local configuration
-@use "config"; 
-```
-
-### 2. Configuration Partials (e.g., `config/_color.scss`)
-
-In your config files, you import the library and apply your settings. Because we are inside the configuration phase (which `_ulu.scss` uses), we import the library directly here.
-
-```scss
-// src/scss/config/_color.scss
+// src/scss/config/_components.scss
 @use "@ulu/frontend/scss" as ulu;
 
-// Set the color palette
-@include ulu.color-set((
-  "primary": #007bff,
-  "secondary": #6c757d,
+@include ulu.component-card-set((
+  "horizontal-enabled": true,
+  "overlay-enabled": true
+));
+
+@include ulu.component-modal-set((
+  "background-color": ulu.cssvar-use("color-background"),
+  "header-background-color": ulu.cssvar-use("color-header-background")
 ));
 ```
 
-### 3. The Main Stylesheet (`styles.scss`)
+Check each module's **SCSS API** tab in the **[Sass Documentation](/sass/components/)** for its full `$config` map and available mixins.
 
-Finally, your main stylesheet imports your local hub (`ulu`) and outputs the styles using the pre-built stylesheets (or manual mixins).
+---
 
-```scss
-// src/scss/styles.scss
-@use "ulu"; // Imports your local src/scss/_ulu.scss
+## Controlling CSS Output: `set-excludes()` vs. `set-includes()`
 
-// Output Styles using the pre-built helpers
-// These will use the configuration loaded by "ulu"
-@use "@ulu/frontend/scss/stylesheets/full"; 
-```
+When outputting styles via the stylesheet modules (`base-styles`, `component-styles`, `helper-styles`, or `full`) or the layer mixins (`ulu.base-styles()`, `ulu.component-styles()`, `ulu.helper-styles()`), each layer (`base`, `component`, `helper`) includes **all** of its modules by default.
 
-## Core Modules
+You can control which modules are compiled into your final CSS in two ways inside your `config/` partials:
 
-Three modules form the foundation of the design system. Configuring these first ensures consistency across all components.
+### 1. Include Everything, Selectively Exclude (`*-set-excludes`)
 
-### 1. Color (`ulu.color`)
-Manages your project's color palette.
--   **Palette:** Define colors like `"primary"`, `"secondary"`, or `"brand-blue"`.
--   **Usage:** Other modules reference these colors by name (e.g., `ulu.button-set(( "background-color": "brand-blue" ))`).
-
-### 2. Typography (`ulu.typography`)
-Manages fonts, sizes, and scale.
--   **Sizes:** Define a scale (e.g., "small", "base", "large", "h1", "h2"). Each size can include font-size, line-height, and responsive breakpoints.
--   **Families:** Set font stacks for sans, serif, and monospace.
-
-### 3. Breakpoints (`ulu.breakpoint`)
-Manages responsive breakpoints.
--   **Sizes:** Define your grid breakpoints (e.g., "small", "medium", "large").
--   **Usage:** Used by layout utilities and component media queries.
-
-## Component Configuration
-
-Every component (Accordion, Card, Modal, etc.) has its own configuration mixin. You can change padding, borders, colors, and layout options globally for that component.
-
-**Example: Customizing the Button**
+If your project uses most of the library, keep the default full list and pass a list of module names to exclude:
 
 ```scss
-// src/scss/config/_button.scss
+// src/scss/config/_components.scss
 @use "@ulu/frontend/scss" as ulu;
 
-@include ulu.button-set((
-  "border-radius": 4px,
-  "padding": (0.5em 1.5em),
-  "font-weight": "bold",
-  "text-transform": "uppercase"
+@include ulu.component-set-excludes((
+  "flipcard",
+  "flipcard-grid",
+  "scroll-slider"
 ));
+
+// Works the same way for Base and Helpers:
+@include ulu.base-set-excludes(("print"));
+@include ulu.helper-set-excludes(("color"));
+```
+
+### 2. Define Only What You Need (`*-set-includes`)
+
+If you want a minimal, à-la-carte stylesheet, use `set-includes()` (which defaults to `"overwrite"` mode) to replace the default list with only the modules your project uses:
+
+```scss
+// src/scss/config/_components.scss
+@use "@ulu/frontend/scss" as ulu;
+
+// Only these 4 components will be output by component-styles / ulu.component-styles()
+@include ulu.component-set-includes((
+  "button",
+  "card",
+  "modal",
+  "tabs"
+));
+
+// Also available for Base and Helpers:
+@include ulu.base-set-includes(("normalize", "root", "typography", "elements"));
+@include ulu.helper-set-includes(("display", "utilities"));
 ```

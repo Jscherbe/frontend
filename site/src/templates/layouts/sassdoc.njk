@@ -1,10 +1,5 @@
-{# Layout for SassDoc pages where content is tabbed or full-width, header is in container #}
+{# Layout for SassDoc & JSDoc pages where header band and tabs are rendered inside api-docs #}
 {% extends "html.njk" %}
 {% block main %}
-  <div class="page__body-top">
-    <div class="container">
-      {% include "partials/page-header.njk" %}
-    </div>
-    {{ content | safe }}
-  </div>
+  {{ content | safe }}
 {% endblock %}

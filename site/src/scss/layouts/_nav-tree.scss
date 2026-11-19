@@ -2,11 +2,15 @@
 @use "ulu";
 @use "sass:color";
 
-$link-padding-x: 0.75em;
-$link-padding-y: 0.4em;
-$link-indent: 0.85em;
-$collapsible-inner-padding: 0.5em;
-$item-margin-y: 3px;
+$link-padding-x: 0.65em;
+$link-padding-y: 0.35em;
+$link-indent: 0.75em;
+$collapsible-inner-padding: 0.25em;
+$item-margin-y: 2px;
+
+.nav-tree {
+  font-size: 0.925rem;
+}
 
 .nav-tree__item {
   margin: $item-margin-y 0;
@@ -115,14 +119,14 @@ $item-margin-y: 3px;
   // }
   &[data-menu-depth="1"] {
     > .nav-tree__item {
-      margin-bottom: 0.5em;
+      margin-bottom: 0.25em;
     }
   }
   @for $index from 2 through 5 {
     &[data-menu-depth="#{ $index }"] {
       .nav-tree__link,
       .nav-tree__toggle {
-        padding-left: $link-indent * ($index - 1);
+        padding-left: $link-padding-x + ($link-indent * ($index - 1));
       }
     }
   }

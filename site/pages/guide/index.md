@@ -3,27 +3,18 @@ title: Guide
 weight: 0
 iconClass: fas fa-book
 ---
-Welcome to **@ulu/frontend**, a versatile frontend toolkit designed for modern web development. Whether you are building a static site, a CMS-driven platform, or a complex application, this library provides a solid foundation of accessible, high-quality components and utilities.
+**`@ulu/frontend`** is a modular SCSS and JavaScript toolkit built around three architectural principles:
 
-## Core Principles
+1. **Full System or À La Carte:** Import the complete system (~19kb CSS / ~20kb JS gzipped) or tree-shake individual SCSS modules and JavaScript exports.
+2. **Styling-Agnostic JavaScript:** Interactive behaviors bind to `data-ulu-*` attributes rather than CSS classes, allowing one JS controller to power multiple visual components or custom markup.
+3. **Configuration Before Output:** SCSS modules are configured via `set()` mixins before any CSS rules are emitted, with components inheriting shared tokens from core primitives (`color`, `typography`, `element`, `layout`, `units`, `themes`).
 
-The library is built around three key design principles:
+## Guide Topics
 
-1.  **Lightweight & Modular:**
-    -   The core footprint is intentionally small.
-    -   Both JavaScript and SCSS are modular, allowing you to import only what you need.
-    -   Tree-shaking is supported out of the box for efficient bundles.
-2.  **Styling-Agnostic JavaScript:**
-    -   Unlike many frameworks that couple behavior to specific CSS classes, @ulu/frontend uses data attributes (e.g., `data-ulu-dialog`) to initialize and manage components.
-    -   This separation allows you to use the robust JavaScript logic with completely custom styling, or even with other CSS frameworks, without conflict.
-3.  **Configurable SCSS:**
-    -   The styling layer adopts a "configuration over code" approach.
-    -   Almost every aspect of the design system—from colors and typography to component-specific details—can be customized via SCSS maps and configuration mixins before any CSS is output.
-## What's Included?
-
--   **SCSS Library:** A comprehensive suite of modules including a design system (Color, Typography, Spacing), Layout utilities, and fully styled UI components.
--   **JavaScript Library:** A set of accessible, interactive behaviors for common UI patterns (Modals, Tabs, Accordions, etc.) and utility functions.
-
-## Getting Started
-
-To start using @ulu/frontend in your project, head over to the [Installation & Setup](/guide/installation/) guide.
+- **[Installation & Setup](/guide/installation/):** Installing the package and importing JS and CSS/SCSS.
+- **[Recommended Project Setup](/guide/recommended-setup/):** Configuring Sass `loadPaths` in Vite for clean hub imports.
+- **[JavaScript System](/guide/javascript-system/):** `data-ulu-*` initialization, manual class instantiation, global settings, and lifecycle events (`pageModified`).
+- **[SCSS System & Theming](/guide/theming/):** The `_ulu.scss` hub pattern, namespace prefixes (`ulu.*`, `ulu.base-*`, `ulu.component-*`, `ulu.helper-*`), core fallback inheritance, and excluding unused modules.
+- **[Theming (Light/Dark Mode)](/guide/theming-light-dark/):** Generating `:root` and `.theme-*` custom property tokens with `themes` and `cssvar`.
+- **[Workflow: Using Components](/guide/using-components/):** End-to-end example connecting HTML markup, SCSS configuration, and JS behaviors.
+- **[Advanced Guides](/guide/advanced/):** Authoring custom SCSS modules (`$-fallbacks`), creating JS components with `ComponentInitializer`, peer dependencies, and UMD usage.

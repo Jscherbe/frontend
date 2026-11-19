@@ -1,0 +1,25 @@
+<!-- @ulu-demo
+  title: Base Headline Classes (.h1 – .h6)
+  description: |
+    Sizes flagged with `"base-class": true` in `typography.$sizes` (by default `h1` through `h6`) are emitted in the Base layer with headline spacing, bold weight, and headline color. Because raw heading elements are reset in `@ulu/frontend`, apply `.h1`–`.h6` to style headings and allow utility helpers like `.no-margin-top` to override them cleanly.
+-->
+<div class="crop-margins">
+  <h1 class="h1 no-margin-top">Headline 1 (.h1) — Primary Page Title</h1>
+  <h2 class="h2">Headline 2 (.h2) — Major Section Heading</h2>
+  <h3 class="h3">Headline 3 (.h3) — Subsection Heading</h3>
+  <h4 class="h4">Headline 4 (.h4) — Group or Card Heading</h4>
+  <h5 class="h5">Headline 5 (.h5) — Minor Subheading</h5>
+  <h6 class="h6 no-margin-bottom">Headline 6 (.h6) — Compact Label Heading</h6>
+</div>
+
+<!-- @ulu-demo
+  title: Decoupling Semantic Level from Visual Size
+  description: |
+    Because `.h1`–`.h6` are classes rather than element selectors, you can maintain a strict accessible document outline (`h2` followed by `h3`) while choosing the visual scale that fits the layout—or override a base headline with a helper class like `.type-light`.
+-->
+<div class="callout crop-margins">
+  <h2 class="h5 type-upper no-margin-top">Semantic &lt;h2&gt; Styled with .h5</h2>
+  <p class="h2 type-light no-margin-top">A paragraph element styled with .h2 and overridden by .type-light</p>
+  <p class="no-margin-bottom">Because <code>.h2</code> is emitted in the Base layer and <code>.type-light</code> + <code>.no-margin-top</code> are emitted in the Helpers layer, the helper classes naturally win in the cascade.</p>
+</div>
+

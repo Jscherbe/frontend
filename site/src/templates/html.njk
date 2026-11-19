@@ -2,11 +2,14 @@
 <html lang="en">
 	{% include "partials/head.njk" %}
 	
-	{% set isDocs = page.url.startsWith("/sass/") or page.url.startsWith("/javascript/") %}
+	{% set isSass = page.url.startsWith("/sass/") %}
+	{% set isJavascript = page.url.startsWith("/javascript/") %}
 	{% set isGuide = page.url.startsWith("/guide/") %}
 	{% set sidebarCollection = false %}
-	{% if isDocs %}
-		{% set sidebarCollection = collections.docsNav %}
+	{% if isSass %}
+		{% set sidebarCollection = collections.sassNav %}
+	{% elif isJavascript %}
+		{% set sidebarCollection = collections.javascriptNav %}
 	{% elif isGuide %}
 		{% set sidebarCollection = collections.guideNav %}
 	{% endif %}
@@ -15,7 +18,7 @@
 	<body class="page {% if not hasSidebar %}page--no-sidebar{% else %}page--has-sidebar{% endif %} theme-light">
 		{% include "partials/header.njk" %}
 		{% if hasSidebar %}
-			<button class="button button--icon button--secondary site-sidebar-toggle" id="site-sidebar-toggle" aria-label="Toggle Sidebar" title="Toggle Sidebar">
+			<button class="site-sidebar-toggle" id="site-sidebar-toggle" aria-label="Toggle Sidebar" title="Toggle Sidebar">
 				<span class="fas fa-chevron-left" id="site-sidebar-toggle-icon" aria-hidden="true"></span>
 			</button>
 		{% endif %}
