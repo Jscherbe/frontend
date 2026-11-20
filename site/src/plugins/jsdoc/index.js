@@ -10,6 +10,7 @@ import {
   getJsPageContext,
   renderDemoItem,
   renderDemoJumpNav,
+  renderJsCategoryIndex,
   renderJsHeaderChips,
   renderJsModuleBridge
 } from "../../utils/doc-graph.js";
@@ -125,8 +126,8 @@ async function output() {
 }
 
 const categoryWeights = {
-  core: 10,
-  ui: 20,
+  ui: 10,
+  core: 20,
   utils: 30
 };
 
@@ -137,7 +138,28 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
   const { jsModule, demos = [], prose, usedInScss = [] } = pageCtx;
   const extraFrontmatter = isCategoryIndex
     ? `\nweight: ${ categoryWeights[key] || 50 }\nhideIndexInMenu: true`
-    : "";
+    : (jsModule
+        ? `\njsCategory: ${ jsModule.category }\njsTier: ${ jsModule.tier }\njsInitExport: ${ jsModule.initExport || "" }\njsClassExport: ${ jsModule.classExport || "" }\nweight: ${ jsModule.category === "ui" ? (jsModule.isDeclarative ? 10 : 20) : 10 }`
+        : "");
+
+  if (isCategoryIndex) {
+    const catData = renderJsCategoryIndex(key);
+    const bodyHtml = [
+      `<div class="api-docs" data-docs-toc-context>`,
+      `<div class="page__content-header">`,
+      `<div class="container-small-fit page__header-band">`,
+      `<h1 class="page__title h1 no-margin-top">${ pageTitle }</h1>`,
+      `<div class="api-docs__lead type-large type-light">${ catData.lead }</div>`,
+      `</div>`,
+      `</div>`,
+      `<div class="page__body-content container-small-fit">`,
+      catData.bodyHtml,
+      `</div>`,
+      `</div>`
+    ].filter(Boolean).join("\n");
+
+    return `---\ntitle: ${ pageTitle }\nlayout: ${ layout }\ntoc: ${ toc }${ extraFrontmatter }\n---\n${ bodyHtml }\n`;
+  }
 
   const rawIntro = prose?.frontmatter?.intro || moduleDoc?.description || "";
   const introText = rawIntro.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
@@ -169,7 +191,7 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
     });
   }
 
-  if (proseContent) {
+  if (proseContent || bridgeMarkup) {
     tabs.push({
       id: `tab-${ key }-overview`,
       panelId: `panel-${ key }-overview`,
@@ -178,11 +200,13 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
       content: [
         `<div class="api-docs__overview container-small-fit">`,
         bridgeMarkup,
-        `<div class="api-docs__prose wysiwyg">`,
-        `{% renderTemplate "md" %}`,
-        proseContent,
-        `{% endrenderTemplate %}`,
-        `</div>`,
+        proseContent ? [
+          `<div class="api-docs__prose wysiwyg">`,
+          `{% renderTemplate "md" %}`,
+          proseContent,
+          `{% endrenderTemplate %}`,
+          `</div>`
+        ].join("\n") : "",
         `</div>`
       ].filter(Boolean).join("\n")
     });
@@ -192,7 +216,7 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
     tabs.push({
       id: `tab-${ key }-api`,
       panelId: `panel-${ key }-api`,
-      label: "JS API",
+      label: "JS API Reference",
       panelClass: "api-docs__tabpanel--api",
       content: [
         `<div class="api-docs__content wysiwyg container-small-fit">`,

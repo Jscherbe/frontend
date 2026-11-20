@@ -163,3 +163,51 @@ $wysiwyg-headings: ulu.component-wysiwyg-get("headline-sizes");
   "border-radius": 999px,
   "margin-between": 0
 ));
+
+@include ulu.component-tag-set-styles((
+  "accent" : (
+    "background-color" : "selected-background",
+    "color" : "accent",
+    "border-color" : "rule-light"
+  ),
+  "subtle" : (
+    "background-color" : "surface-2",
+    "color" : "type-tertiary",
+    "border-color" : "rule-light"
+  )
+), "merge");
+
+@include ulu.component-panel-set((
+  "background-color" : ulu.color-get("surface")
+));
+
+@include ulu.component-panel-set-styles((
+  "default" : (
+    "header" : (
+      "background-color" : "surface-2"
+    ),
+    "footer" : (
+      "background-color" : "surface-3"
+    )
+  ),
+  "docs-card" : (
+    "default" : (
+      "padding" : (1rem 1.25rem),
+      "background-color" : "surface",
+      "grow" : true
+    ),
+    "header" : (
+      "padding" : (0.75rem 1.25rem),
+      "background-color" : "surface-2",
+      "border-bottom" : "light",
+      "font-weight" : bold,
+      "grow" : false
+    ),
+    "footer" : (
+      "padding" : (0.65rem 1.25rem),
+      "background-color" : "surface-2",
+      "border-top" : "light",
+      "grow" : false
+    )
+  )
+), "deep");

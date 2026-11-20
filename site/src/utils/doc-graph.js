@@ -167,15 +167,15 @@ export function buildJsModulesIndex() {
 
         for (const spec of specifiers) {
           const asMatch = spec.match(/^(\S+)\s+as\s+(\S+)$/);
-          if (asMatch) {
+          const internalName = asMatch ? asMatch[1] : spec;
+          const publicName = asMatch ? asMatch[2] : spec;
+          const alreadyExists = barrelExportsByFile[fileSlug].some(
+            e => e.internalName === internalName && e.publicName === publicName
+          );
+          if (!alreadyExists) {
             barrelExportsByFile[fileSlug].push({
-              internalName: asMatch[1],
-              publicName: asMatch[2]
-            });
-          } else {
-            barrelExportsByFile[fileSlug].push({
-              internalName: spec,
-              publicName: spec
+              internalName,
+              publicName
             });
           }
         }
@@ -252,11 +252,30 @@ export function buildJsModulesIndex() {
         prose = parseFrontmatter(fs.readFileSync(mdPath, "utf-8"));
       }
 
+      // Extract JSDoc @description from source header comment
+      const descMatch = source.match(/\/\*\*[\s\S]*?@description\s+([\s\S]*?)\*\//);
+      const jsdocDescription = descMatch
+        ? descMatch[1]
+            .split(/\r?\n/)
+            .map(l => l.replace(/^\s*\*\s?/, "").trim())
+            .filter(l => l && !l.startsWith("@"))
+            .join(" ")
+            .trim()
+        : "";
+
+      const isDeclarative = Boolean(initEntry);
+      const tier = category === "ui"
+        ? (isDeclarative ? "declarative" : "programmatic")
+        : category;
+
       const modObj = {
         name: moduleName,
         slug: urlize(moduleName),
         title: prose?.frontmatter?.title || formatTitle(moduleName),
+        description: prose?.frontmatter?.intro || jsdocDescription,
         category,
+        tier,
+        isDeclarative,
         url: `/javascript/${ category }/${ urlize(moduleName) }/`,
         filePath,
         relPath: path.relative(libDir, filePath).replace(/\\/g, "/"),
@@ -871,12 +890,22 @@ export function renderScssHeaderChips(relatedJs = []) {
  */
 export function renderJsHeaderChips(jsModule, usedInScss = []) {
   if (!jsModule) return "";
-  const primaryExports = [
-    jsModule.initExport,
-    jsModule.classExport,
-    jsModule.setDefaultsExport
-  ].filter(Boolean);
-  const importList = primaryExports.length > 0 ? primaryExports : (jsModule.publicExports || []).slice(0, 3);
+
+  let tierChip = "";
+  if (jsModule.category === "ui") {
+    tierChip = jsModule.isDeclarative
+      ? `<span class="tag tag--accent api-docs__tier-tag"><span class="fas fa-bolt" aria-hidden="true"></span> Declarative <code>init()</code></span>`
+      : `<span class="tag tag--subtle api-docs__tier-tag"><span class="fas fa-cube" aria-hidden="true"></span> Programmatic Class</span>`;
+  } else if (jsModule.category === "core") {
+    tierChip = `<span class="tag tag--subtle api-docs__tier-tag"><span class="fas fa-cogs" aria-hidden="true"></span> Core System</span>`;
+  } else if (jsModule.category === "utils") {
+    tierChip = `<span class="tag tag--subtle api-docs__tier-tag"><span class="fas fa-wrench" aria-hidden="true"></span> Internal / Utility</span>`;
+  }
+
+  const primaryExports = jsModule.initExport
+    ? [jsModule.initExport]
+    : [jsModule.classExport, jsModule.setDefaultsExport].filter(Boolean);
+  const importList = primaryExports.length > 0 ? primaryExports : (jsModule.publicExports || []).slice(0, 2);
   const importCode = importList.length > 0
     ? `import { ${ importList.join(", ") } } from "@ulu/frontend";`
     : "";
@@ -889,10 +918,11 @@ export function renderJsHeaderChips(jsModule, usedInScss = []) {
     `<a href="${ s.url }" class="button button--chip api-docs__chip"><span class="api-docs__chip-muted">SCSS:</span> <strong>${ s.title }</strong></a>`
   ).join("");
 
-  if (!importCode && !baseAttr && !scssChips) return "";
+  if (!tierChip && !importCode && !baseAttr && !scssChips) return "";
 
   return [
     `<div class="api-docs__meta-strip" data-toc-exclude>`,
+    tierChip,
     importCode ? `<span class="tag api-docs__chip"><code>${ importCode }</code></span>` : "",
     baseAttr ? `<span class="tag api-docs__chip"><span class="api-docs__chip-muted">Attr:</span> <code>${ baseAttr }</code></span>` : "",
     scssChips,
@@ -932,9 +962,9 @@ export function renderScssBehaviorBridge(relatedJs = []) {
 
   return [
     `<div class="api-docs__bridge callout crop-margins" data-toc-exclude>`,
-    `<div class="api-docs__bridge-header">`,
-    `<strong>Paired JavaScript Behaviors</strong>`,
-    importSnippet ? `<span class="api-docs__bridge-import">${ importSnippet }</span>` : "",
+    `<div class="rail rail--justified api-docs__bridge-rail">`,
+    `<div class="rail__item"><strong>Paired JavaScript Behaviors</strong></div>`,
+    importSnippet ? `<div class="rail__item api-docs__bridge-import">${ importSnippet }</div>` : "",
     `</div>`,
     `<p class="type-small">In <code>@ulu/frontend</code>, SCSS classes define visual presentation while reusable JavaScript modules attach interactive behavior via <code>data-ulu-*</code> attributes:</p>`,
     `<ul class="api-docs__bridge-list">`,
@@ -954,25 +984,34 @@ export function renderJsModuleBridge(jsModule, usedInScss = []) {
   if (!jsModule) return "";
 
   const hasExports = jsModule.publicExports && jsModule.publicExports.length > 0;
-  const primaryExports = [
-    jsModule.initExport,
-    jsModule.classExport,
-    jsModule.setDefaultsExport,
-    jsModule.defaultsExport
-  ].filter(Boolean);
-  const importList = primaryExports.length > 0 ? primaryExports : jsModule.publicExports.slice(0, 4);
+  const primaryExports = jsModule.initExport
+    ? [jsModule.initExport]
+    : [jsModule.classExport, jsModule.setDefaultsExport, jsModule.defaultsExport].filter(Boolean);
+  const importList = primaryExports.length > 0 ? primaryExports : (jsModule.publicExports || []).slice(0, 3);
 
   const importCode = importList.length > 0
     ? `import { ${ importList.join(", ") } } from "@ulu/frontend";`
     : null;
 
-  const allExportsMarkup = hasExports
-    ? jsModule.exports.map(e => {
-        if (e.internalName !== e.publicName) {
-          return `<code>${ e.publicName }</code> <span class="type-small type-light">(alias for <code>${ e.internalName }</code>)</span>`;
-        }
-        return `<code>${ e.publicName }</code>`;
-      }).join(", ")
+  const primarySet = new Set(importList);
+  const secondaryExports = (jsModule.exports || []).filter(e => !primarySet.has(e.publicName));
+
+  const formatExportItem = (e) => {
+    if (e.internalName !== e.publicName) {
+      return `<code>${ e.publicName }</code> <span class="type-small type-light">(alias for <code>${ e.internalName }</code>)</span>`;
+    }
+    return `<code>${ e.publicName }</code>`;
+  };
+
+  const primaryExportsMarkup = hasExports
+    ? (jsModule.exports || [])
+        .filter(e => primarySet.has(e.publicName))
+        .map(formatExportItem)
+        .join(", ")
+    : "";
+
+  const secondaryExportsMarkup = secondaryExports.length > 0
+    ? secondaryExports.map(formatExportItem).join(", ")
     : "";
 
   const attrsMarkup = jsModule.knownAttributes && jsModule.knownAttributes.length > 0
@@ -985,19 +1024,202 @@ export function renderJsModuleBridge(jsModule, usedInScss = []) {
 
   if (!importCode && !attrsMarkup && !scssLinksMarkup) return "";
 
+  let headerTitle = "Module Usage &amp; Exports";
+  let usageLine = "";
+
+  if (jsModule.initExport) {
+    headerTitle = "Quick Start &mdash; Declarative Setup";
+    usageLine = `<li class="api-docs__bridge-item"><strong>1-Line Setup:</strong> <span>Call <code>${ jsModule.initExport }()</code> once at startup. Any matching HTML elements (including dynamic content via <code>pageModified</code>) are bound automatically.</span></li>`;
+  } else if (jsModule.category === "ui" && jsModule.classExport) {
+    headerTitle = "Programmatic Class Usage";
+    usageLine = `<li class="api-docs__bridge-item"><strong>Direct Instantiation:</strong> <span>Instantiate <code>new ${ jsModule.classExport }(...)</code> for custom or programmatic integrations.</span></li>`;
+  }
+
+  const optionalHelpers = [
+    jsModule.setDefaultsExport ? `<code>${ jsModule.setDefaultsExport }(options)</code> <span class="type-small type-light">(override module defaults)</span>` : "",
+    (jsModule.initExport && jsModule.classExport) ? `<code>new ${ jsModule.classExport }(...)</code> <span class="type-small type-light">(underlying class)</span>` : ""
+  ].filter(Boolean).join(", ");
+
+  const advancedAccordion = secondaryExportsMarkup
+    ? [
+        `<details class="accordion accordion--transparent api-docs__bridge-details">`,
+        `<summary class="accordion__summary type-small">`,
+        `<span>Advanced &amp; Internal Package Exports (${ secondaryExports.length })</span>`,
+        `<span class="accordion__icon css-icon css-icon--angle-right-to-down" aria-hidden="true"></span>`,
+        `</summary>`,
+        `<div class="accordion__content type-small">`,
+        secondaryExportsMarkup,
+        `</div>`,
+        `</details>`
+      ].join("\n")
+    : "";
+
   return [
     `<div class="api-docs__bridge callout crop-margins" data-toc-exclude>`,
-    `<div class="api-docs__bridge-header">`,
-    `<strong>Toolkit Usage &amp; DOM Contract</strong>`,
-    importCode ? `<span class="api-docs__bridge-import"><code>${ importCode }</code></span>` : "",
+    `<div class="rail rail--justified api-docs__bridge-rail">`,
+    `<div class="rail__item"><strong>${ headerTitle }</strong></div>`,
+    importCode ? `<div class="rail__item api-docs__bridge-import"><code>${ importCode }</code></div>` : "",
     `</div>`,
     `<ul class="api-docs__bridge-list">`,
-    allExportsMarkup ? `<li class="api-docs__bridge-item"><strong>Package Exports:</strong> <span>${ allExportsMarkup }</span></li>` : "",
-    attrsMarkup ? `<li class="api-docs__bridge-item"><strong>DOM Attributes:</strong> <span>${ attrsMarkup }</span></li>` : "",
-    scssLinksMarkup ? `<li class="api-docs__bridge-item"><strong>Used With SCSS Components:</strong> <span>${ scssLinksMarkup }</span></li>` : "",
+    usageLine,
+    (!jsModule.initExport && primaryExportsMarkup) ? `<li class="api-docs__bridge-item"><strong>Primary Exports:</strong> <span>${ primaryExportsMarkup }</span></li>` : "",
+    attrsMarkup ? `<li class="api-docs__bridge-item"><strong>HTML Attributes:</strong> <span>${ attrsMarkup }</span></li>` : "",
+    optionalHelpers ? `<li class="api-docs__bridge-item"><strong>Customization &amp; Classes:</strong> <span>${ optionalHelpers }</span></li>` : "",
+    scssLinksMarkup ? `<li class="api-docs__bridge-item"><strong>Paired SCSS Components:</strong> <span>${ scssLinksMarkup }</span></li>` : "",
     `</ul>`,
+    advancedAccordion,
     `</div>`
   ].filter(Boolean).join("\n");
+}
+
+/**
+ * Builds the structured JavaScript module catalog for /javascript/ and category landing pages
+ * @returns {Object}
+ */
+export function getJsCatalog() {
+  const graph = getDocGraph();
+  const formatInlineCode = (str) => {
+    if (!str) return "";
+    return str.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
+  };
+
+  // Deduplicate modules (since ui/dialog and utils/dialog both exist in graph.jsModules)
+  const seenUrls = new Set();
+  const allModules = [];
+  for (const mod of Object.values(graph.jsModules)) {
+    if (!seenUrls.has(mod.url)) {
+      seenUrls.add(mod.url);
+      allModules.push({
+        ...mod,
+        formattedDesc: formatInlineCode(mod.description || ""),
+        primaryExport: mod.initExport
+          ? `${ mod.initExport }()`
+          : (mod.classExport ? `new ${ mod.classExport }()` : (mod.publicExports[0] || ""))
+      });
+    }
+  }
+
+  allModules.sort((a, b) => a.title.localeCompare(b.title));
+
+  const declarativeUi = allModules.filter(m => m.category === "ui" && m.isDeclarative);
+  const programmaticUi = allModules.filter(m => m.category === "ui" && !m.isDeclarative);
+  const coreModules = allModules.filter(m => m.category === "core");
+  const utilsModules = allModules.filter(m => m.category === "utils");
+
+  return {
+    declarativeUi,
+    programmaticUi,
+    uiModules: allModules.filter(m => m.category === "ui"),
+    coreModules,
+    utilsModules,
+    allModules
+  };
+}
+
+/**
+ * Renders the rich category index page markup for /javascript/ui/, /javascript/core/, and /javascript/utils/
+ * @param {String} category ("ui" | "core" | "utils")
+ * @returns {Object} { title, lead, bodyHtml }
+ */
+export function renderJsCategoryIndex(category) {
+  const catalog = getJsCatalog();
+
+  const renderModulePanel = (mod) => {
+    const tierBadge = mod.category === "ui"
+      ? (mod.isDeclarative
+          ? `<span class="tag tag--accent tag--small"><span class="fas fa-bolt" aria-hidden="true"></span> Declarative <code>init()</code></span>`
+          : `<span class="tag tag--subtle tag--small"><span class="fas fa-cube" aria-hidden="true"></span> Programmatic Class</span>`)
+      : (mod.category === "core"
+          ? `<span class="tag tag--subtle tag--small"><span class="fas fa-cogs" aria-hidden="true"></span> Core</span>`
+          : `<span class="tag tag--subtle tag--small"><span class="fas fa-wrench" aria-hidden="true"></span> Utility</span>`);
+
+    const attrs = (mod.knownAttributes || []).slice(0, 3).map(a => `<code>${ a }</code>`).join(", ");
+    const scssLinks = (mod.usedInScss || []).map(s => `<a href="${ s.url }"><strong>${ s.title }</strong></a>`).join(", ");
+    const primaryImport = mod.initExport
+      ? mod.initExport
+      : (mod.classExport || mod.publicExports[0] || "");
+
+    return [
+      `<div class="panel panel--docs-card js-catalog-card">`,
+      `<div class="panel__row panel__row--header">`,
+      `<div class="rail rail--justified js-catalog-card__rail">`,
+      `<div class="rail__item"><a href="${ mod.url }" class="js-catalog-card__title-link"><strong>${ mod.title }</strong></a></div>`,
+      `<div class="rail__item">${ tierBadge }</div>`,
+      `</div>`,
+      `</div>`,
+      `<div class="panel__row">`,
+      mod.formattedDesc ? `<p class="type-small no-margin-top">${ mod.formattedDesc }</p>` : "",
+      `<dl class="definition-list definition-list--compact definition-list--inline-all type-small no-margin-bottom">`,
+      primaryImport ? `<div><dt>Primary Export</dt><dd><code>${ mod.initExport ? `${ mod.initExport }()` : primaryImport }</code></dd></div>` : "",
+      attrs ? `<div><dt>Attributes</dt><dd>${ attrs }</dd></div>` : "",
+      scssLinks ? `<div><dt>Paired SCSS</dt><dd>${ scssLinks }</dd></div>` : "",
+      `</dl>`,
+      `</div>`,
+      `</div>`
+    ].filter(Boolean).join("\n");
+  };
+
+  if (category === "ui") {
+    const declarativeCards = catalog.declarativeUi.map(renderModulePanel).join("\n");
+    const programmaticCards = catalog.programmaticUi.map(renderModulePanel).join("\n");
+
+    return {
+      title: "UI Modules",
+      lead: "Interactive user interface behaviors split into two tiers: ready-to-use <strong>Declarative <code>init()</code> Behaviors</strong> that bind automatically via <code>data-ulu-*</code> attributes, and <strong>Programmatic Classes &amp; Engines</strong> for custom or dynamic integrations.",
+      bodyHtml: [
+        `<section class="js-catalog-section">`,
+        `<div class="rail rail--justified rail--rule">`,
+        `<div class="rail__item"><h2 class="h2 no-margin" id="declarative-behaviors">Declarative Behaviors (<code>init()</code>)</h2></div>`,
+        `<div class="rail__item"><span class="tag tag--accent">${ catalog.declarativeUi.length } Modules &bull; Recommended Default</span></div>`,
+        `</div>`,
+        `<p class="type-light">For 95% of use cases, import the module's <code>*Init()</code> function, call it once at startup, and configure elements directly in HTML using <code>data-ulu-*</code> attributes.</p>`,
+        `<div class="js-catalog-grid">`,
+        declarativeCards,
+        `</div>`,
+        `</section>`,
+        `<section class="js-catalog-section margin-top-large">`,
+        `<div class="rail rail--justified rail--rule">`,
+        `<div class="rail__item"><h2 class="h2 no-margin" id="programmatic-classes">Programmatic Classes &amp; Low-Level Engines</h2></div>`,
+        `<div class="rail__item"><span class="tag tag--subtle">${ catalog.programmaticUi.length } Modules &bull; Advanced Usage</span></div>`,
+        `</div>`,
+        `<p class="type-light">Foundational classes and engines used under the hood by the declarative initializers (e.g., <code>Collapsible</code> powers <code>Popover</code>; <code>TabManager</code> powers <code>tabsInit()</code>; <code>OverflowScroller</code> powers <code>scrollSliderInit()</code>). Instantiate these directly only when building custom widgets or programmatic workflows.</p>`,
+        `<div class="js-catalog-grid">`,
+        programmaticCards,
+        `</div>`,
+        `</section>`
+      ].join("\n")
+    };
+  }
+
+  if (category === "core") {
+    const cards = catalog.coreModules.map(renderModulePanel).join("\n");
+    return {
+      title: "Core Modules",
+      lead: "Cross-cutting runtime infrastructure: global settings (<code>updateSettings</code>), lifecycle events (<code>dispatchCoreEvent(\"pageModified\")</code>), the <code>ComponentInitializer</code> engine, and diagnostic logging.",
+      bodyHtml: [
+        `<div class="callout crop-margins margin-bottom-large">`,
+        `<strong>When do you need Core modules?</strong> Most applications only ever call <code>updateSettings()</code> to configure global icon classes or <code>dispatchCoreEvent("pageModified", container)</code> after injecting dynamic HTML. The remaining exports (<code>ComponentInitializer</code>, <code>Logger</code>) are for authoring custom components.`,
+        `</div>`,
+        `<div class="js-catalog-grid">`,
+        cards,
+        `</div>`
+      ].join("\n")
+    };
+  }
+
+  const cards = catalog.utilsModules.map(renderModulePanel).join("\n");
+  return {
+    title: "Utility Modules",
+    lead: "Internal DOM, ID, positioning (Floating UI), Font Awesome, and media helpers used across <code>@ulu/frontend</code> components and re-exported for advanced custom code.",
+    bodyHtml: [
+      `<div class="callout crop-margins margin-bottom-large">`,
+      `<strong>Internal &amp; Helper Reference:</strong> These utilities are primarily used internally by UI components and are documented here for completeness or custom extensions.`,
+      `</div>`,
+      `<div class="js-catalog-grid">`,
+      cards,
+      `</div>`
+    ].join("\n")
+  };
 }
 
 /**

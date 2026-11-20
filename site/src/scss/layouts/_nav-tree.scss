@@ -106,6 +106,31 @@ $item-margin-y: 2px;
   flex: 0 0 1.2em;
   opacity: 0.8;
 }
+.nav-tree__badge {
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.38rem;
+  font-size: 0.68rem;
+  font-family: ulu.typography-get("font-family-monospace");
+  font-weight: ulu.typography-get("font-weight-semibold");
+  line-height: 1.25;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+.nav-tree__badge--init {
+  background-color: ulu.color-get("selected-background");
+  color: ulu.color-get("accent");
+}
+.nav-tree__badge--class {
+  background-color: ulu.color-get("surface-3");
+  color: ulu.color-get("type-tertiary");
+  border: ulu.element-get-rule-style("light");
+}
+.nav-tree__item:has(> .nav-tree__link > .nav-tree__badge--init) + .nav-tree__item:has(> .nav-tree__link > .nav-tree__badge--class) {
+  border-top: ulu.element-get-rule-style("light");
+  padding-top: 0.4rem;
+  margin-top: 0.4rem;
+}
 
 // Depth styling
 .nav-tree {

@@ -116,11 +116,18 @@ function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
   const icon = () => `
     <span class="${ classname }__icon ${ data.iconClass }" aria-hidden="true"></span>
   `;
+  const isJsUiLeaf = !isCollapsibleIndex && data.jsCategory === "ui" && (data.jsTier === "declarative" || data.jsTier === "programmatic");
+  const jsTierBadge = isJsUiLeaf
+    ? (data.jsTier === "declarative"
+        ? `<span class="${ classname }__badge ${ classname }__badge--init" title="Declarative initializer (${ data.jsInitExport }())">init</span>`
+        : `<span class="${ classname }__badge ${ classname }__badge--class" title="Programmatic class">${ data.jsClassExport ? "class" : "api" }</span>`)
+    : "";
   return `
     ${ data.iconClass && !isCollapsibleIndex ? icon() : "" }
     <span class="${ classname }__text ${ extraClass }">
       ${ isCollapsibleIndex ? "Introduction" : data.title }
     </span>
+    ${ jsTierBadge }
   `;
 }
 function menuToggleFormatter({ node, options }) {
