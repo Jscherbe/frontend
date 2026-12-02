@@ -1,66 +1,105 @@
 ---
-title: Modular Theming & UI Toolkit
-intro: Lightweight, Styling-Agnostic JavaScript, Configurable SCSS, Built for Full Themes or À La Carte Use
+title: "@ulu/frontend"
+intro: A modular Sass and styling-agnostic JavaScript toolkit—use the full system or pick individual components à la carte.
+layout: default
+toc: false
 ---
 
-**`@ulu/frontend`** is a modular SCSS and JavaScript frontend toolkit designed for building custom themes, accessible UI components, and responsive layouts with minimal overhead. Use the complete system together for a tiny footprint, or pick individual SCSS modules and JavaScript behaviors à la carte.
-
-<div class="callout margin-bottom-medium">
-
-**Quick Start:** Browse the **[Explore UI Library](/explore/)** showcase to see all components, base typography, and helpers in one place, start with the **[Installation & Setup](/guide/installation/)** guide, or jump straight into the **[Sass Documentation](/sass/)** and **[JavaScript Documentation](/javascript/)**.
-
+<div class="layout-flex layout-flex--wrap margin-bottom-large" style="gap: 0.75rem;">
+  <a href="/guide/installation/" class="button button--primary">Get started</a>
+  <a href="/components/" class="button button--outline">Browse components</a>
 </div>
+
+## How It Works
+
+1. **Install:** `npm install @ulu/frontend`
+2. **Output styles:** Import the full stylesheet or individual Sass modules (`@use "@ulu/frontend/scss/stylesheets/full"`).
+3. **Add markup:** Use component classes (e.g. `.modal`, `.card`) and `data-ulu-*` attributes where behavior is needed.
+4. **Init JS + configure:** Call the `*Init()` functions you need and customize Sass tokens with `set()` before outputting CSS.
+
+## Live Example: Modal
+
+Wire up a modal with two declarative initializers and one stylesheet import:
+
+```javascript
+import { dialogInit } from "@ulu/frontend";
+
+dialogInit();
+```
+
+```javascript
+import { modalBuilderInit } from "@ulu/frontend";
+
+modalBuilderInit();
+```
+
+```scss
+// Output the full stylesheet (or configure tokens with ulu.*-set() first)
+@use "@ulu/frontend/scss/stylesheets/full";
+```
+
+{% CodePreview %}
+<button type="button" class="button button--primary" data-ulu-dialog-trigger="home-demo-modal">
+  Open Modal
+</button>
+
+<div id="home-demo-modal" data-ulu-modal-builder='{ "title": "Example Modal" }' hidden>
+  <p>Built with <code>modalBuilderInit()</code> and controlled by <code>dialogInit()</code> using native <code>&lt;dialog&gt;</code>.</p>
+  <button type="button" class="button" data-ulu-dialog-close>Close</button>
+</div>
+{% endCodePreview %}
+
+## Why It's Different
+
+- **Opt-in JS & CSS:** Nothing is output until you include it. Use CSS-only components with zero JavaScript, or drop styling-agnostic `data-ulu-*` behaviors onto your own markup.
+- **Sass configuration before output:** Configure colors, type scales, spacing, and component tokens via `set()` mixins before CSS is generated—no specificity battles or override bloat.
+- **Small footprint:** Even the full bundle stays tiny at **~19kb CSS** and **~20kb JS** gzipped, and tree-shaking trims it further when used à la carte.
 
 ## Explore the Documentation
 
-- **[Explore Visual Showcase](/explore/)**: Compact visual catalog of all base typography & elements, UI components, paired JavaScript behaviors, and utility helpers with live interactive previews and instant filtering.
-- **[Guides](/guide/)**: Step-by-step walkthroughs covering [Installation](/guide/installation/), [Recommended Project Setup](/guide/recommended-setup/), [SCSS System & Theming](/guide/theming/), [Light/Dark Mode](/guide/theming-light-dark/), [JavaScript System](/guide/javascript-system/), and [Using Components & Behaviors](/guide/using-components/).
-- **[Sass System & Components](/sass/)**: Interactive live demos, architectural overviews, Paired JavaScript Behavior callouts, and SassDoc API references across **[Core](/sass/core/)**, **[Base](/sass/base/)**, **[Components](/sass/components/)**, and **[Helpers](/sass/helpers/)**.
-- **[JavaScript API & Behaviors](/javascript/)**: Styling-agnostic UI controllers (`data-ulu-*`), core lifecycle utilities, DOM contracts, and JSDoc API references across **Core**, **UI**, and **Utils**.
-
----
-
-## Lightweight & Tree-Shakable
-
-The library is engineered for performance. Even when importing the entire system, the core bundles remain remarkably small:
-
-- **JavaScript (UMD):** ~20kb (gzipped)
-- **CSS (Full Bundle):** ~19kb (gzipped)
-
-Because both the SCSS and JavaScript layers are strictly modular, your production footprint can be even smaller. Import only the SCSS modules and ES module exports (`@ulu/frontend`) your project uses and let your bundler tree-shake the rest.
-
-## Decoupled Styles & Behaviors
-
-Unlike monolithic frameworks that hardcode JavaScript controllers to specific CSS class names, `@ulu/frontend` intentionally separates **visual presentation (SCSS)** from **interactive behavior (JavaScript)**:
-
-- **General-Purpose JS Controllers:** JavaScript behaviors bind via `data-ulu-*` attributes (such as `data-ulu-dialog`, `data-ulu-details-group`, `data-ulu-proxy-click`, and `data-ulu-tablist`) rather than visual classes.
-- **Many-to-Many Flexibility:** A single JS behavior can power multiple visual components (for example, [`proxy-click`](/javascript/ui/proxy-click/) powers clickable [Cards](/sass/components/elements/card/), [Tile Grids](/sass/components/elements/tile-grid/), and [Data Tables](/sass/components/lists/data-table/)), or a single visual component can combine multiple JS behaviors (such as [Modal](/sass/components/collapsible/modal/) using [`dialog`](/javascript/ui/dialog/) and [`modal-builder`](/javascript/ui/modal-builder/)).
-- **Use Together or Independently:** Drop Ulu's JavaScript behaviors onto completely custom markup and styling, or use Ulu's SCSS components with your own framework or native HTML elements. See **[Using Components & Behaviors](/guide/using-components/)** for a complete mapping.
-
-## Configurable & Customizable
-
-Every SCSS and JavaScript module follows a consistent configuration pattern—once you learn how to configure one module, you know how to configure all of them:
-
-- **SCSS Configuration Modules (`set()`):** Configure typography scales, color palettes, spacing, and component tokens *before* any CSS is emitted. Nothing is output until you call a module's `styles()` mixin or import a stylesheet module. See **[SCSS System & Theming](/guide/theming/)**.
-- **Foundational Design System:** Start by setting your palette in [`color`](/sass/core/color/) and type scale in [`typography`](/sass/core/typography/), then fine-tune individual components as needed.
-- **CSS Custom Properties & Multi-Theme Support:** Use the [`cssvar`](/sass/core/cssvar/) and [`themes`](/sass/core/themes/) modules (paired with the [`theme-toggle`](/javascript/ui/theme-toggle/) JS behavior) to orchestrate `:root` and `.theme-*` design tokens for seamless light, dark, and inverted theme contexts. See **[Theming (Light/Dark Mode)](/guide/theming-light-dark/)**.
-- **Adjustable Selectors:** Component selectors are managed through the [`selector`](/sass/core/selector/) lookup module so you can rename classes globally to avoid collisions when integrating into legacy or third-party stylesheets.
-
-## Breakpoint Management System
-
-Define named responsive breakpoints once and share them across both SCSS and JavaScript:
-
-- **Below, Above, or Between Breakpoints:** Author clean media queries using [`breakpoint`](/sass/core/breakpoint/) mixins (`breakpoint-min`, `breakpoint-max`, `breakpoint-between`, or directional `breakpoint.from()`).
-- **CSS-to-JS Synchronization:** Export your SCSS breakpoints via custom properties on `:root` and consume them dynamically in JavaScript with the [`breakpoints`](/javascript/ui/breakpoints/) UI module to trigger responsive layout logic when crosses occur.
-
-## Print Support
-
-While most components print cleanly via the base [`print`](/sass/base/print/) stylesheet, interactive or collapsible components (such as native `<details>` accordions or dialogs) often require DOM adjustments before printing. The JavaScript [`print`](/javascript/ui/print/) and [`print-details`](/javascript/ui/print-details/) modules provide utilities to expand collapsible content and prepare views automatically for print output.
-
-## Unified Docs & AI Agent Support (`@ulu/mcp`)
-
-Every component and module page in this documentation site combines:
-
-1. **Overview & Demos:** Architectural guidance, live rendered HTML examples with source code inspection, and **Paired JavaScript Behavior** / **Toolkit Usage & DOM Contract** callouts showing how SCSS and JS connect.
-2. **Deep API Reference:** Complete SassDoc (variables, `set()` options, mixins, functions) and JSDoc (public `@ulu/frontend` exports, constructor options, methods) generated directly from source comments.
-3. **Model Context Protocol (`@ulu/mcp`):** During build, the documentation graph compiles into structured MCP provider data (`dist/mcp-data.json`), giving AI coding assistants instant access to module overviews, HTML demo snippets, required `data-ulu-*` attributes, and API signatures without reading the entire source tree into context.
+<ul class="card-grid card-grid--two-columns list-unstyled">
+  <li class="card-grid__item">
+    <div class="card card--outline" data-ulu-proxy-click>
+      <div class="card__body">
+        <h3 class="card__title h4">
+          <span class="fas fa-book margin-right-small" aria-hidden="true"></span>
+          <a href="/guide/" data-ulu-proxy-click-target>Guides</a>
+        </h3>
+        <p class="type-small no-margin-bottom">Step-by-step setup: Installation, How it works, Config &amp; theming, and Advanced guides.</p>
+      </div>
+    </div>
+  </li>
+  <li class="card-grid__item">
+    <div class="card card--outline" data-ulu-proxy-click>
+      <div class="card__body">
+        <h3 class="card__title h4">
+          <span class="fas fa-cubes margin-right-small" aria-hidden="true"></span>
+          <a href="/components/" data-ulu-proxy-click-target>Components</a>
+        </h3>
+        <p class="type-small no-margin-bottom">Visual catalog of UI components with live previews, setup snippets, and Sass/JS APIs.</p>
+      </div>
+    </div>
+  </li>
+  <li class="card-grid__item">
+    <div class="card card--outline" data-ulu-proxy-click>
+      <div class="card__body">
+        <h3 class="card__title h4">
+          <span class="fas fa-layer-group margin-right-small" aria-hidden="true"></span>
+          <a href="/foundations/" data-ulu-proxy-click-target>Foundations</a>
+        </h3>
+        <p class="type-small no-margin-bottom">Typography, Color &amp; themes, Layout, Spacing, Utilities, and Print across Core, Base, and Helpers.</p>
+      </div>
+    </div>
+  </li>
+  <li class="card-grid__item">
+    <div class="card card--outline" data-ulu-proxy-click>
+      <div class="card__body">
+        <h3 class="card__title h4">
+          <span class="fab fa-js margin-right-small" aria-hidden="true"></span>
+          <a href="/javascript/" data-ulu-proxy-click-target>JavaScript</a>
+        </h3>
+        <p class="type-small no-margin-bottom">Styling-agnostic UI controllers (<code>data-ulu-*</code>), programmatic classes, core events, and utilities.</p>
+      </div>
+    </div>
+  </li>
+</ul>

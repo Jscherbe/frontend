@@ -1,30 +1,8 @@
-{% set isSass = page.url.startsWith("/sass/") %}
-{% set isJavascript = page.url.startsWith("/javascript/") %}
-{% set isGuide = page.url.startsWith("/guide/") %}
-
-{% set sidebarCollection = false %}
-{% if isSass %}
-  {% set sidebarCollection = collections.sassNav %}
-{% elif isJavascript %}
-  {% set sidebarCollection = collections.javascriptNav %}
-{% elif isGuide %}
-  {% set sidebarCollection = collections.guideNav %}
-{% endif %}
-
-{% if sidebarCollection %}
-  {% set menuTree = sidebarCollection | navTree({ 
-    includeIndex: false 
-  })  %}
-  {% set sectionNodes = menuTree[0].children if (menuTree and menuTree[0] and menuTree[0].children) else menuTree %}
-  {% set menu = sectionNodes | navTreeToHtml({ 
-    wrapper: false, 
-    collapsible: true,
-    class: "nav-tree" 
-  }) %}
-  
-  <aside class="page__sidebar" id="site-sidebar">
+{# Desktop sidebar, hidden on mobile (menu is shown in the mobile nav modal). Expects sidebarMenu from html.njk #}
+{% if sidebarMenu %}
+  <aside class="page__sidebar hidden-mobile" id="site-sidebar">
     <nav aria-label="Sidebar Navigation">
-      {{ menu | safe }}
+      {{ sidebarMenu | safe }}
     </nav>
   </aside>
 {% endif %}

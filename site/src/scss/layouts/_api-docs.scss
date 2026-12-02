@@ -74,6 +74,21 @@ $header-height: 4.5rem;
   padding: 0.25rem 0.65rem;
 }
 
+.api-docs__prefix-tag {
+  font-family: ulu.typography-get("font-family-monospace");
+  font-size: 0.8rem;
+}
+
+.api-docs__needs-js,
+.api-docs__styles-link {
+  font-size: 0.875rem;
+  color: ulu.color-get("type-secondary");
+}
+
+.api-docs__needs-js--css-only {
+  color: ulu.color-get("type-tertiary");
+}
+
 .api-docs__tabs-bar {
   position: sticky;
   top: $header-height;
@@ -84,13 +99,75 @@ $header-height: 4.5rem;
   .tabs__tablist {
     border-bottom: none;
     justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0;
+    scrollbar-width: thin;
+  }
+
+  .tabs__tab {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 
-.api-docs__tabpanel {
+.api-docs__tabs-bar--jump-only {
+  &:has(.api-docs__jump[hidden]) {
+    display: none;
+  }
+  .api-docs__tabs-bar-inner {
+    justify-content: flex-end;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
+.api-docs__tabs-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.api-docs__jump {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.api-docs__jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: ulu.color-get("type-secondary");
+}
+
+.api-docs__setup {
+  margin-bottom: 1.5rem;
+}
+
+.api-docs__setup-panel {
+  border: ulu.element-get-rule-style("light");
+  box-shadow: none;
+
+  pre {
+    margin: 0;
+  }
+}
+
+.api-docs__naming-hint {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+.api-docs .api-docs__tabpanel {
   padding-top: 2.25rem;
   padding-bottom: 5rem;
   background-color: transparent;
+
+  @include ulu.breakpoint-max("small") {
+    padding-top: 1.75rem;
+    padding-bottom: 3rem;
+  }
 }
 
 .api-docs__bridge {
@@ -239,18 +316,18 @@ $header-height: 4.5rem;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.8rem;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
   line-height: 1.3;
+  color: ulu.color-get("type-tertiary");
   border-radius: ulu.element-get("border-radius-small");
   border: ulu.element-get-rule-style("light");
-  background-color: ulu.color-get("surface-2");
+  background-color: transparent;
 }
 
 .api-docs__demo-pill-label {
-  font-weight: ulu.typography-get("font-weight-semibold");
-  color: ulu.color-get("type-secondary");
+  color: ulu.color-get("type-tertiary");
 }
 
 .api-docs__content {

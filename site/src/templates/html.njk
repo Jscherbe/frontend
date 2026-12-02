@@ -2,38 +2,36 @@
 <html lang="en">
 	{% include "partials/head.njk" %}
 	
-	{% set isSass = page.url.startsWith("/sass/") %}
+	{% set isComponents = page.url.startsWith("/components/") %}
+	{% set isFoundations = page.url.startsWith("/foundations/") %}
 	{% set isJavascript = page.url.startsWith("/javascript/") %}
 	{% set isGuide = page.url.startsWith("/guide/") %}
 	{% set sidebarCollection = false %}
-	{% if isSass %}
-		{% set sidebarCollection = collections.sassNav %}
+	{% if isComponents %}
+		{% set sidebarCollection = collections.componentsNav %}
+	{% elif isFoundations %}
+		{% set sidebarCollection = collections.foundationsNav %}
 	{% elif isJavascript %}
 		{% set sidebarCollection = collections.javascriptNav %}
 	{% elif isGuide %}
 		{% set sidebarCollection = collections.guideNav %}
 	{% endif %}
 	{% set hasSidebar = true if sidebarCollection else false %}
+	{# Section menu shared by desktop sidebar and mobile nav modal #}
+	{% set sidebarMenu = false %}
+	{% if sidebarCollection %}
+		{% set menuTree = sidebarCollection | navTree({ includeIndex: false }) %}
+		{% set sectionNodes = menuTree[0].children if (menuTree and menuTree[0] and menuTree[0].children) else menuTree %}
+		{% set sidebarMenu = sectionNodes | navTreeToHtml %}
+	{% endif %}
 
 	<body class="page {% if not hasSidebar %}page--no-sidebar{% else %}page--has-sidebar{% endif %} theme-light">
 		{% include "partials/header.njk" %}
+		{% include "partials/mobile-nav.njk" %}
 		{% if hasSidebar %}
 			<button class="site-sidebar-toggle" id="site-sidebar-toggle" aria-label="Toggle Sidebar" title="Toggle Sidebar">
 				<span class="fas fa-chevron-left" id="site-sidebar-toggle-icon" aria-hidden="true"></span>
 			</button>
-		{% endif %}
-		{% if toc !== false %}
-			<div class="site-toc-fab" data-docs-toc>
-				<button class="button button--icon button--primary site-toc-fab-btn" data-docs-toc-trigger aria-label="Jump to section">
-					<span class="fas fa-list" aria-hidden="true"></span>
-				</button>
-				<div class="popover page-toc-popover" data-docs-toc-popover>
-					<div class="popover__inner page-toc">
-						<div class="type-small type-bold margin-bottom-small">Jump To</div>
-						<nav class="toc" data-docs-toc-nav></nav>
-					</div>
-				</div>
-			</div>
 		{% endif %}
 		{% include "partials/sidebar.njk" %}
 		<main id="main" class="page__body">

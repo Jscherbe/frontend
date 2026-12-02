@@ -4,10 +4,10 @@ intro: Outputs typography scale helper classes (.type-large, .type-small, etc.) 
 
 ## Helper vs. Base Typography
 
-In `@ulu/frontend`, all typographic scale steps are configured in [`core/typography`](/sass/core/typography/) (`typography.$sizes`), where each size specifies whether it outputs in the **Base** layer or the **Helpers** layer:
+In `@ulu/frontend`, all typographic scale steps are configured in [`core/typography`](/foundations/core/typography/) (`typography.$sizes`), where each size specifies whether it outputs in the **Base** layer or the **Helpers** layer:
 
 - **Helper Typography (`ulu.helper-typography-styles`):** Scale sizes (`small-x`, `small`, `base`, `large`, `large-x`, `large-xx`, `large-xxx`) are flagged with `"helper-class": true` and `"helper-class-prefixed": true`. They are emitted at the end of the stylesheet with the `.type-` prefix (e.g., `.type-large`, `.type-small`) and set only `font-size` and `line-height` (no margins, bold weight, or color). Because they sit in the Helpers layer, **they can reliably override typography inside any component or base headline**.
-- **Base Typography ([`base/typography`](/sass/base/typography/)):** Headlines (`h1`–`h6`) are flagged with `"base-class": true` and `"base-class-prefixed": false` (`.h1`–`.h6`) and are emitted at the top of the stylesheet with headline margins, bold weight, and headline color so components or helper classes can override them when needed.
+- **Base Typography ([`base/typography`](/foundations/base/typography/)):** Headlines (`h1`–`h6`) are flagged with `"base-class": true` and `"base-class-prefixed": false` (`.h1`–`.h6`) and are emitted at the top of the stylesheet with headline margins, bold weight, and headline color so components or helper classes can override them when needed.
 
 ## Typography Helper Reference
 

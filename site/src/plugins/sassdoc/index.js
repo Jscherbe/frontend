@@ -112,17 +112,17 @@ const commonConfig = {
         const firstItemFile = firstItem?.data?.file;
         
         if (firstItemFile) {
-          if (page.path.startsWith("/sass/components/")) {
+          if (page.path.startsWith("/components/")) {
             const filePath = firstItemFile.path; // e.g. "collapsible/_accordion.scss"
             const parts = filePath.split("/");
             if (parts.length > 1) {
               const subCategory = parts[0];
-              const originalPath = page.path; // e.g. "/sass/components/accordion/"
+              const originalPath = page.path; // e.g. "/components/accordion/"
               const basename = path.basename(originalPath);
               const isIndex = basename === "index" || basename === subCategory;
               const newGroupPath = isIndex
-                ? `/sass/components/${ subCategory }/`
-                : `/sass/components/${ subCategory }/${ basename }/`;
+                ? `/components/${ subCategory }/`
+                : `/components/${ subCategory }/${ basename }/`;
               
               page.path = newGroupPath;
               page.frontmatter.sassdocCategory = subCategory;
@@ -142,10 +142,17 @@ const commonConfig = {
   }
 };
 
+// Where each lib/scss folder's generated pages are output (site URL base)
+const pathBases = {
+  base: "/foundations/base/",
+  helpers: "/foundations/helpers/",
+  components: "/components/"
+};
+
 const createConfig = (subdir, options) => ({
   ...commonConfig,
   dir: subdir ? path.resolve(src, subdir) : src,
-  pathBase: subdir ? `/sass/${ subdir }` : "/sass/core/",
+  pathBase: subdir ? pathBases[subdir.replace(/\/$/, "")] : "/foundations/core/",
   dist,
   ...options
 });
@@ -245,7 +252,7 @@ function getCategoryIntro(cat) {
 function writeCategoryIndexPages() {
   const categories = Object.keys(fallbackIntros);
   categories.forEach(cat => {
-    const dir = path.join(dist, "sass/components", cat);
+    const dir = path.join(dist, "components", cat);
     fs.ensureDirSync(dir);
     const title = cat.charAt(0).toUpperCase() + cat.slice(1);
     const intro = getCategoryIntro(cat);

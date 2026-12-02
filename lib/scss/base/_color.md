@@ -4,10 +4,10 @@ intro: Outputs color-context classes (.color-context-dark, .color-context-light)
 
 ## Base vs. Helper Color Contexts
 
-Just like [`typography`](/sass/core/typography/), [`color.$contexts`](/sass/core/color/) supports routing color contexts (`background-color` + `color` pairs) to either the **Base** layer or the **Helpers** layer:
+Just like [`typography`](/foundations/core/typography/), [`color.$contexts`](/foundations/core/color/) supports routing color contexts (`background-color` + `color` pairs) to either the **Base** layer or the **Helpers** layer:
 
 - **Base Color Contexts (`ulu.base-color-styles`):** Any entry in `color.$contexts` with `"base-class": true` (by default `"dark"` and `"light"`) is emitted at the top of the stylesheet as `.color-context-{name}`. Placing foundational section contexts in the Base layer allows components or helper classes inside the container to override background or text colors without specificity conflicts.
-- **Helper Color Contexts & Color Utilities ([`helpers/color`](/sass/helpers/color/)):** Contexts flagged with `"helper-class": true`, along with single-property `.color-{name}` text color classes (`color.$color-classes`), are emitted at the bottom of the stylesheet by `ulu.helper-color-styles()`.
+- **Helper Color Contexts & Color Utilities ([`helpers/color`](/foundations/helpers/color/)):** Contexts flagged with `"helper-class": true`, along with single-property `.color-{name}` text color classes (`color.$color-classes`), are emitted at the bottom of the stylesheet by `ulu.helper-color-styles()`.
 
 ```scss
 @use "@ulu/frontend" as ulu;

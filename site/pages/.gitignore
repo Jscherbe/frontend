@@ -1,4 +1,4 @@
-# The subdirectories below (javascript/, sass/) are partially built by plugins.
+# The subdirectories below (javascript/, foundations/, components/) are partially built by plugins.
 # All generated files/subdirectories are ignored by default.
 # Assets, data and pages that are not built will need to be explicitly included.
 
@@ -6,12 +6,13 @@
 javascript/*
 
 # Sass is only the inner folders
-sass/base/*
-sass/components/*
-sass/core/*
-sass/helpers/*
+foundations/base/*
+foundations/core/*
+foundations/helpers/*
+components/*
 
 # ...but Keep the hand-written files
 !javascript/index.md
 !javascript/javascript.11tydata.js
+!components/index.njk
 

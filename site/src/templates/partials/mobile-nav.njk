@@ -1,0 +1,43 @@
+{# Mobile navigation, built into a modal by modal-builder (opened by the header toggle). Expects sidebarMenu from html.njk #}
+<div id="site-mobile-nav" data-ulu-modal-builder='{ "title": "Menu", "position": "left", "class": "hidden-desktop" }' hidden>
+  <nav class="menu-stack" aria-label="Main Navigation (mobile)">
+    <ul class="menu-stack__list">
+      {% for item in nav.main %}
+        <li class="menu-stack__item">
+          <a class="menu-stack__link {% if item | navActive(page.url) %}is-active{% endif %}" href="{{ item.url }}">
+            <span class="menu-stack__link-icon {{ item.iconClass }}" aria-hidden="true"></span>
+            <span class="menu-stack__link-text">{{ item.title }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% if sidebarMenu %}
+    <nav class="menu-stack--separated" aria-label="Section Navigation">
+      {{ sidebarMenu | safe }}
+    </nav>
+  {% endif %}
+  <nav class="menu-stack menu-stack--separated" aria-label="Project Links">
+    <ul class="menu-stack__list">
+      <li class="menu-stack__item">
+        <a class="menu-stack__link" href="/changelog/">
+          <span class="menu-stack__link-icon fas fa-clock-rotate-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Changelog (v{{ site.meta.version }})</span>
+        </a>
+      </li>
+      <li class="menu-stack__item">
+        <a class="menu-stack__link" href="{{ site.meta.author.url }}" target="_blank" rel="noopener">
+          <span class="menu-stack__link-icon fab fa-github" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">GitHub</span>
+        </a>
+      </li>
+      <li class="menu-stack__item">
+        <a class="menu-stack__link" href="https://www.npmjs.com/package/@ulu/frontend" target="_blank" rel="noopener">
+          <span class="menu-stack__link-icon fab fa-npm" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">NPM</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+

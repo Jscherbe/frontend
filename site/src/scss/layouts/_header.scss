@@ -9,7 +9,9 @@
 
 .header__inner {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 1.5rem;
   padding: 0 1.25rem;
   min-height: 4.5rem;
 }
@@ -21,48 +23,32 @@
   text-decoration: none;
 }
 
-.header__content {
+// Right side: secondary row (links + buttons) on top, primary nav below
+// - On mobile only the buttons show, aligned right
+.header__end {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: flex-end;
+  margin-left: auto;
 }
 
-.header__top {
+.header__secondary {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  padding-top: 0.5rem;
-  padding-bottom: 0.25rem;
-  // border-bottom: 1px solid rgba(255, 255, 255, 0.1); // Optional divider if requested
+  gap: 0.25rem 1rem;
+  padding-top: 0.35rem;
 }
 
-.header__nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.header__link {
-  color: ulu.color-get("type-tertiary");
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  
-  &:hover,
-  &:focus {
-    color: ulu.color-get("type");
+// Secondary links reuse nav-strip (no rule), tighter than the primary nav
+.header__links {
+  .nav-strip__list {
+    gap: 1.25em;
   }
-}
-
-.header__icon-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-size: 1.1rem;
-}
-
-.header__bottom {
-  display: flex;
-  justify-content: flex-end;
-  // The nav-strip handles its own padding, but we can add some top spacing if needed
+  .nav-strip__link {
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 0;
+    border-bottom-width: 1px;
+  }
 }

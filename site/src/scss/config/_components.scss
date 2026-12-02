@@ -120,9 +120,22 @@ $wysiwyg-headings: ulu.component-wysiwyg-get("headline-sizes");
   "stacked-breakpoint" : "medium"
 ));
 
+// Matches the docs sidebar look (formerly the nav-tree layout styles)
 @include ulu.component-menu-stack-set((
   "popover-styles-enabled" : true,
-  "link-background-color-hover": ulu.cssvar-use("color-button-background-hover")
+  "link-color" : "type-tertiary",
+  "link-color-hover" : ulu.cssvar-use("color-type-navtree-hover"),
+  "link-color-active" : "accent",
+  "link-background-color-hover" : ulu.cssvar-use("color-navtree-hover"),
+  "link-background-color-active" : ulu.cssvar-use("color-navtree-active"),
+  "link-border-radius" : ulu.element-get("border-radius"),
+  "link-padding-x" : 0.65em,
+  "link-padding-y" : 0.35em,
+  "link-margin" : 0.15em,
+  "link-line-height" : 1.2,
+  "nested-indent" : 0.75em,
+  "label-color" : "type-tertiary",
+  "label-text-transform" : uppercase
 ));
 
 @include ulu.component-modal-set((

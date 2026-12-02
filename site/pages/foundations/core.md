@@ -1,6 +1,6 @@
 ---
 title: Core
-weight: 0
+weight: 50
 layout: default
 hideIndexInMenu: true
 intro: Root-level foundational configuration registries, functions, and mixins used throughout the library. Core modules never output CSS directly.

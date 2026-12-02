@@ -1,0 +1,70 @@
+---
+title: Reference
+weight: 50
+iconClass: fab fa-sass
+layout: default
+intro: Every Sass module in the library, organized by the prefix used to call it (core, base-, helper-, component-).
+---
+
+<p>
+  When importing <code>@ulu/frontend/scss</code> as <code>ulu</code>, every module is namespaced by its layer prefix. Configure any module with its <code>set()</code> mixin before outputting styles. See <a href="/guide/theming/#module-naming">Module naming</a> for the full convention.
+</p>
+
+{% for group in referenceCatalog %}
+  <section class="margin-bottom-large">
+    <h2 class="h2" id="prefix-{{ group.id }}">
+      {{ group.title }}
+      <span class="tag tag--small tag--subtle api-docs__prefix-tag"><code>{{ group.prefix }}</code></span>
+    </h2>
+    <p class="type-light">{{ group.description | safe }}</p>
+    <div class="table-scroller">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>Prefix</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for mod in group.items %}
+            <tr>
+              <td><a href="{{ mod.url }}"><strong>{{ mod.title }}</strong></a></td>
+              <td><code>{{ mod.prefix }}-*</code></td>
+              <td>{{ mod.description | safe }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endfor %}
+
+{% renderTemplate "md" %}
+## Property / Argument Types
+
+Throughout the Sass API documentation the following types of arguments are annotated:
+
+- **{String}**: Unstructured text.
+- **{Number}**: Numeric values.
+- **{List}**: Ordered collection of items.
+- **{Map}**: Unordered collection of key-value pairs.
+- **{Boolean}**: True or false values.
+- **{Color}**: Represents color values (e.g., `#fff`, `rgb(255, 255, 255)`).
+- **{Dimension}**: Represents measurements (e.g., `10px`, `2rem`).
+- **{Time}**: Represents time values (e.g., `2s`, `100ms`).
+- **{Angle}**: Represents angle values (e.g., `45deg`, `1rad`).
+- **{CssValue}**: Represents values specific to CSS properties (e.g., border value, box shadow value).
+- **{Gradient}**: Represents gradient values (e.g., `linear-gradient`, `radial-gradient`).
+
+## Design Decisions
+
+### Adjustable Selectors
+
+Components and other selectors in the system can be changed to avoid conflicts with pre-existing selectors, especially when working within a different base theme. The core [`selector`](/foundations/core/selector/) module manages selectors as a centralized lookup system.
+
+### Minimalist Configuration Approach
+
+Configuration is intentionally simple and static so you can map your own design tokens into Ulu via [`color`](/foundations/core/color/), [`typography`](/foundations/core/typography/), [`cssvar`](/foundations/core/cssvar/), and [`themes`](/foundations/core/themes/).
+{% endrenderTemplate %}
+

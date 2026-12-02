@@ -1,0 +1,67 @@
+Todo:
+  ☐ Component landing page needs work
+    ☐ Filtering is probably overkill here
+    ☐ Maybe this is less demo like and more just presentation?
+  ☐ Need to create a style for the monotype in content/body/paragraphs
+  ☐ Need to fix the monospace scss module name (tag) at the top just says "component-"
+  ☐ Probably get rid of jump to menu that is in the body of the demos since we have jump popover?
+Completed:
+  Guiding principles:
+    - Components first, API reference second. Sidebar/URL naming still teaches the module prefix (component-, base-, helper-)
+    - Every component shows the same "Setup" shape: Styles / Script / Config (or "No JS needed")
+    - Use Ulu components in the docs wherever a good fit, add docs-specific styling only as needed
+    - No comparison page
+
+  Phase 1: Theme update (see docs-theme-update.md)
+    ✔ Header bar: Logo --- Guides | Components | Foundations | JavaScript, utility menu (version -> changelog, GitHub + npm icon links) (GitHub/NPM are text links in desktop header, icon links in mobile nav)
+    ✔ Sidebar lists current section's child pages only
+    ✔ Sections: Components, Foundations (topic-first), JavaScript (replaces Core/Base/Components/Helpers/Javascript API under "Docs")
+    ✔ Foundations landing page: topic cards with Font Awesome icons (Typography, Color & themes, Layout & containers, Spacing & units, Display & utilities, Print) + small Config -> Base -> Helpers layer diagram
+    ✔ Foundations topic overview pages (start simple: overview page per topic that links to the existing core/base/helper layer pages; combine later if worthwhile)
+    ✔ Each topic overview has a Setup block (Config / Base / Helpers, e.g. typography-set, base-typography-styles, helper-typography-styles) with demos (type scale, containers, color swatches)
+    ✔ Core-only modules (breakpoint, cssvar, selector) and misc (keyframes, normalize, root) grouped under a "Configuration" / "Reset & root" group in Foundations
+    ✔ Reference index page: every module listed by prefix (core, base-, helper-, component-) linking to its page
+    ✔ Layer pages (core/base/helpers) show prefix in small monospace tag (component-, base-, helper-, ulu.* for core)
+    ✔ Components categories as labels instead of collapsibles
+    ✔ Page tabs: Demo | Setup | Sass API | JS API, with "Jump" popover in same row (sticky)
+    ✔ Footer: copyright + Changelog, GitHub, NPM
+    ☐ Mobile navigation (no transforming menus between breakpoints; render separate markup per breakpoint and toggle visibility with utility classes): [NEEDS MANUAL BROWSER VERIFICATION at mobile breakpoint]
+      ✔ Header: main nav + utility links wrapped in a desktop-only class; mobile menu toggle button wrapped in a mobile-only class
+      ✔ Use the breakpoint utility classes Ulu already outputs where they fit; add semantic .hidden-mobile / .hidden-desktop (named for when hidden) to the docs site stylesheet in site/src/scss/specific so they override
+      ✔ Toggle button opens a modal (position left or right) built with the Ulu modal + dialogInit (data-ulu-dialog-trigger)
+      ✔ Modal contains the nav: top-level sections (Guides, Components, Foundations, JavaScript) + current section's sidebar tree + utility links (version, GitHub, npm)
+      ✔ Desktop sidebar hidden on mobile via the same utility class; its content is reused in the modal (shared partial/template so it isn't duplicated by hand)
+      ☐ Page tabs + Jump popover: verify they work on mobile (sticky bar, tabs may need to scroll horizontally) [CSS horizontal scroll + flex layout added; needs visual verification at mobile width]
+      ☐ Test at the mobile breakpoint: modal closes on link navigation / pageModified [click + ulu:pageModified close handlers wired in site/src/js/index.js; needs manual testing]
+    ✔ Decide URL structure (e.g. /components/modal/); new site/version, so no redirects or old-path compatibility needed
+
+  Phase 2: Homepage + guide flow
+    ✔ Homepage hero: one-sentence pitch, buttons "Get started" (primary) and "Browse components" (secondary)
+    ✔ Homepage "How it works" in four steps: Install, Output styles, Add markup, Init JS + configure
+    ✔ Homepage live example (Modal):
+      ✔ Code block 1: import and call dialogInit()
+      ✔ Code block 2: import and call modalBuilderInit()
+      ✔ Code block 3: example SCSS stylesheet outputting the full stylesheet
+      ✔ Use the codePreview plugin to show the modal markup + live demo
+    ✔ Homepage "Why it's different": 3 short points (opt-in JS/CSS, Sass configuration, small size ~19kb CSS / ~20kb JS gzipped)
+    ✔ Homepage entry cards with Font Awesome icons: Guides, Components, Foundations (Core/Base/Helpers), JavaScript
+    ✔ Move breakpoints, print, and MCP/AI content off the homepage (guide pages / footer link)
+    ✔ New guide page "How it works" (merge/promote the current "Workflow: Using Components")
+    ✔ Guide order: Installation -> How it works -> Config & theming -> Advanced; each page ends with one "Next" link
+    ✔ Add "Module naming" section (ulu.<group>-<module>-<action>(): set, get, styles) and link from Sass API tab
+    ✔ Explore becomes the Components landing page, limited to components only (base/helpers move to Foundations)
+
+  Phase 3: Component page simplification
+    ✔ Generate a standard "Setup" block from doc-graph.js data (Styles / Script / Config; "CSS only" when no JS)
+    ✔ Replace header "JS Behavior" chips with a single "Needs JS: <Module>" line (or "CSS only")
+    ✔ Show full function names on pages (ulu.component-modal-set(), ulu.component-modal-styles())
+    ✔ Per-demo JS pills only when a demo needs a module different from the page default; quieter styling
+    ✔ Remove the bridge list ("Architecture: Styling vs. Behavior") from component pages
+    ✔ JS tab per component (_modal.js.md): init snippet, attribute table, options, link to JS API page
+    ✔ Show JS tab only when relevant (hide for CSS-only components)
+    ✔ JS API pages: add "Styles for this" link back to SCSS component
+
+  Phase 4: Search + cleanup
+    ✔ Index full function names in search (e.g. component-modal-set finds Modal) (added to Components filter keywords and SassDoc item headings; Algolia search modal itself remains commented out in html.njk)
+    ✔ Update internal links after restructure (all hand-written .md/.njk updated; generated site/pages/javascript/ files will update on next Eleventy build)
+    ✔ Review remaining guide pages for consistency with new flow

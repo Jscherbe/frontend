@@ -2,65 +2,58 @@
   <a href="#main" class="skip-link hidden-visually-focusable">
     Skip to main content
   </a>
-  
+
   <div class="header__inner">
     <a class="header__logo" href="/">
       {% include "partials/logo.njk" %}
     </a>
 
-    <div class="header__content">
-      <div class="header__top">
-        <div class="header__nav-links">
-          <a class="header__link" href="/changelog/" title="Changelog (v{{ site.meta.version }})">
-            <span style="font-size: 0.85em; font-weight: bold;">v{{ site.meta.version }}</span>
-          </a>
-          <button 
-            class="header__link header__icon-btn" 
-            data-ulu-theme-toggle='{ 
-              "savePreference" : true,
-              "checkMediaQuery" : true,
-              "group" : "page"
-            }'
-            aria-label="Toggle Theme"
-          >
-            <span class="fas fa-moon" data-ulu-theme-toggle-icon></span>
-          </button>
-          <a 
-            class="header__link header__icon-btn" 
-            href="{{ site.meta.author.url }}" aria-label="View on Github"
-            target="_blank" rel="noopener"
-          >
-            <span class="fab fa-github" aria-hidden="true"></span>
-          </a>
-          <a 
-            class="header__link header__icon-btn" 
-            href="https://www.npmjs.com/package/@ulu/frontend"
-            aria-label="View on NPM"
-            target="_blank" rel="noopener"
-          >
-            <span class="fab fa-npm" aria-hidden="true"></span>
-          </a>
-        </div>
-      </div>
-
-      <div class="header__bottom">
-        <nav class="header__nav-main nav-strip nav-strip--right" aria-label="Main Navigation">
+    <div class="header__end">
+      <div class="header__secondary">
+        <nav class="header__links nav-strip nav-strip--right type-small hidden-mobile" aria-label="Project Links">
           <ul class="nav-strip__list">
             <li class="nav-strip__item">
-              <a class="nav-strip__link {% if page.url.startsWith('/explore/') %}is-active{% endif %}" href="/explore/">Explore</a>
+              <a class="nav-strip__link {% if page.url.startsWith('/changelog/') %}is-active{% endif %}" href="/changelog/" title="Changelog (v{{ site.meta.version }})">v{{ site.meta.version }}</a>
             </li>
             <li class="nav-strip__item">
-              <a class="nav-strip__link {% if page.url.startsWith('/guide/') %}is-active{% endif %}" href="/guide/">Guides</a>
+              <a class="nav-strip__link" href="{{ site.meta.author.url }}" target="_blank" rel="noopener">GitHub</a>
             </li>
             <li class="nav-strip__item">
-              <a class="nav-strip__link {% if page.url.startsWith('/sass/') %}is-active{% endif %}" href="/sass/">Sass</a>
-            </li>
-            <li class="nav-strip__item">
-              <a class="nav-strip__link {% if page.url.startsWith('/javascript/') %}is-active{% endif %}" href="/javascript/">JavaScript</a>
+              <a class="nav-strip__link" href="https://www.npmjs.com/package/@ulu/frontend" target="_blank" rel="noopener">NPM</a>
             </li>
           </ul>
         </nav>
+        <button
+          type="button"
+          class="button button--transparent button--icon button--small"
+          data-ulu-theme-toggle='{
+            "savePreference" : true,
+            "checkMediaQuery" : true,
+            "group" : "page"
+          }'
+          aria-label="Toggle Theme"
+        >
+          <span class="button__icon fas fa-moon" data-ulu-theme-toggle-icon aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="button button--transparent button--icon hidden-desktop"
+          data-ulu-dialog-trigger="site-mobile-nav"
+          aria-label="Open menu"
+        >
+          <span class="button__icon fas fa-bars" aria-hidden="true"></span>
+        </button>
       </div>
+
+      <nav class="header__primary nav-strip nav-strip--right hidden-mobile" aria-label="Main Navigation">
+        <ul class="nav-strip__list">
+          {% for item in nav.main %}
+            <li class="nav-strip__item">
+              <a class="nav-strip__link {% if item | navActive(page.url) %}is-active{% endif %}" href="{{ item.url }}">{{ item.title }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
     </div>
   </div>
 </header>

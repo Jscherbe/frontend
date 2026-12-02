@@ -62,9 +62,14 @@ export default async function(eleventyConfig) {
   eleventyConfig.addPlugin(EleventyRenderPlugin);
 
   // Collections for contextual sidebar
-  eleventyConfig.addCollection("sassNav", function(collectionApi) {
+  eleventyConfig.addCollection("componentsNav", function(collectionApi) {
     return collectionApi.getAll().filter(item => {
-      return item.url.startsWith("/sass/");
+      return item.url.startsWith("/components/");
+    });
+  });
+  eleventyConfig.addCollection("foundationsNav", function(collectionApi) {
+    return collectionApi.getAll().filter(item => {
+      return item.url.startsWith("/foundations/");
     });
   });
   eleventyConfig.addCollection("javascriptNav", function(collectionApi) {
@@ -78,9 +83,13 @@ export default async function(eleventyConfig) {
     });
   });
 
-  // Builds Navigation
+  // Builds Navigation (output uses the Ulu menu-stack component markup)
   eleventyConfig.addPlugin(navTreePlugin, {
     toHtml: {
+      class: "menu-stack",
+      wrapper: true,
+      wrapperElement: "div",
+      collapsible: true,
       formatLink: menuLinkFormatter,
       formatToggle: menuToggleFormatter,
       shouldCollapseNode({ depth }) {
@@ -88,6 +97,11 @@ export default async function(eleventyConfig) {
       }
     }
   }); 
+
+  // Whether a main nav item (see data/nav.js) matches the current page url
+  eleventyConfig.addFilter("navActive", (item, url) => {
+    return item.match.some(prefix => url.startsWith(prefix));
+  });
 
   // Register all site shortcodes
   Object.entries(shortcodes)
@@ -111,10 +125,10 @@ export default async function(eleventyConfig) {
 function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
   const { data } = node.entry;
   const classname = options.class;
-  const isComponentCategory = node.url.startsWith("/sass/components/") && node.url.split("/").length === 5;
-  const extraClass = isComponentCategory ? `${ classname }__text--label` : "";
+  const isComponentCategory = node.url.startsWith("/components/") && node.url.split("/").length === 4;
+  const extraClass = isComponentCategory ? `${ classname }__link-text--label` : "";
   const icon = () => `
-    <span class="${ classname }__icon ${ data.iconClass }" aria-hidden="true"></span>
+    <span class="${ classname }__link-icon ${ data.iconClass }" aria-hidden="true"></span>
   `;
   const isJsUiLeaf = !isCollapsibleIndex && data.jsCategory === "ui" && (data.jsTier === "declarative" || data.jsTier === "programmatic");
   const jsTierBadge = isJsUiLeaf
@@ -124,7 +138,7 @@ function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
     : "";
   return `
     ${ data.iconClass && !isCollapsibleIndex ? icon() : "" }
-    <span class="${ classname }__text ${ extraClass }">
+    <span class="${ classname }__link-text ${ extraClass }">
       ${ isCollapsibleIndex ? "Introduction" : data.title }
     </span>
     ${ jsTierBadge }
@@ -136,6 +150,7 @@ function menuToggleFormatter({ node, options }) {
     <span class="${ classname }__toggle-content">
       ${ menuLinkFormatter({ node, options }) }
     </span>
-    <span class="${ classname }__toggle-icon fas fa-chevron-down" aria-hidden="true"></span>
+    <span class="${ classname }__toggle-icon css-icon css-icon--angle-down-to-up" aria-hidden="true"></span>
   `;
 }
+

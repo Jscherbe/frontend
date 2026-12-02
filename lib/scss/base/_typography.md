@@ -4,10 +4,10 @@ intro: Outputs base typography classes (such as .h1 through .h6) at the top of t
 
 ## Base vs. Helper Typography
 
-In `@ulu/frontend`, typography sizes are defined in [`core/typography`](/sass/core/typography/) (`typography.$sizes`), and each entry specifies whether it should be output as a **base class** (`"base-class": true`) or a **helper class** (`"helper-class": true`):
+In `@ulu/frontend`, typography sizes are defined in [`core/typography`](/foundations/core/typography/) (`typography.$sizes`), and each entry specifies whether it should be output as a **base class** (`"base-class": true`) or a **helper class** (`"helper-class": true`):
 
 - **Base Typography (`ulu.base-typography-styles`):** Headlines (`h1`–`h6`) are flagged with `"base-class": true` and `"base-class-prefixed": false`, outputting `.h1` through `.h6` in the Base layer (before components). Because headline styles apply structural defaults (`margin-top`, `margin-bottom`, `font-weight: bold`, and the `"headline"` palette color), placing them in the Base layer allows components or utility helpers (like `.no-margin-top` or `.type-light`) to override them cleanly.
-- **Helper Typography ([`helpers/typography`](/sass/helpers/typography/)):** Non-headline scale sizes (`small-x`, `small`, `base`, `large`, `large-x`, `large-xx`, `large-xxx`) are flagged with `"helper-class": true` and `"helper-class-prefixed": true`, outputting `.type-small` through `.type-large-xxx` at the bottom of the stylesheet so they can override components and base styles.
+- **Helper Typography ([`helpers/typography`](/foundations/helpers/typography/)):** Non-headline scale sizes (`small-x`, `small`, `base`, `large`, `large-x`, `large-xx`, `large-xxx`) are flagged with `"helper-class": true` and `"helper-class-prefixed": true`, outputting `.type-small` through `.type-large-xxx` at the bottom of the stylesheet so they can override components and base styles.
 
 > **Note:** In `@ulu/frontend`, raw `<h1>`–`<h6>` tags are reset in `base/elements` so UI components (cards, modals, accordions) don't have to fight browser heading margins. Apply `.h1`–`.h6` directly to any heading element (or use `.wysiwyg` for rich-text containers).
 

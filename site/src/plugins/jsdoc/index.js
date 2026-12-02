@@ -12,7 +12,8 @@ import {
   renderDemoJumpNav,
   renderJsCategoryIndex,
   renderJsHeaderChips,
-  renderJsModuleBridge
+  renderJsModuleBridge,
+  renderJumpPopover
 } from "../../utils/doc-graph.js";
 
 const isSubdir = (parent, dir) => {
@@ -247,10 +248,11 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
       `</div>`,
       `</div>`,
       `<div class="api-docs__tabs-bar">`,
-      `<div class="container-small-fit">`,
+      `<div class="container-small-fit api-docs__tabs-bar-inner">`,
       `<div class="tabs__tablist" role="tablist" data-ulu-tablist='{ "openByUrlHash": true }'>`,
       tabButtonsHtml,
       `</div>`,
+      renderJumpPopover(),
       `</div>`,
       `</div>`,
       tabPanelsHtml,
@@ -262,11 +264,16 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
 
   const bodyHtml = [
     `<div class="api-docs" data-docs-toc-context>`,
-    `<div class="page__content-header">`,
+    `<div class="page__content-header page__content-header--has-tabs">`,
     `<div class="container-small-fit page__header-band">`,
     `<h1 class="page__title h1 no-margin-top">${ pageTitle }</h1>`,
     introText ? `<div class="api-docs__lead type-large type-light">${ introText }</div>` : "",
     headerChips,
+    `</div>`,
+    `</div>`,
+    `<div class="api-docs__tabs-bar api-docs__tabs-bar--jump-only">`,
+    `<div class="container-small-fit api-docs__tabs-bar-inner">`,
+    renderJumpPopover(),
     `</div>`,
     `</div>`,
     `<div class="page__body-content container-small-fit">`,

@@ -4,7 +4,7 @@ intro: Outputs directional and all-side .margin-* and .padding-* spacing helper 
 
 ## Overview
 
-`ulu.helper-units-styles()` generates `.margin*` and `.padding*` utility classes for every preset defined in [`units.$config`](/sass/core/units/) across all four sides (`top`, `bottom`, `left`, `right`):
+`ulu.helper-units-styles()` generates `.margin*` and `.padding*` utility classes for every preset defined in [`units.$config`](/foundations/core/units/) across all four sides (`top`, `bottom`, `left`, `right`):
 
 | Scale Key | Default Value | All-Side Classes | Directional Classes (`{side}` = `top`, `bottom`, `left`, `right`) |
 | :--- | :--- | :--- | :--- |

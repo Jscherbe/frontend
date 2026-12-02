@@ -1,21 +1,22 @@
 ---
-title: Explore UI Library
+title: Components
+weight: 20
 layout: sassdoc
 toc: true
 ---
 <div class="explore">
   <div class="page__content-header page__content-header--has-tabs">
     <div class="container page__header-band">
-      <h1 class="page__title h1 no-margin-top">Explore UI Library</h1>
+      <h1 class="page__title h1 no-margin-top">Components</h1>
       <div class="api-docs__lead type-large type-light">
-        Visual showcase of <code>@ulu/frontend</code> base typography &amp; elements, UI components, interactive JavaScript behaviors, and utility helpers—all in one place with live previews and direct API links.
+        Browse every <code>@ulu/frontend</code> component with live previews. Each component page shows demos, setup (styles, script, config) and the full API.
       </div>
     </div>
   </div>
 
   <div class="explore__toolbar-bar">
     <div class="container explore__toolbar-inner">
-      <nav class="explore__cat-nav" aria-label="Explore categories">
+      <nav class="explore__cat-nav" aria-label="Component categories">
         {% for sec in exploreCatalog %}
           <a class="explore__cat-link" href="#section-{{ sec.id }}">
             <span>{{ sec.shortTitle }}</span>
@@ -27,8 +28,8 @@ toc: true
         <input
           type="search"
           class="explore__filter-input"
-          placeholder="Filter components, .classes, or JS..."
-          aria-label="Filter Explore catalog"
+          placeholder="Filter components or .classes..."
+          aria-label="Filter components"
           data-explore-filter
         >
       </div>
@@ -111,6 +112,28 @@ toc: true
         {% endif %}
       </section>
     {% endfor %}
+  </div>
+
+  <div class="container-small-fit wysiwyg margin-bottom-large">
+    {% renderTemplate "md" %}
+## Choosing Which Components to Output
+
+Component styles can be output individually (e.g., `@include ulu.component-card-styles()`), all at once via `@include ulu.component-styles()`, or by importing the pre-built stylesheet module:
+
+```scss
+@use "@ulu/frontend/scss/stylesheets/component-styles";
+```
+
+By default, `component-styles` (and `ulu.component-styles()`) outputs all components. In your configuration before output, you can either exclude unused components or define an explicit allowlist of only the components your project needs:
+
+```scss
+// Option 1: Include everything except specific components
+@include ulu.component-set-excludes(("flipcard", "flipcard-grid", "scroll-slider"));
+
+// Option 2: Output only the listed components
+@include ulu.component-set-includes(("button", "card", "modal", "tabs"));
+```
+    {% endrenderTemplate %}
   </div>
 </div>
 

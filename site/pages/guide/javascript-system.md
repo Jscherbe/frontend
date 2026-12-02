@@ -1,6 +1,6 @@
 ---
 title: JavaScript System
-weight: 20
+weight: 38
 ---
 The JavaScript layer of `@ulu/frontend` is **styling-agnostic**: behaviors bind via `data-ulu-*` attributes rather than CSS classes, and all exports are imported from the single `@ulu/frontend` entry point.
 
@@ -68,3 +68,7 @@ The [`events`](/javascript/core/events/) module coordinates DOM updates and layo
   dispatchCoreEvent("pageModified", container);
   ```
 - **`pageResized`:** Debounced window resize event used by layout-aware components (`TabManager`, `OverflowScroller`, `Breakpoints`).
+
+---
+
+**Next:** [Advanced Guides &rarr;](/guide/advanced/)

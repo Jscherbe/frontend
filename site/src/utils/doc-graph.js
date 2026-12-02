@@ -94,7 +94,7 @@ export function getScssFileMeta(filePath) {
       subCategory,
       relPath: relToScss,
       key: `components/${ subCategory }/${ baseName }`,
-      url: `/sass/components/${ subCategory }/${ slug }/`
+      url: `/components/${ subCategory }/${ slug }/`
     };
   }
   if (parts[0] === "base") {
@@ -106,7 +106,7 @@ export function getScssFileMeta(filePath) {
       subCategory: null,
       relPath: relToScss,
       key: `base/${ baseName }`,
-      url: `/sass/base/${ slug }/`
+      url: `/foundations/base/${ slug }/`
     };
   }
   if (parts[0] === "helpers") {
@@ -118,7 +118,7 @@ export function getScssFileMeta(filePath) {
       subCategory: null,
       relPath: relToScss,
       key: `helpers/${ baseName }`,
-      url: `/sass/helpers/${ slug }/`
+      url: `/foundations/helpers/${ slug }/`
     };
   }
   return {
@@ -129,7 +129,7 @@ export function getScssFileMeta(filePath) {
     subCategory: null,
     relPath: relToScss,
     key: `core/${ baseName }`,
-    url: `/sass/core/${ slug }/`
+    url: `/foundations/core/${ slug }/`
   };
 }
 
@@ -369,6 +369,78 @@ export function detectJsModulesInHtml(html, jsModules, explicitRelatedJs = []) {
     publicExports: mod.publicExports,
     matchedAttributes: Array.from(matchedAttributes)
   }));
+}
+
+/**
+ * Returns Sass namespace prefix metadata for an SCSS module
+ * @param {String} section ("core" | "base" | "components" | "helpers")
+ * @param {String} name Module slug (e.g. "modal", "typography")
+ * @returns {Object}
+ */
+export function getScssPrefixInfo(section, name) {
+  if (section === "components") {
+    const fullPrefix = name === "components" ? "ulu.component" : `ulu.component-${ name }`;
+    return {
+      layerTag: "component-",
+      fullPrefix,
+      stylesCall: `${ fullPrefix }-styles()`,
+      setCall: `${ fullPrefix }-set(( /* options */ ))`
+    };
+  }
+  if (section === "base") {
+    const fullPrefix = name === "base" ? "ulu.base" : `ulu.base-${ name }`;
+    return {
+      layerTag: "base-",
+      fullPrefix,
+      stylesCall: `${ fullPrefix }-styles()`,
+      setCall: `${ fullPrefix }-set(( /* options */ ))`
+    };
+  }
+  if (section === "helpers") {
+    const fullPrefix = name === "helpers" ? "ulu.helper" : `ulu.helper-${ name }`;
+    return {
+      layerTag: "helper-",
+      fullPrefix,
+      stylesCall: `${ fullPrefix }-styles()`,
+      setCall: `${ fullPrefix }-set(( /* options */ ))`
+    };
+  }
+  const fullPrefix = `ulu.${ name }`;
+  return {
+    layerTag: "ulu.*",
+    fullPrefix,
+    stylesCall: null,
+    setCall: `${ fullPrefix }-set(( /* options */ ))`
+  };
+}
+
+/**
+ * Finds and parses an optional colocated .js.md prose file for an SCSS component (e.g. _modal.js.md)
+ * @param {String} sourceFilePath
+ * @returns {Object|null}
+ */
+export function getColocatedJsProseForFile(sourceFilePath) {
+  if (!sourceFilePath) return null;
+  const dir = path.dirname(sourceFilePath);
+  const base = path.basename(sourceFilePath).replace(/\.(scss|js|demo\.html)$/, "");
+  const cleanBase = base.replace(/^_/, "");
+
+  const candidates = [
+    path.join(dir, `${ base }.js.md`),
+    path.join(dir, `_${ cleanBase }.js.md`),
+    path.join(dir, `${ cleanBase }.js.md`)
+  ];
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      const raw = fs.readFileSync(candidate, "utf-8");
+      return {
+        filePath: candidate,
+        ...parseFrontmatter(raw)
+      };
+    }
+  }
+  return null;
 }
 
 /**
@@ -642,35 +714,51 @@ export function getScssPageContext(groupName, groupItems = [], options = {}) {
   const prose = relToScss
     ? (graph.scssProseByRelPath[relToScss] || getColocatedProseForFile(path.join(scssDir, relToScss)))
     : null;
+  const jsProse = relToScss
+    ? getColocatedJsProseForFile(path.join(scssDir, relToScss))
+    : null;
   const scssMeta = relToScss
     ? getScssFileMeta(path.join(scssDir, relToScss))
     : graph.scssMetaByName[groupName] || null;
 
+  const prefixInfo = scssMeta
+    ? getScssPrefixInfo(scssMeta.section, scssMeta.name)
+    : getScssPrefixInfo("core", groupName);
+
+  const hasSetMixin = groupItems.some(item => item?.data?.context?.type === "mixin" && item?.data?.context?.name === "set");
+  const hasStylesMixin = groupItems.some(item => item?.data?.context?.type === "mixin" && item?.data?.context?.name === "styles");
+
   // Collect all unique JS modules used across demos + explicit frontmatter relatedJs + JS modules linking here
   const relatedJsMap = new Map();
+
+  const toJsEntry = (mod, matchedAttrs) => ({
+    name: mod.name,
+    title: mod.title,
+    category: mod.category,
+    url: mod.url,
+    initExport: mod.initExport,
+    classExport: mod.classExport,
+    setDefaultsExport: mod.setDefaultsExport,
+    publicExports: mod.publicExports,
+    knownAttributes: [...(mod.knownAttributes || [])],
+    matchedAttributes: [...(matchedAttrs || mod.baseAttributes || [])]
+  });
 
   const explicitRelatedJs = prose?.frontmatter?.relatedJs || [];
   for (const jsName of explicitRelatedJs) {
     const mod = graph.jsModules[jsName];
     if (mod) {
-      relatedJsMap.set(mod.name, {
-        name: mod.name,
-        title: mod.title,
-        category: mod.category,
-        url: mod.url,
-        initExport: mod.initExport,
-        classExport: mod.classExport,
-        publicExports: mod.publicExports,
-        matchedAttributes: [...mod.baseAttributes]
-      });
+      relatedJsMap.set(mod.name, toJsEntry(mod));
     }
   }
 
   for (const demo of demos) {
     for (const jsRef of demo.usedJs || []) {
+      const mod = graph.jsModules[jsRef.name];
       if (!relatedJsMap.has(jsRef.name)) {
-        relatedJsMap.set(jsRef.name, {
+        relatedJsMap.set(jsRef.name, mod ? toJsEntry(mod, jsRef.matchedAttributes) : {
           ...jsRef,
+          knownAttributes: [...(jsRef.matchedAttributes || [])],
           matchedAttributes: [...(jsRef.matchedAttributes || [])]
         });
       } else {
@@ -685,16 +773,7 @@ export function getScssPageContext(groupName, groupItems = [], options = {}) {
   if (scssMeta && scssMeta.section === "components") {
     for (const mod of Object.values(graph.jsModules)) {
       if (mod.relatedScssNames.has(groupName) && !relatedJsMap.has(mod.name)) {
-        relatedJsMap.set(mod.name, {
-          name: mod.name,
-          title: mod.title,
-          category: mod.category,
-          url: mod.url,
-          initExport: mod.initExport,
-          classExport: mod.classExport,
-          publicExports: mod.publicExports,
-          matchedAttributes: [...mod.baseAttributes]
-        });
+        relatedJsMap.set(mod.name, toJsEntry(mod));
       }
     }
   }
@@ -702,8 +781,12 @@ export function getScssPageContext(groupName, groupItems = [], options = {}) {
   return {
     demos,
     prose,
+    jsProse,
     relatedJs: Array.from(relatedJsMap.values()),
-    scssMeta
+    scssMeta,
+    prefixInfo,
+    hasSetMixin,
+    hasStylesMixin
   };
 }
 
@@ -758,29 +841,29 @@ let modalCount = 0;
  * @returns {String}
  */
 export function renderDemoItem(demo, defaultTitle, options = {}) {
-  const { showJsBadges = true, showScssSource = false } = options;
+  const { showJsBadges = true, showScssSource = false, defaultJsNames = [] } = options;
   const isFullscreen = demo.previewMode === "fullscreen" || demo.fullscreen;
   const isNoContainer = demo.noContainer || demo.nocontainer;
   const modalId = `demo-modal-${ ++modalCount }`;
   const modalTitle = `${ demo.title || defaultTitle } Demo`;
   const componentHtml = when(demo.wrapperClass, c => `<div class="${ c }">\n${ demo.html }\n</div>`, demo.html);
 
-  const usedJs = demo.usedJs || [];
+  const defaultJsSet = new Set(defaultJsNames);
+  const usedJs = (demo.usedJs || []).filter(js => defaultJsSet.size === 0 || !defaultJsSet.has(js.name));
   let metaBadgesMarkup = "";
 
   if ((showJsBadges && usedJs.length > 0) || (showScssSource && demo.fromScssComponent)) {
     const pills = [];
     if (showScssSource && demo.fromScssComponent) {
       pills.push(
-        `<span class="api-docs__demo-pill"><span class="api-docs__demo-pill-label">SCSS:</span> <a href="${ demo.fromScssComponent.url }"><strong>${ demo.fromScssComponent.title }</strong></a></span>`
+        `<span class="api-docs__demo-pill"><span class="api-docs__demo-pill-label">Styles:</span> <a href="${ demo.fromScssComponent.url }">${ demo.fromScssComponent.title }</a></span>`
       );
     }
     if (showJsBadges && usedJs.length > 0) {
       for (const js of usedJs) {
-        const attrs = (js.matchedAttributes || []).map(a => `<code>${ a }</code>`).join(", ");
-        const exportHint = js.initExport ? `<code>${ js.initExport }()</code>` : (js.classExport ? `<code>${ js.classExport }</code>` : "");
+        const exportHint = js.initExport ? ` <code>${ js.initExport }()</code>` : (js.classExport ? ` <code>${ js.classExport }</code>` : "");
         pills.push(
-          `<span class="api-docs__demo-pill"><span class="api-docs__demo-pill-label">JS:</span> <a href="${ js.url }"><strong>${ js.title }</strong></a>${ attrs ? ` <span class="api-docs__demo-pill-attrs">${ attrs }</span>` : "" }${ exportHint ? ` <span class="api-docs__demo-pill-export">&rarr; ${ exportHint }</span>` : "" }</span>`
+          `<span class="api-docs__demo-pill"><span class="api-docs__demo-pill-label">Also uses JS:</span> <a href="${ js.url }">${ js.title }</a>${ exportHint }</span>`
         );
       }
     }
@@ -862,6 +945,217 @@ export function renderDemoJumpNav(demos = []) {
 }
 
 /**
+ * Renders the inline "Jump" popover button for the sticky tabs/header bar
+ * @returns {String}
+ */
+export function renderJumpPopover() {
+  return [
+    `<div class="api-docs__jump" data-docs-toc data-docs-toc-placement="bottom-end" hidden>`,
+    `<button type="button" class="button button--small button--transparent api-docs__jump-btn" data-docs-toc-trigger aria-label="Jump to section">`,
+    `<span>Jump</span>`,
+    `<span class="css-icon css-icon--angle-down" aria-hidden="true"></span>`,
+    `</button>`,
+    `<div class="popover page-toc-popover" data-docs-toc-popover>`,
+    `<div class="popover__inner page-toc">`,
+    `<div class="type-small type-bold margin-bottom-small">Jump To</div>`,
+    `<nav class="toc" data-docs-toc-nav></nav>`,
+    `</div>`,
+    `</div>`,
+    `</div>`
+  ].join("\n");
+}
+
+/**
+ * Renders the compact page header metadata for an SCSS page:
+ * - Monospace layer prefix tag (component-, base-, helper-, ulu.*)
+ * - Single "Needs JS: <Module>" line or "CSS only"
+ * @param {Object} scssMeta
+ * @param {Object} prefixInfo
+ * @param {Array<Object>} relatedJs
+ * @returns {String}
+ */
+export function renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs = []) {
+  const parts = [];
+  if (prefixInfo?.layerTag) {
+    parts.push(`<span class="tag tag--small tag--subtle api-docs__prefix-tag" title="Sass namespace prefix"><code>${ prefixInfo.layerTag }</code></span>`);
+  }
+  if (relatedJs && relatedJs.length > 0) {
+    const links = relatedJs.map(js => `<a href="${ js.url }">${ js.title }</a>`).join(", ");
+    parts.push(`<span class="api-docs__needs-js"><span class="api-docs__meta-label">Needs JS:</span> ${ links }</span>`);
+  } else if (scssMeta && scssMeta.section !== "core") {
+    parts.push(`<span class="api-docs__needs-js api-docs__needs-js--css-only">CSS only</span>`);
+  }
+
+  if (parts.length === 0) return "";
+  return [
+    `<div class="api-docs__meta-strip" data-toc-exclude>`,
+    ...parts,
+    `</div>`
+  ].join("\n");
+}
+
+/**
+ * Generates the standard 3-part "Setup" block (Styles / Script / Config) from doc-graph data
+ * @param {Object} context { groupName, scssMeta, prefixInfo, relatedJs, hasSetMixin, hasStylesMixin }
+ * @returns {String}
+ */
+export function renderScssSetupBlock({ groupName, scssMeta, prefixInfo, relatedJs = [], hasSetMixin = false, hasStylesMixin = false }) {
+  const isCore = scssMeta?.section === "core";
+
+  // 1. Styles
+  let stylesHtml = "";
+  if (isCore) {
+    stylesHtml = `<p class="no-margin type-small type-light">Core module — provides configuration, functions, and mixins and never outputs CSS on its own.</p>`;
+  } else if (prefixInfo?.stylesCall) {
+    stylesHtml = [
+      `{% renderTemplate "md" %}`,
+      "```scss",
+      `@use "@ulu/frontend/scss" as ulu;`,
+      `@include ${ prefixInfo.stylesCall };`,
+      "```",
+      `{% endrenderTemplate %}`
+    ].join("\n");
+  }
+
+  // 2. Script
+  let scriptHtml = "";
+  if (relatedJs.length === 0) {
+    scriptHtml = `<p class="no-margin type-small type-light">No JS needed (CSS only).</p>`;
+  } else {
+    const importNames = relatedJs.map(j => j.initExport || j.classExport).filter(Boolean);
+    const callLines = relatedJs
+      .map(j => j.initExport ? `${ j.initExport }();` : (j.classExport ? `// new ${ j.classExport }(element, options);` : ""))
+      .filter(Boolean);
+    scriptHtml = [
+      `{% renderTemplate "md" %}`,
+      "```js",
+      importNames.length > 0 ? `import { ${ importNames.join(", ") } } from "@ulu/frontend";` : "",
+      ...callLines,
+      "```",
+      `{% endrenderTemplate %}`
+    ].filter(Boolean).join("\n");
+  }
+
+  // 3. Config
+  let configHtml = "";
+  if (hasSetMixin && prefixInfo?.setCall) {
+    configHtml = [
+      `{% renderTemplate "md" %}`,
+      "```scss",
+      `@include ${ prefixInfo.setCall };`,
+      "```",
+      `{% endrenderTemplate %}`,
+      `<p class="type-small type-light no-margin-bottom margin-top-small">See the <a href="#tab-${ groupName }-api">Sass API</a> tab for all available options.</p>`
+    ].join("\n");
+  } else if (!hasStylesMixin && !isCore) {
+    configHtml = `<p class="no-margin type-small type-light">No module-specific configuration; inherits defaults from <a href="/foundations/">Foundations</a>.</p>`;
+  } else {
+    configHtml = `<p class="no-margin type-small type-light">Inherits defaults from <a href="/foundations/">Foundations</a>. See the <a href="#tab-${ groupName }-api">Sass API</a> tab for available mixins and functions.</p>`;
+  }
+
+  return [
+    `<section class="api-docs__setup">`,
+    `<h2 class="h3 no-margin-top" id="setup">Setup</h2>`,
+    `<div class="panel api-docs__setup-panel">`,
+    `<div class="panel__row">`,
+    `<h3 class="h6 no-margin-top margin-bottom-small" id="setup-styles">Styles</h3>`,
+    stylesHtml,
+    `</div>`,
+    `<div class="panel__row">`,
+    `<h3 class="h6 no-margin-top margin-bottom-small" id="setup-script">Script</h3>`,
+    scriptHtml,
+    `</div>`,
+    `<div class="panel__row">`,
+    `<h3 class="h6 no-margin-top margin-bottom-small" id="setup-config">Config</h3>`,
+    configHtml,
+    `</div>`,
+    `</div>`,
+    `</section>`
+  ].join("\n");
+}
+
+/**
+ * Renders the "JS API" tab content for a component page (optional _<name>.js.md prose + init snippet, attribute table, options, JS API links)
+ * @param {Array<Object>} relatedJs
+ * @param {Object|null} jsProse
+ * @returns {String}
+ */
+export function renderScssJsTab(relatedJs = [], jsProse = null) {
+  const sections = [];
+
+  if (jsProse?.content) {
+    sections.push([
+      `<div class="api-docs__prose wysiwyg">`,
+      `{% renderTemplate "md" %}`,
+      jsProse.content,
+      `{% endrenderTemplate %}`,
+      `</div>`
+    ].join("\n"));
+  }
+
+  if (relatedJs.length > 0) {
+    const importNames = relatedJs.map(j => j.initExport || j.classExport).filter(Boolean);
+    const callLines = relatedJs
+      .map(j => j.initExport ? `${ j.initExport }();` : (j.classExport ? `// new ${ j.classExport }(element, options);` : ""))
+      .filter(Boolean);
+
+    if (importNames.length > 0) {
+      sections.push([
+        `<section class="margin-bottom-large">`,
+        `<h2 class="h3 no-margin-top" id="js-init">Initialization</h2>`,
+        `{% renderTemplate "md" %}`,
+        "```js",
+        `import { ${ importNames.join(", ") } } from "@ulu/frontend";`,
+        ...callLines,
+        "```",
+        `{% endrenderTemplate %}`,
+        `</section>`
+      ].join("\n"));
+    }
+
+    // Attribute table
+    const attrRows = [];
+    for (const js of relatedJs) {
+      const attrs = js.matchedAttributes?.length > 0 ? js.matchedAttributes : (js.knownAttributes || []);
+      for (const attr of attrs) {
+        attrRows.push(`<tr><td><code>${ attr }</code></td><td><a href="${ js.url }">${ js.title }</a></td></tr>`);
+      }
+    }
+    if (attrRows.length > 0) {
+      sections.push([
+        `<section class="margin-bottom-large">`,
+        `<h2 class="h3 no-margin-top" id="js-attributes">HTML Attributes</h2>`,
+        `<div class="table-scroller">`,
+        `<table class="data-table">`,
+        `<thead><tr><th>Attribute</th><th>Module</th></tr></thead>`,
+        `<tbody>${ attrRows.join("\n") }</tbody>`,
+        `</table>`,
+        `</div>`,
+        `</section>`
+      ].join("\n"));
+    }
+
+    // Options / full JS API links
+    const optionItems = relatedJs.map(js => {
+      const extras = [
+        js.setDefaultsExport ? `override defaults with <code>${ js.setDefaultsExport }(options)</code>` : "",
+        (js.initExport && js.classExport) ? `or instantiate <code>new ${ js.classExport }()</code> directly` : ""
+      ].filter(Boolean).join(", ");
+      return `<li><a href="${ js.url }"><strong>${ js.title } JS API &rarr;</strong></a>${ extras ? ` <span class="type-small type-light">(${ extras })</span>` : "" }</li>`;
+    }).join("\n");
+
+    sections.push([
+      `<section>`,
+      `<h2 class="h3 no-margin-top" id="js-options">Options &amp; Full JS API</h2>`,
+      `<ul class="unordered-list">${ optionItems }</ul>`,
+      `</section>`
+    ].join("\n"));
+  }
+
+  return `<div class="api-docs__js-tab container-small-fit">\n${ sections.join("\n") }\n</div>`;
+}
+
+/**
  * Renders a compact 1-line header metadata chip row for an SCSS page
  * @param {Array<Object>} relatedJs
  * @returns {String}
@@ -914,18 +1208,21 @@ export function renderJsHeaderChips(jsModule, usedInScss = []) {
     || (jsModule.knownAttributes && jsModule.knownAttributes[0])
     || "";
 
-  const scssChips = (usedInScss || []).map(s =>
-    `<a href="${ s.url }" class="button button--chip api-docs__chip"><span class="api-docs__chip-muted">SCSS:</span> <strong>${ s.title }</strong></a>`
-  ).join("");
+  const scssLinks = (usedInScss || []).map(s =>
+    `<a href="${ s.url }">${ s.title }</a>`
+  ).join(", ");
+  const stylesForThis = scssLinks
+    ? `<span class="api-docs__styles-link"><span class="api-docs__meta-label">Styles for this:</span> ${ scssLinks }</span>`
+    : "";
 
-  if (!tierChip && !importCode && !baseAttr && !scssChips) return "";
+  if (!tierChip && !importCode && !baseAttr && !stylesForThis) return "";
 
   return [
     `<div class="api-docs__meta-strip" data-toc-exclude>`,
     tierChip,
     importCode ? `<span class="tag api-docs__chip"><code>${ importCode }</code></span>` : "",
     baseAttr ? `<span class="tag api-docs__chip"><span class="api-docs__chip-muted">Attr:</span> <code>${ baseAttr }</code></span>` : "",
-    scssChips,
+    stylesForThis,
     `</div>`
   ].filter(Boolean).join("\n");
 }
@@ -1223,7 +1520,7 @@ export function renderJsCategoryIndex(category) {
 }
 
 /**
- * Builds the structured visual showcase catalog for the /explore/ page
+ * Builds the structured visual showcase catalog for the /components/ landing page
  * @returns {Array<Object>}
  */
 export function getExploreCatalog() {
@@ -1235,30 +1532,10 @@ export function getExploreCatalog() {
 
   const sectionDefinitions = [
     {
-      id: "base",
-      title: "Base & Typography",
-      shortTitle: "Base",
-      url: "/sass/base/",
-      description: "Top-of-stylesheet foundational rules, base headline typography (.h1–.h6), HTML element defaults, containers, themes, and color contexts.",
-      match: (meta) => meta.section === "base",
-      order: ["typography", "elements", "layout", "color", "themes", "keyframes", "root", "print", "normalize"],
-      titleOverrides: {
-        typography: "Typography (Base Headlines .h1–.h6)",
-        elements: "HTML Elements",
-        layout: "Base Layout (Containers & Flex)",
-        color: "Base Color Contexts",
-        themes: "Light & Dark Themes",
-        keyframes: "Shared Keyframes",
-        root: "Root Custom Properties (:root)",
-        print: "Base Print Resets",
-        normalize: "CSS Normalize"
-      }
-    },
-    {
       id: "elements",
       title: "Elements & Controls",
       shortTitle: "Elements",
-      url: "/sass/components/elements/",
+      url: "/components/elements/",
       description: "Buttons, cards, badges, tags, icons, rules, and core visual UI building blocks.",
       match: (meta) => meta.section === "components" && meta.subCategory === "elements"
     },
@@ -1266,7 +1543,7 @@ export function getExploreCatalog() {
       id: "forms",
       title: "Forms & Inputs",
       shortTitle: "Forms",
-      url: "/sass/components/forms/",
+      url: "/components/forms/",
       description: "Form layouts, text inputs, selects, checkboxes, radios, switches, and file inputs.",
       match: (meta) => (meta.section === "components" && meta.subCategory === "forms") || meta.relPath === "_form.scss",
       order: ["form"],
@@ -1278,7 +1555,7 @@ export function getExploreCatalog() {
       id: "collapsible",
       title: "Collapsible & Overlays",
       shortTitle: "Collapsible",
-      url: "/sass/components/collapsible/",
+      url: "/components/collapsible/",
       description: "Interactive accordions, tabs, modals, popovers, tooltips, flipcards, and collapsible disclosures.",
       match: (meta) => meta.section === "components" && meta.subCategory === "collapsible"
     },
@@ -1286,7 +1563,7 @@ export function getExploreCatalog() {
       id: "navigation",
       title: "Navigation",
       shortTitle: "Navigation",
-      url: "/sass/components/navigation/",
+      url: "/components/navigation/",
       description: "Breadcrumbs, pagers, progress navigation, nav strips, and vertical navigation trees.",
       match: (meta) => meta.section === "components" && meta.subCategory === "navigation"
     },
@@ -1294,7 +1571,7 @@ export function getExploreCatalog() {
       id: "editorial",
       title: "Editorial & Content",
       shortTitle: "Editorial",
-      url: "/sass/components/editorial/",
+      url: "/components/editorial/",
       description: "Rich-text (.wysiwyg) containers, callouts, pullquotes, figures, headline labels, and inline rules.",
       match: (meta) => meta.section === "components" && meta.subCategory === "editorial"
     },
@@ -1302,7 +1579,7 @@ export function getExploreCatalog() {
       id: "lists",
       title: "Lists & Collections",
       shortTitle: "Lists",
-      url: "/sass/components/lists/",
+      url: "/components/lists/",
       description: "Ordered and unordered lists, icon lists, step lists, inline lists, token lists, and definition lists.",
       match: (meta) => meta.section === "components" && meta.subCategory === "lists"
     },
@@ -1310,7 +1587,7 @@ export function getExploreCatalog() {
       id: "layout",
       title: "Layout & Grids",
       shortTitle: "Layout",
-      url: "/sass/components/layout/",
+      url: "/components/layout/",
       description: "CSS grid systems, data grids, sliders, overflow scrollers, split layouts, sticky regions, and rails.",
       match: (meta) => meta.section === "components" && meta.subCategory === "layout"
     },
@@ -1318,28 +1595,10 @@ export function getExploreCatalog() {
       id: "feedback",
       title: "Feedback & Status",
       shortTitle: "Feedback",
-      url: "/sass/components/feedback/",
+      url: "/components/feedback/",
       description: "Progress bars, circular progress indicators, skeleton placeholders, and empty-state blocks.",
       match: (meta) => meta.section === "components" && meta.subCategory === "feedback"
     },
-    {
-      id: "helpers",
-      title: "Helpers & Utilities",
-      shortTitle: "Helpers",
-      url: "/sass/helpers/",
-      description: "Bottom-of-stylesheet override classes for typography scale (.type-*), spacing units (.margin-*, .padding-*), widths, display, color, and print.",
-      match: (meta) => meta.section === "helpers",
-      order: ["typography", "units", "utilities", "layout", "display", "color", "print"],
-      titleOverrides: {
-        typography: "Typography Helpers (.type-*)",
-        units: "Spacing Unit Helpers (.margin-*, .padding-*)",
-        utilities: "General Utilities (.crop-margins, Flex, Auto Margins)",
-        layout: "Width & Max-Width Helpers (.width-*, .max-width-*)",
-        display: "Display & Visibility Helpers (.display-*, .hidden-*)",
-        color: "Color Helpers (.color-*)",
-        print: "Print Helpers (.no-print, .print-only)"
-      }
-    }
   ];
 
   const allMetas = Object.values(graph.scssMetaByRelPath);
@@ -1413,10 +1672,16 @@ export function getExploreCatalog() {
         url: `${ meta.url }#${ urlize(d.title || "Example") }`
       }));
 
+      const prefixInfo = getScssPrefixInfo(meta.section, meta.name);
       const searchKeywords = [
         displayTitle,
         meta.name,
         sec.title,
+        prefixInfo.fullPrefix,
+        `${ prefixInfo.fullPrefix }-set`,
+        `${ prefixInfo.fullPrefix }-styles`,
+        `component-${ meta.name }-set`,
+        `component-${ meta.name }-styles`,
         meta.description || "",
         ...Array.from(jsMap.values()).map(j => `${ j.title } ${ j.name } ${ j.attr } ${ j.exportName }`),
         ...demos.map(d => d.title || "")
@@ -1451,4 +1716,75 @@ export function getExploreCatalog() {
     };
   });
 }
+
+/**
+ * Builds the prefix-grouped Reference index catalog (core, base-, helper-, component-)
+ * @returns {Array<Object>}
+ */
+export function getReferenceCatalog() {
+  const graph = getDocGraph();
+  const formatInlineCode = (str) => {
+    if (!str) return "";
+    return str.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
+  };
+
+  const groups = [
+    {
+      id: "core",
+      title: "Core",
+      prefix: "ulu.*",
+      url: "/foundations/core/",
+      description: "Configuration registries, functions, and mixins (e.g. `ulu.color-set()`, `ulu.typography-size()`). Never output CSS on their own.",
+      items: []
+    },
+    {
+      id: "base",
+      title: "Base",
+      prefix: "base-",
+      url: "/foundations/base/",
+      description: "Top-of-stylesheet styles emitted before components (`ulu.base-<module>-styles()`).",
+      items: []
+    },
+    {
+      id: "helpers",
+      title: "Helpers",
+      prefix: "helper-",
+      url: "/foundations/helpers/",
+      description: "Bottom-of-stylesheet utility classes emitted after components (`ulu.helper-<module>-styles()`).",
+      items: []
+    },
+    {
+      id: "components",
+      title: "Components",
+      prefix: "component-",
+      url: "/components/",
+      description: "Self-contained UI component styles (`ulu.component-<module>-styles()`).",
+      items: []
+    }
+  ];
+
+  const groupMap = Object.fromEntries(groups.map(g => [g.id, g]));
+
+  for (const meta of Object.values(graph.scssMetaByRelPath)) {
+    const target = groupMap[meta.section];
+    if (!target) continue;
+    const prefixInfo = getScssPrefixInfo(meta.section, meta.name);
+    target.items.push({
+      name: meta.name,
+      title: meta.title,
+      url: meta.url,
+      subCategory: meta.subCategory,
+      prefix: prefixInfo.fullPrefix,
+      layerTag: prefixInfo.layerTag,
+      description: formatInlineCode(meta.description || "")
+    });
+  }
+
+  for (const g of groups) {
+    g.items.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  return groups;
+}
+
 

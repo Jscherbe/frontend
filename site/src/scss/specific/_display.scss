@@ -1,0 +1,16 @@
+@use "ulu";
+
+// Semantic visibility helpers, named for when the element is hidden
+// - Mobile = the point where the sidebar layout collapses ("medium")
+// - Lives in specific so these override component display values
+.hidden-mobile {
+  @include ulu.breakpoint-max("medium") {
+    display: none !important;
+  }
+}
+.hidden-desktop {
+  @include ulu.breakpoint-min("medium") {
+    display: none !important;
+  }
+}
+

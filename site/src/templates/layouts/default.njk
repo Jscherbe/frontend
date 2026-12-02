@@ -1,12 +1,19 @@
 {% extends "html.njk" %}
 {% block main %}
-  <div class="page__content-header">
+  <div class="page__content-header{% if toc !== false %} page__content-header--has-tabs{% endif %}">
     <div class="container-small-fit page__header-band">
       {% set pageHeader = { noRule: true } %}
       {% include "partials/page-header.njk" %}
     </div>
   </div>
-  <div class="page__body-content container-small-fit">
+  {% if toc !== false %}
+    <div class="api-docs__tabs-bar api-docs__tabs-bar--jump-only">
+      <div class="container-small-fit api-docs__tabs-bar-inner">
+        {% include "partials/toc-popover.njk" %}
+      </div>
+    </div>
+  {% endif %}
+  <div class="page__body-content container-small-fit" data-docs-toc-context>
     <div class="wysiwyg">
       {{ content | safe }}
     </div>

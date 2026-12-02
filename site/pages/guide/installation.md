@@ -1,5 +1,5 @@
 ---
-title: Installation & Setup
+title: Installation
 weight: 10
 ---
 Install `@ulu/frontend` via npm:
@@ -40,8 +40,6 @@ To configure colors, typography, layout tokens, and components before generating
 @use "@ulu/frontend/scss/stylesheets/full";
 ```
 
-## Next Steps
+---
 
-- Configure Sass `loadPaths` in **[Recommended Project Setup](/guide/recommended-setup/)**.
-- Learn how the local `_ulu.scss` hub and `set()` mixins work in **[SCSS System & Theming](/guide/theming/)**.
-- Learn how `data-ulu-*` behaviors work in **[JavaScript System](/guide/javascript-system/)**.
+**Next:** [How It Works &rarr;](/guide/how-it-works/)

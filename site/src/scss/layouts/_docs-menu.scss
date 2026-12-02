@@ -1,0 +1,52 @@
+@use "vars";
+@use "ulu";
+
+// Docs additions to the menu-stack component (sidebar + mobile nav)
+// - Core look (colors, spacing) is configured in config/_components.scss
+// - These cover docs-only parts: badges and category labels
+.menu-stack {
+  font-size: 0.925rem;
+}
+
+.menu-stack__link-text--label {
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: bold;
+  color: ulu.color-get("type-tertiary");
+}
+
+// Category label links are headings only (not clickable)
+.menu-stack__link:has(.menu-stack__link-text--label) {
+  pointer-events: none;
+  background-color: transparent !important;
+  margin-top: 1rem;
+  padding-bottom: 0.2em;
+}
+
+.menu-stack__badge {
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.38rem;
+  font-size: 0.68rem;
+  font-family: ulu.typography-get("font-family-monospace");
+  font-weight: ulu.typography-get("font-weight-semibold");
+  line-height: 1.25;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+.menu-stack__badge--init {
+  background-color: ulu.color-get("selected-background");
+  color: ulu.color-get("accent");
+}
+.menu-stack__badge--class {
+  background-color: ulu.color-get("surface-3");
+  color: ulu.color-get("type-tertiary");
+  border: ulu.element-get-rule-style("light");
+}
+.menu-stack__item:has(> .menu-stack__link > .menu-stack__badge--init) + .menu-stack__item:has(> .menu-stack__link > .menu-stack__badge--class) {
+  border-top: ulu.element-get-rule-style("light");
+  padding-top: 0.4rem;
+  margin-top: 0.4rem;
+}
+

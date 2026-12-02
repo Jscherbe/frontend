@@ -1,5 +1,5 @@
 ---
-title: SCSS System & Theming
+title: Config & Theming
 weight: 30
 ---
 `@ulu/frontend` uses a **Configuration Module (`set()`)** pattern: you configure core design tokens and component maps *before* outputting CSS, rather than overriding selectors afterward.
@@ -73,35 +73,47 @@ If you only want a few modules without the hub, import them directly:
 
 ---
 
-## Hub Namespace Prefixes
+## Module Naming {#module-naming}
 
-When importing `@ulu/frontend/scss` (or your local `"ulu"` hub), members are prefixed according to their layer in [`lib/scss/_index.scss`](/sass/):
+When importing `@ulu/frontend/scss` (or your local `"ulu"` hub), every Sass member follows a predictable naming pattern:
+
+```text
+ulu.<group>-<module>-<action>()
+```
+
+Common actions across modules:
+
+- **`set($changes)`** — merge overrides into the module's configuration map before outputting CSS (e.g., `ulu.component-modal-set(...)`, `ulu.color-set(...)`).
+- **`get($key)`** — read a configured value from the module (e.g., `ulu.color-get("accent")`, `ulu.component-modal-get("default-width")`).
+- **`styles()`** — emit the module's CSS rules (e.g., `ulu.component-modal-styles()`, `ulu.base-typography-styles()`, `ulu.helper-display-styles()`). Core modules never output CSS and do not have a `styles()` mixin.
 
 | Layer | Hub Prefix | Examples |
 | :--- | :--- | :--- |
-| **[Core](/sass/core/)** | `ulu.<module>-*` | `ulu.color-set()`, `ulu.typography-size()`, `ulu.element-get()`, `ulu.breakpoint-min()` |
-| **[Base](/sass/base/)** | `ulu.base-<module>-*` | `ulu.base-root-set()`, `ulu.base-elements-set()`, `ulu.base-styles()` |
-| **[Components](/sass/components/)** | `ulu.component-<module>-*` | `ulu.component-card-set()`, `ulu.component-modal-set()`, `ulu.component-styles()` |
-| **[Helpers](/sass/helpers/)** | `ulu.helper-<module>-*` | `ulu.helper-display-set()`, `ulu.helper-styles()` |
+| **[Core](/foundations/core/)** | `ulu.<module>-*` | `ulu.color-set()`, `ulu.typography-size()`, `ulu.element-get()`, `ulu.breakpoint-min()` |
+| **[Base](/foundations/base/)** | `ulu.base-<module>-*` | `ulu.base-root-set()`, `ulu.base-elements-set()`, `ulu.base-styles()` |
+| **[Components](/components/)** | `ulu.component-<module>-*` | `ulu.component-card-set()`, `ulu.component-modal-set()`, `ulu.component-styles()` |
+| **[Helpers](/foundations/helpers/)** | `ulu.helper-<module>-*` | `ulu.helper-display-set()`, `ulu.helper-styles()` |
+
+See the **[Reference](/reference/)** for a complete list of every module and its prefix.
 
 ---
 
 ## Core Modules & Fallback Inheritance
 
-Components do not hardcode visual values in isolation. Instead, components use a fallback lookup system (`$-fallbacks`) that pulls defaults from the **[Core](/sass/core/)** modules unless you override a specific key on the component:
+Components do not hardcode visual values in isolation. Instead, components use a fallback lookup system (`$-fallbacks`) that pulls defaults from the **[Core](/foundations/core/)** modules unless you override a specific key on the component:
 
 - **Palette & Theme Tokens:**
-  - **[`color`](/sass/core/color/):** Central palette and semantic color map (`type`, `background`, `accent`, `rule-light`, etc.) referenced by name across all modules.
-  - **[`cssvar`](/sass/core/cssvar/) & [`themes`](/sass/core/themes/):** Custom property helpers and multi-theme (`:root` / `.theme-dark`) token generation.
+  - **[`color`](/foundations/core/color/):** Central palette and semantic color map (`type`, `background`, `accent`, `rule-light`, etc.) referenced by name across all modules.
+  - **[`cssvar`](/foundations/core/cssvar/) & [`themes`](/foundations/core/themes/):** Custom property helpers and multi-theme (`:root` / `.theme-dark`) token generation.
 - **Typography & Spacing:**
-  - **[`typography`](/sass/core/typography/):** Font families, weights, and responsive/fluid type scale (`small`, `base`, `large`, `h1`–`h6`).
-  - **[`units`](/sass/core/units/):** Named spacing and sizing scale (`small`, `medium`, `large`) shared by components and utility classes.
+  - **[`typography`](/foundations/core/typography/):** Font families, weights, and responsive/fluid type scale (`small`, `base`, `large`, `h1`–`h6`).
+  - **[`units`](/foundations/core/units/):** Named spacing and sizing scale (`small`, `medium`, `large`) shared by components and utility classes.
 - **Shared Visual Primitives:**
-  - **[`element`](/sass/core/element/):** Global `border-radius`, `box-shadow`, `rule-style` (dividers/borders), focus outlines, and transition timings inherited by cards, modals, popovers, tables, and accordions.
-  - **[`button`](/sass/core/button/) & [`form`](/sass/core/form/):** Core interactive control sizing, padding, and states.
+  - **[`element`](/foundations/core/element/):** Global `border-radius`, `box-shadow`, `rule-style` (dividers/borders), focus outlines, and transition timings inherited by cards, modals, popovers, tables, and accordions.
+  - **[`button`](/foundations/core/button/) & [`form`](/foundations/core/form/):** Core interactive control sizing, padding, and states.
 - **Responsive Layout & Architecture:**
-  - **[`breakpoint`](/sass/core/breakpoint/) & [`layout`](/sass/core/layout/):** Named viewport breakpoints, container widths/padding (`layout-set-containers`), and z-index layers.
-  - **[`selector`](/sass/core/selector/):** Global class prefixing and selector remapping to avoid naming collisions.
+  - **[`breakpoint`](/foundations/core/breakpoint/) & [`layout`](/foundations/core/layout/):** Named viewport breakpoints, container widths/padding (`layout-set-containers`), and z-index layers.
+  - **[`selector`](/foundations/core/selector/):** Global class prefixing and selector remapping to avoid naming collisions.
 
 Because of fallback inheritance, configuring `color`, `typography`, `element`, `layout`, `units`, and `breakpoint` first automatically themes the majority of the component library.
 
@@ -126,7 +138,7 @@ Every module in **Core**, **Base**, **Components**, and **Helpers** exposes a `s
 ));
 ```
 
-Check each module's **SCSS API** tab in the **[Sass Documentation](/sass/components/)** for its full `$config` map and available mixins.
+Check each module's **SCSS API** tab in the **[Sass Documentation](/components/)** for its full `$config` map and available mixins.
 
 ---
 
@@ -175,3 +187,7 @@ If you want a minimal, à-la-carte stylesheet, use `set-includes()` (which defau
 @include ulu.base-set-includes(("normalize", "root", "typography", "elements"));
 @include ulu.helper-set-includes(("display", "utilities"));
 ```
+
+---
+
+**Next:** [Advanced Guides &rarr;](/guide/advanced/)

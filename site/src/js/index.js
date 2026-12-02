@@ -105,3 +105,18 @@ if (sidebarToggle && pageElement) {
     document.dispatchEvent(new CustomEvent("ulu:pageResized", { bubbles: true }));
   });
 }
+
+// Close mobile nav dialog on link navigation or pageModified
+const closeMobileNav = () => {
+  const mobileNavDialog = document.querySelector("dialog#site-mobile-nav[open]");
+  if (mobileNavDialog && typeof mobileNavDialog.close === "function") {
+    mobileNavDialog.close();
+  }
+};
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("dialog#site-mobile-nav a[href]");
+  if (link) {
+    closeMobileNav();
+  }
+});
+document.addEventListener("ulu:pageModified", closeMobileNav);

@@ -13,5 +13,5 @@ Interactive slide management is provided by the [`slider`](/javascript/ui/slider
 - `data-ulu-slider-previous` & `data-ulu-slider-next`
 - `data-ulu-slider-nav` (automatically populated with accessible slide pagination buttons if empty)
 
-For multi-item horizontal scrolling tracks (such as scrolling a row of cards), use [`scroll-slider`](/sass/components/collapsible/scroll-slider/) instead.
+For multi-item horizontal scrolling tracks (such as scrolling a row of cards), use [`scroll-slider`](/components/collapsible/scroll-slider/) instead.
 

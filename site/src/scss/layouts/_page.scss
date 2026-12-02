@@ -89,13 +89,6 @@ $header-height: 4.5rem;
   border-right: ulu.element-get-rule-style("light");
   padding: 1.25rem 1rem 3rem;
   min-width: 0;
-  @include ulu.breakpoint-max("medium") {
-    height: auto;
-    position: static;
-    border-right: none;
-    border-bottom: ulu.element-get-rule-style("light");
-    padding: 1rem;
-  }
   @media print {
     display: none !important;
   }

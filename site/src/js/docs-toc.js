@@ -73,6 +73,7 @@ export function setup(root) {
   }
 
   // Initialize popover programmatically
+  const placement = root.dataset.docsTocPlacement || "bottom-end";
   const popover = new Popover(
     {
       trigger,
@@ -84,7 +85,7 @@ export function setup(root) {
       escapeCloses: true
     },
     {
-      placement: "top-end"
+      placement
     }
   );
 
