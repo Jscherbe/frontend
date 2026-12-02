@@ -62,14 +62,9 @@ export default async function(eleventyConfig) {
   eleventyConfig.addPlugin(EleventyRenderPlugin);
 
   // Collections for contextual sidebar
-  eleventyConfig.addCollection("componentsNav", function(collectionApi) {
+  eleventyConfig.addCollection("scssNav", function(collectionApi) {
     return collectionApi.getAll().filter(item => {
-      return item.url.startsWith("/components/");
-    });
-  });
-  eleventyConfig.addCollection("foundationsNav", function(collectionApi) {
-    return collectionApi.getAll().filter(item => {
-      return item.url.startsWith("/foundations/");
+      return item.url.startsWith("/scss/");
     });
   });
   eleventyConfig.addCollection("javascriptNav", function(collectionApi) {
@@ -90,6 +85,7 @@ export default async function(eleventyConfig) {
       wrapper: true,
       wrapperElement: "div",
       collapsible: true,
+      collapsibleIndexLabel: "Overview",
       formatLink: menuLinkFormatter,
       formatToggle: menuToggleFormatter,
       shouldCollapseNode({ depth }) {
@@ -125,7 +121,7 @@ export default async function(eleventyConfig) {
 function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
   const { data } = node.entry;
   const classname = options.class;
-  const isComponentCategory = node.url.startsWith("/components/") && node.url.split("/").length === 4;
+  const isComponentCategory = node.url.startsWith("/scss/components/") && node.url.split("/").length === 5;
   const extraClass = isComponentCategory ? `${ classname }__link-text--label` : "";
   const icon = () => `
     <span class="${ classname }__link-icon ${ data.iconClass }" aria-hidden="true"></span>
@@ -139,7 +135,7 @@ function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
   return `
     ${ data.iconClass && !isCollapsibleIndex ? icon() : "" }
     <span class="${ classname }__link-text ${ extraClass }">
-      ${ isCollapsibleIndex ? "Introduction" : data.title }
+      ${ isCollapsibleIndex ? (options.collapsibleIndexLabel || "Overview") : data.title }
     </span>
     ${ jsTierBadge }
   `;

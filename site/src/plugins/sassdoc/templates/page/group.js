@@ -1,7 +1,6 @@
 import {
   getScssPageContext,
   renderDemoItem,
-  renderDemoJumpNav,
   renderJumpPopover,
   renderScssHeaderMeta,
   renderScssJsTab,
@@ -14,6 +13,7 @@ export default ({ title, info, groupName, group, options }, markup) => {
     prose,
     jsProse,
     relatedJs,
+    relatedLayers,
     scssMeta,
     prefixInfo,
     hasSetMixin,
@@ -22,23 +22,40 @@ export default ({ title, info, groupName, group, options }, markup) => {
 
   const rawDesc = prose?.frontmatter?.intro || info?.groupDescriptions?.[groupName] || "";
   const groupDescription = rawDesc.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
-  const headerMeta = renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs).trim();
+  const headerMeta = renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs, relatedLayers).trim();
   const proseContent = prose?.content || "";
   const jumpPopover = renderJumpPopover();
 
-  // Primary page JS module(s): only show per-demo JS pills when a demo needs a different module
-  const defaultJsNames = relatedJs.length > 0 ? [relatedJs[0].name] : [];
+  const hasJsTab = relatedJs.length > 0 || Boolean(jsProse?.content);
+  // Route JS-wiring prose ("Architecture: Styling vs. Behavior" / "Choosing a Behavior Pattern") to the JS tab
+  const isJsArchitectureProse = hasJsTab && /^##\s+(Architecture:\s*Styling vs\.\s*Behavior|Choosing a Behavior Pattern)/im.test(proseContent);
+  const demoTabProse = isJsArchitectureProse ? "" : proseContent;
+  const jsTabExtraProse = isJsArchitectureProse ? proseContent : "";
+
+  // Suppress per-demo JS pills for all primary declarative JS modules already listed in the page header
+  const defaultJsNames = relatedJs
+    .filter(js => js.isDeclarative && !js.isOptional)
+    .map(js => js.name);
 
   const tabs = [];
 
   if (demos.length > 0) {
+    const quickSetupBlock = renderScssSetupBlock({
+      groupName,
+      scssMeta,
+      prefixInfo,
+      relatedJs,
+      hasSetMixin,
+      hasStylesMixin,
+      collapsible: true
+    });
+
     const demosMarkup = demos
       .map(d => renderDemoItem(d, title || groupName, {
         showJsBadges: true,
         defaultJsNames
       }).trim())
       .join("\n");
-    const jumpNav = renderDemoJumpNav(demos).trim();
 
     tabs.push({
       id: `tab-${ groupName }-demo`,
@@ -46,42 +63,49 @@ export default ({ title, info, groupName, group, options }, markup) => {
       label: "Demo",
       panelClass: "api-docs__tabpanel--demos",
       content: [
-        jumpNav,
+        quickSetupBlock,
+        demoTabProse ? [
+          `<div class="container-small-fit api-docs__prose wysiwyg">`,
+          `{% renderTemplate "md" %}`,
+          demoTabProse,
+          `{% endrenderTemplate %}`,
+          `</div>`
+        ].join("\n") : "",
         `<div class="api-docs__demos">`,
         demosMarkup,
         `</div>`
       ].filter(Boolean).join("\n")
     });
-  }
+  } else {
+    const setupBlock = renderScssSetupBlock({
+      groupName,
+      scssMeta,
+      prefixInfo,
+      relatedJs,
+      hasSetMixin,
+      hasStylesMixin,
+      collapsible: false
+    });
 
-  // Standard Setup tab (Styles / Script / Config + optional colocated prose)
-  const setupBlock = renderScssSetupBlock({
-    groupName,
-    scssMeta,
-    prefixInfo,
-    relatedJs,
-    hasSetMixin,
-    hasStylesMixin
-  });
-
-  tabs.push({
-    id: `tab-${ groupName }-setup`,
-    panelId: `panel-${ groupName }-setup`,
-    label: "Setup",
-    panelClass: "api-docs__tabpanel--overview",
-    content: [
-      `<div class="api-docs__overview container-small-fit">`,
-      setupBlock,
-      proseContent ? [
-        `<div class="api-docs__prose wysiwyg margin-top-large">`,
-        `{% renderTemplate "md" %}`,
-        proseContent,
-        `{% endrenderTemplate %}`,
+    tabs.push({
+      id: `tab-${ groupName }-overview`,
+      panelId: `panel-${ groupName }-overview`,
+      label: "Overview",
+      panelClass: "api-docs__tabpanel--overview",
+      content: [
+        `<div class="api-docs__overview container-small-fit">`,
+        setupBlock,
+        proseContent ? [
+          `<div class="api-docs__prose wysiwyg margin-top-large">`,
+          `{% renderTemplate "md" %}`,
+          proseContent,
+          `{% endrenderTemplate %}`,
+          `</div>`
+        ].join("\n") : "",
         `</div>`
-      ].join("\n") : "",
-      `</div>`
-    ].filter(Boolean).join("\n")
-  });
+      ].filter(Boolean).join("\n")
+    });
+  }
 
   // Sass API tab (with link to Module naming guide)
   tabs.push({
@@ -91,7 +115,7 @@ export default ({ title, info, groupName, group, options }, markup) => {
     panelClass: "api-docs__tabpanel--api",
     content: [
       `<div class="api-docs__content wysiwyg container-small-fit">`,
-      `<p class="type-small type-light api-docs__naming-hint" data-toc-exclude>Names use the <code>@use "@ulu/frontend/scss" as ulu</code> hub prefix (<code>${ prefixInfo.fullPrefix }-*</code>). See <a href="/guide/theming/#module-naming">Module naming</a> for details.</p>`,
+      `<p class="type-small type-light api-docs__naming-hint" data-toc-exclude>Names use the <code>@use "@ulu/frontend/scss" as ulu</code> hub prefix (<code>${ prefixInfo.fullPrefixPattern }</code>). See <a href="/guide/theming/#module-naming">Module naming</a> for details.</p>`,
       `{% renderTemplate "md" %}`,
       markup,
       `{% endrenderTemplate %}`,
@@ -99,14 +123,14 @@ export default ({ title, info, groupName, group, options }, markup) => {
     ].join("\n")
   });
 
-  // JS API tab (only shown when relevant — hidden for CSS-only components)
-  if (relatedJs.length > 0 || jsProse?.content) {
+  // JS tab (only shown when relevant — hidden for CSS-only components)
+  if (hasJsTab) {
     tabs.push({
       id: `tab-${ groupName }-js`,
       panelId: `panel-${ groupName }-js`,
-      label: "JS API",
+      label: "JS",
       panelClass: "api-docs__tabpanel--js",
-      content: renderScssJsTab(relatedJs, jsProse)
+      content: renderScssJsTab(relatedJs, jsProse, jsTabExtraProse)
     });
   }
 

@@ -4,9 +4,9 @@ intro: Responsive CSS Grid of uniform aspect-ratio tiles that automatically refl
 
 ## Overview
 
-`.tile-grid` arranges interactive tiles (typically styled with [`tile-button`](/components/elements/tile-button/) or `.button`) that share a consistent aspect ratio.
+`.tile-grid` arranges interactive tiles (typically styled with [`tile-button`](/scss/components/elements/tile-button/) or `.button`) that share a consistent aspect ratio.
 
 - **Reflowing Default:** Automatically fits as many tiles per row as the container width allows based on the configured minimum tile width.
 - **Static Column Modifiers:** Supports fixed responsive column counts across breakpoints when a strict grid structure is preferred.
-- **Image Overlays:** Combine with [`tile-grid-overlay`](/components/elements/tile-grid-overlay/) when layering interactive tiles over a background image.
+- **Image Overlays:** Combine with [`tile-grid-overlay`](/scss/components/elements/tile-grid-overlay/) when layering interactive tiles over a background image.
 

@@ -7,7 +7,7 @@ iconClass: fas fa-book
 
 1. **Full System or À La Carte:** Import the complete system (~19kb CSS / ~20kb JS gzipped) or tree-shake individual SCSS modules and JavaScript exports.
 2. **Styling-Agnostic JavaScript:** Interactive behaviors bind to `data-ulu-*` attributes rather than CSS classes, allowing one JS controller to power multiple visual components or custom markup.
-3. **Configuration Before Output:** SCSS modules are configured via `set()` mixins before any CSS rules are emitted, with components inheriting shared tokens from [Foundations](/foundations/).
+3. **Configuration Before Output:** SCSS modules are configured via `set()` mixins before any CSS rules are emitted, with components inheriting shared tokens from [Core](/scss/core/).
 
 ## Getting Started
 

@@ -1,6 +1,6 @@
 ---
 intro: Responsive CSS Grid layout system designed for arranging card components with consistent column sizing, gap presets, and equal-height stretches.
-relatedJs:
+optionalJs:
   - proxy-click
 ---
 

@@ -15,8 +15,8 @@ A key design concept in `@ulu/frontend` is how entries in `typography.$sizes` ar
 
 | Layer | Config Flag | Default PrefixFlag | Default Sizes | Purpose in the CSS Cascade |
 | :--- | :--- | :--- | :--- | :--- |
-| **[Base Typography](/foundations/base/typography/)** (`ulu.base-typography-styles`) | `"base-class": true` | `"base-class-prefixed": false` (`.h1`–`.h6`) | `h1`, `h2`, `h3`, `h4`, `h5`, `h6` | Emitted **before** components. Includes headline margins, bold weight, and headline color. Placed in Base so **components or more specific selectors can easily override them**. |
-| **[Helper Typography](/foundations/helpers/typography/)** (`ulu.helper-typography-styles`) | `"helper-class": true` | `"helper-class-prefixed": true` (`.type-*`) | `small-x`, `small`, `base`, `large`, `large-x`, `large-xx`, `large-xxx` | Emitted **after** components. Sets only `font-size` and `line-height` (no margins or color). Placed in Helpers so **they can override component and base styles**. |
+| **[Base Typography](/scss/base/typography/)** (`ulu.base-typography-styles`) | `"base-class": true` | `"base-class-prefixed": false` (`.h1`–`.h6`) | `h1`, `h2`, `h3`, `h4`, `h5`, `h6` | Emitted **before** components. Includes headline margins, bold weight, and headline color. Placed in Base so **components or more specific selectors can easily override them**. |
+| **[Helper Typography](/scss/helpers/typography/)** (`ulu.helper-typography-styles`) | `"helper-class": true` | `"helper-class-prefixed": true` (`.type-*`) | `small-x`, `small`, `base`, `large`, `large-x`, `large-xx`, `large-xxx` | Emitted **after** components. Sets only `font-size` and `line-height` (no margins or color). Placed in Helpers so **they can override component and base styles**. |
 
 When you use the `ulu.typography-new-size($font-size, $line-height, $is-headline)` helper function:
 - Passing `$is-headline: true` sets `"base-class": true`, `"base-class-prefixed": false`, and `"helper-class": false` (along with headline margins, bold weight, and `"headline"` color).

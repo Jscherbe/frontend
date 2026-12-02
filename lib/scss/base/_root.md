@@ -14,5 +14,5 @@ The `base/root` module (`ulu.base-root-styles()`) declares core `:root` CSS cust
 | `--ulu-fullscreen-height` | `calc(100dvh - var(--ulu-header-height))` | Visible viewport height below the header. |
 | `--ulu-scrollbar-width` | `0px` (updated at runtime) | Populated by [`scrollbars`](/javascript/ui/scrollbars/) JS helper to prevent layout shift when locking scroll. |
 | `--ulu-breakpoint` | Active breakpoint name | Synced at runtime with [` programmatic-breakpoints`](/javascript/ui/programmatic-breakpoints/). |
-| `--ulu-width-*` / `--ulu-max-width-*` | From `layout.$widths` / `layout.$max-widths` | Used by [`.width-*` and `.max-width-*`](/foundations/helpers/layout/) helper classes. |
+| `--ulu-width-*` / `--ulu-max-width-*` | From `layout.$widths` / `layout.$max-widths` | Used by [`.width-*` and `.max-width-*`](/scss/helpers/layout/) helper classes. |
 

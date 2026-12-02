@@ -1,5 +1,5 @@
 import * as ulu from "@Lib/js/index.js";
-// import "./search.js";
+import { init as initSearch } from "./search.js";
 import { init as initListGrid, setConfig as setConfigListGrid } from "./list-grid-switcher.js";
 import { init as initLiveDemo } from "./live-demo.js";
 import { init as initDataCopyContent } from "./data-copy-content.js";
@@ -55,6 +55,7 @@ initListGrid();
 initLiveDemo();
 initDataCopyContent();
 initDocsToc();
+initSearch();
 
 const handleHashJump = (hash) => {
   if (!hash) {

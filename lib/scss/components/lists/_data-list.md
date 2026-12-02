@@ -1,6 +1,6 @@
 ---
 intro: Responsive CSS Subgrid list component that aligns item columns across rows on desktop and stacks cleanly on smaller viewports without rigid table markup.
-relatedJs:
+optionalJs:
   - proxy-click
 ---
 

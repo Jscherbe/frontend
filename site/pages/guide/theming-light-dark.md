@@ -2,7 +2,7 @@
 title: Theming (Light/Dark Mode)
 weight: 35
 ---
-The [`themes`](/foundations/core/themes/) (Core) and [`themes`](/foundations/base/themes/) (Base) modules generate CSS Custom Properties (`--ulu-*`) scoped to `:root` and `.theme-<name>` classes, paired with the [`theme-toggle`](/javascript/ui/theme-toggle/) JavaScript module for runtime switching.
+The [`themes`](/scss/core/themes/) (Core) and [`themes`](/scss/base/themes/) (Base) modules generate CSS Custom Properties (`--ulu-*`) scoped to `:root` and `.theme-<name>` classes, paired with the [`theme-toggle`](/javascript/ui/theme-toggle/) JavaScript module for runtime switching.
 
 ## 1. Define Theme Tokens
 
@@ -43,7 +43,7 @@ Configure default theme names, native CSS `color-scheme` mappings, and inverse p
 
 ## 3. Map Tokens into the Color Palette
 
-Reference generated custom properties in your [`color`](/foundations/core/color/) configuration using [`ulu.cssvar-use()`](/foundations/core/cssvar/):
+Reference generated custom properties in your [`color`](/scss/core/color/) configuration using [`ulu.cssvar-use()`](/scss/core/cssvar/):
 
 ```scss
 // src/scss/config/_color.scss

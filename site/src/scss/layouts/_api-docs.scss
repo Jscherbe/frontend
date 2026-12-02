@@ -80,13 +80,62 @@ $header-height: 4.5rem;
 }
 
 .api-docs__needs-js,
-.api-docs__styles-link {
+.api-docs__styles-link,
+.api-docs__related-layers {
   font-size: 0.875rem;
   color: ulu.color-get("type-secondary");
 }
 
 .api-docs__needs-js--css-only {
   color: ulu.color-get("type-tertiary");
+}
+
+.api-docs__layer-current {
+  color: ulu.color-get("type");
+}
+
+.api-docs__layer-sep {
+  margin: 0 0.15rem;
+  color: ulu.color-get("type-tertiary");
+}
+
+.api-docs__quick-setup-wrap {
+  margin-bottom: 2rem;
+}
+
+.api-docs__quick-setup {
+  border: ulu.element-get-rule-style("light");
+  border-radius: ulu.element-get("border-radius");
+  background-color: ulu.color-get("surface-2");
+  overflow: hidden;
+
+  > .accordion__summary {
+    padding: 0.65rem 1rem;
+    font-size: 0.925rem;
+  }
+
+  > .accordion__content {
+    padding: 0 1rem 1rem;
+  }
+
+  .api-docs__setup-panel {
+    margin-bottom: 0;
+    background-color: ulu.cssvar-use("color-background");
+  }
+}
+
+.api-docs__quick-setup-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+}
+
+.api-docs__quick-setup-hints {
+  font-weight: normal;
+  code {
+    font-size: 0.9em;
+  }
 }
 
 .api-docs__tabs-bar {

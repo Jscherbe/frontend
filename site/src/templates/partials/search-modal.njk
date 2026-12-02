@@ -1,0 +1,24 @@
+{# Lightweight static search modal built with Ulu modal-builder #}
+<div id="site-search-modal" data-ulu-modal-builder='{ "title": "Search Documentation", "position": "top", "class": "site-search-modal" }' hidden>
+  <div
+    class="site-search"
+    data-site-search
+    data-search-index="{{ '/search-index.json' | url }}"
+    data-base-url="{{ '/' | url }}"
+  >
+    <label for="site-search-input" class="hidden-visually">Search modules, functions, classes, and guides</label>
+    <div class="site-search__input-wrap">
+      <span class="site-search__icon fas fa-search" aria-hidden="true"></span>
+      <input
+        type="search"
+        id="site-search-input"
+        class="site-search__input"
+        placeholder="Search components, ulu.* functions, data-ulu-* attributes..."
+        autocomplete="off"
+        data-site-search-input
+      >
+    </div>
+    <div class="site-search__status type-small type-light" data-site-search-status aria-live="polite"></div>
+    <ul class="site-search__results list-unstyled" data-site-search-results role="listbox"></ul>
+  </div>
+</div>

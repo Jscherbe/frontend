@@ -14,3 +14,16 @@ body {
   height: 100%;
   margin: 0;
 }
+
+// Clean inline monospace styling in body copy, lists, descriptions, and tables
+// (excludes code blocks inside <pre>, tags, and chips)
+:is(p, li, td, th, dd, .api-docs__lead, .api-docs__demo-desc, .callout) > code,
+.wysiwyg :not(pre):not(.tag):not(.api-docs__prefix-tag) > code {
+  font-family: ulu.typography-get("font-family-monospace");
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border-radius: ulu.element-get("border-radius-small");
+  background-color: ulu.cssvar-use("color-background-details");
+  border: 1px solid ulu.cssvar-use("color-rule-light");
+  word-break: break-word;
+}

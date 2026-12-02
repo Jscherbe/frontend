@@ -52,3 +52,117 @@
     border-bottom-width: 1px;
   }
 }
+
+.header__search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: ulu.color-get("type-secondary");
+}
+
+.header__search-kbd {
+  font-family: ulu.typography-get("font-family-monospace");
+  font-size: 0.7rem;
+  line-height: 1.1;
+  padding: 0.12rem 0.35rem;
+  border-radius: ulu.element-get("border-radius-small");
+  border: ulu.element-get-rule-style("light");
+  background-color: ulu.color-get("surface-2");
+  color: ulu.color-get("type-tertiary");
+}
+
+// Search modal content
+.site-search-modal {
+  width: min(42rem, 94vw);
+  max-height: 80vh;
+}
+
+.site-search__input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.site-search__icon {
+  position: absolute;
+  left: 0.85rem;
+  color: ulu.color-get("type-tertiary");
+  pointer-events: none;
+}
+
+.site-search__input {
+  width: 100%;
+  padding: 0.6rem 0.85rem 0.6rem 2.35rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  border-radius: ulu.element-get("border-radius");
+  border: ulu.element-get-rule-style("light");
+  background-color: ulu.cssvar-use("color-background");
+  color: ulu.color-get("type");
+
+  &:focus {
+    outline: 2px solid ulu.color-get("focus");
+    outline-offset: 1px;
+  }
+}
+
+.site-search__status {
+  margin-top: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.site-search__results {
+  margin: 0;
+  padding: 0;
+  max-height: 55vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.site-search__result-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: ulu.element-get("border-radius-small");
+  border: 1px solid transparent;
+  text-decoration: none;
+  color: ulu.color-get("type");
+
+  &:hover,
+  &:focus,
+  &.is-active {
+    background-color: ulu.color-get("surface-2");
+    border-color: ulu.color-get("accent");
+  }
+}
+
+.site-search__result-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+}
+
+.site-search__result-title {
+  color: ulu.color-get("type");
+}
+
+.site-search__result-code {
+  font-family: ulu.typography-get("font-family-monospace");
+  font-size: 0.78rem;
+  color: ulu.color-get("accent");
+}
+
+.site-search__result-group {
+  margin-left: auto;
+}
+
+.site-search__result-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

@@ -2,15 +2,12 @@
 <html lang="en">
 	{% include "partials/head.njk" %}
 	
-	{% set isComponents = page.url.startsWith("/components/") %}
-	{% set isFoundations = page.url.startsWith("/foundations/") %}
+	{% set isScss = page.url.startsWith("/scss/") %}
 	{% set isJavascript = page.url.startsWith("/javascript/") %}
 	{% set isGuide = page.url.startsWith("/guide/") %}
 	{% set sidebarCollection = false %}
-	{% if isComponents %}
-		{% set sidebarCollection = collections.componentsNav %}
-	{% elif isFoundations %}
-		{% set sidebarCollection = collections.foundationsNav %}
+	{% if isScss %}
+		{% set sidebarCollection = collections.scssNav %}
 	{% elif isJavascript %}
 		{% set sidebarCollection = collections.javascriptNav %}
 	{% elif isGuide %}
@@ -28,6 +25,7 @@
 	<body class="page {% if not hasSidebar %}page--no-sidebar{% else %}page--has-sidebar{% endif %} theme-light">
 		{% include "partials/header.njk" %}
 		{% include "partials/mobile-nav.njk" %}
+		{% include "partials/search-modal.njk" %}
 		{% if hasSidebar %}
 			<button class="site-sidebar-toggle" id="site-sidebar-toggle" aria-label="Toggle Sidebar" title="Toggle Sidebar">
 				<span class="fas fa-chevron-left" id="site-sidebar-toggle-icon" aria-hidden="true"></span>
@@ -35,13 +33,6 @@
 		{% endif %}
 		{% include "partials/sidebar.njk" %}
 		<main id="main" class="page__body">
-
-			{# @todo need to set this up in modal #}
-			{# <div class="site-search">
-				<div id="search-form"></div>
-        <div id="search-results"></div>
-        <div id="search-pagination"></div>
-			</div> #}
 			{% block main %}
 				{{ content | safe }}
 			{% endblock %}

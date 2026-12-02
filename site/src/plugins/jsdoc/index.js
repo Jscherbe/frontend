@@ -9,7 +9,6 @@ import {
   getDocGraph,
   getJsPageContext,
   renderDemoItem,
-  renderDemoJumpNav,
   renderJsCategoryIndex,
   renderJsHeaderChips,
   renderJsModuleBridge,
@@ -172,17 +171,19 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
 
   if (demos.length > 0) {
     const demosMarkup = demos
-      .map(d => renderDemoItem(d, pageTitle, { showJsBadges: true, showScssSource: true }).trim())
+      .map(d => renderDemoItem(d, pageTitle, {
+        showJsBadges: true,
+        showScssSource: true,
+        defaultJsNames: [jsModule?.name || key]
+      }).trim())
       .join("\n");
-    const jumpNav = renderDemoJumpNav(demos).trim();
 
     tabs.push({
       id: `tab-${ key }-demos`,
       panelId: `panel-${ key }-demos`,
-      label: "Demos",
+      label: "Demo",
       panelClass: "api-docs__tabpanel--demos",
       content: [
-        jumpNav,
         `<div class="api-docs__demos">`,
         `{% renderTemplate "njk" %}`,
         demosMarkup,
@@ -217,7 +218,7 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
     tabs.push({
       id: `tab-${ key }-api`,
       panelId: `panel-${ key }-api`,
-      label: "JS API Reference",
+      label: "JS API",
       panelClass: "api-docs__tabpanel--api",
       content: [
         `<div class="api-docs__content wysiwyg container-small-fit">`,

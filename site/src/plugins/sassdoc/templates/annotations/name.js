@@ -16,11 +16,11 @@ function formatFullSassName(item) {
   }
 
   let layerPrefix = "";
-  if (groupPath.startsWith("/components/")) {
+  if (groupPath.startsWith("/scss/components/")) {
     layerPrefix = groupName === "components" ? "component-" : `component-${ groupName }-`;
-  } else if (groupPath.startsWith("/foundations/base/")) {
+  } else if (groupPath.startsWith("/scss/base/")) {
     layerPrefix = groupName === "base" ? "base-" : `base-${ groupName }-`;
-  } else if (groupPath.startsWith("/foundations/helpers/")) {
+  } else if (groupPath.startsWith("/scss/helpers/")) {
     layerPrefix = groupName === "helpers" ? "helper-" : `helper-${ groupName }-`;
   } else {
     layerPrefix = `${ groupName }-`;

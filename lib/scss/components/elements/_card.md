@@ -1,6 +1,6 @@
 ---
 intro: Flexible content container supporting vertical and horizontal layouts, media headers, footers, and full-card click targets.
-relatedJs:
+optionalJs:
   - proxy-click
 ---
 

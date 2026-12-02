@@ -89,31 +89,31 @@ Common actions across modules:
 
 | Layer | Hub Prefix | Examples |
 | :--- | :--- | :--- |
-| **[Core](/foundations/core/)** | `ulu.<module>-*` | `ulu.color-set()`, `ulu.typography-size()`, `ulu.element-get()`, `ulu.breakpoint-min()` |
-| **[Base](/foundations/base/)** | `ulu.base-<module>-*` | `ulu.base-root-set()`, `ulu.base-elements-set()`, `ulu.base-styles()` |
-| **[Components](/components/)** | `ulu.component-<module>-*` | `ulu.component-card-set()`, `ulu.component-modal-set()`, `ulu.component-styles()` |
-| **[Helpers](/foundations/helpers/)** | `ulu.helper-<module>-*` | `ulu.helper-display-set()`, `ulu.helper-styles()` |
+| **[Core](/scss/core/)** | `ulu.<module>-*` | `ulu.color-set()`, `ulu.typography-size()`, `ulu.element-get()`, `ulu.breakpoint-min()` |
+| **[Base](/scss/base/)** | `ulu.base-<module>-*` | `ulu.base-root-set()`, `ulu.base-elements-set()`, `ulu.base-styles()` |
+| **[Components](/scss/components/)** | `ulu.component-<module>-*` | `ulu.component-card-set()`, `ulu.component-modal-set()`, `ulu.component-styles()` |
+| **[Helpers](/scss/helpers/)** | `ulu.helper-<module>-*` | `ulu.helper-display-set()`, `ulu.helper-styles()` |
 
-See the **[Reference](/reference/)** for a complete list of every module and its prefix.
+See the **[Reference](/scss/reference/)** for a complete list of every module and its prefix.
 
 ---
 
 ## Core Modules & Fallback Inheritance
 
-Components do not hardcode visual values in isolation. Instead, components use a fallback lookup system (`$-fallbacks`) that pulls defaults from the **[Core](/foundations/core/)** modules unless you override a specific key on the component:
+Components do not hardcode visual values in isolation. Instead, components use a fallback lookup system (`$-fallbacks`) that pulls defaults from the **[Core](/scss/core/)** modules unless you override a specific key on the component:
 
 - **Palette & Theme Tokens:**
-  - **[`color`](/foundations/core/color/):** Central palette and semantic color map (`type`, `background`, `accent`, `rule-light`, etc.) referenced by name across all modules.
-  - **[`cssvar`](/foundations/core/cssvar/) & [`themes`](/foundations/core/themes/):** Custom property helpers and multi-theme (`:root` / `.theme-dark`) token generation.
+  - **[`color`](/scss/core/color/):** Central palette and semantic color map (`type`, `background`, `accent`, `rule-light`, etc.) referenced by name across all modules.
+  - **[`cssvar`](/scss/core/cssvar/) & [`themes`](/scss/core/themes/):** Custom property helpers and multi-theme (`:root` / `.theme-dark`) token generation.
 - **Typography & Spacing:**
-  - **[`typography`](/foundations/core/typography/):** Font families, weights, and responsive/fluid type scale (`small`, `base`, `large`, `h1`–`h6`).
-  - **[`units`](/foundations/core/units/):** Named spacing and sizing scale (`small`, `medium`, `large`) shared by components and utility classes.
+  - **[`typography`](/scss/core/typography/):** Font families, weights, and responsive/fluid type scale (`small`, `base`, `large`, `h1`–`h6`).
+  - **[`units`](/scss/core/units/):** Named spacing and sizing scale (`small`, `medium`, `large`) shared by components and utility classes.
 - **Shared Visual Primitives:**
-  - **[`element`](/foundations/core/element/):** Global `border-radius`, `box-shadow`, `rule-style` (dividers/borders), focus outlines, and transition timings inherited by cards, modals, popovers, tables, and accordions.
-  - **[`button`](/foundations/core/button/) & [`form`](/foundations/core/form/):** Core interactive control sizing, padding, and states.
+  - **[`element`](/scss/core/element/):** Global `border-radius`, `box-shadow`, `rule-style` (dividers/borders), focus outlines, and transition timings inherited by cards, modals, popovers, tables, and accordions.
+  - **[`button`](/scss/core/button/) & [`form`](/scss/core/form/):** Core interactive control sizing, padding, and states.
 - **Responsive Layout & Architecture:**
-  - **[`breakpoint`](/foundations/core/breakpoint/) & [`layout`](/foundations/core/layout/):** Named viewport breakpoints, container widths/padding (`layout-set-containers`), and z-index layers.
-  - **[`selector`](/foundations/core/selector/):** Global class prefixing and selector remapping to avoid naming collisions.
+  - **[`breakpoint`](/scss/core/breakpoint/) & [`layout`](/scss/core/layout/):** Named viewport breakpoints, container widths/padding (`layout-set-containers`), and z-index layers.
+  - **[`selector`](/scss/core/selector/):** Global class prefixing and selector remapping to avoid naming collisions.
 
 Because of fallback inheritance, configuring `color`, `typography`, `element`, `layout`, `units`, and `breakpoint` first automatically themes the majority of the component library.
 
@@ -138,7 +138,7 @@ Every module in **Core**, **Base**, **Components**, and **Helpers** exposes a `s
 ));
 ```
 
-Check each module's **SCSS API** tab in the **[Sass Documentation](/components/)** for its full `$config` map and available mixins.
+Check each module's **SCSS API** tab in the **[Sass Documentation](/scss/components/)** for its full `$config` map and available mixins.
 
 ---
 

@@ -7,7 +7,7 @@ toc: false
 
 <div class="layout-flex layout-flex--wrap margin-bottom-large" style="gap: 0.75rem;">
   <a href="/guide/installation/" class="button button--primary">Get started</a>
-  <a href="/components/" class="button button--outline">Browse components</a>
+  <a href="/showcase/" class="button button--outline">Browse showcase</a>
 </div>
 
 ## How It Works
@@ -63,7 +63,7 @@ modalBuilderInit();
       <div class="card__body">
         <h3 class="card__title h4">
           <span class="fas fa-book margin-right-small" aria-hidden="true"></span>
-          <a href="/guide/" data-ulu-proxy-click-target>Guides</a>
+          <a href="/guide/" data-ulu-proxy-click-source>Guides</a>
         </h3>
         <p class="type-small no-margin-bottom">Step-by-step setup: Installation, How it works, Config &amp; theming, and Advanced guides.</p>
       </div>
@@ -73,10 +73,10 @@ modalBuilderInit();
     <div class="card card--outline" data-ulu-proxy-click>
       <div class="card__body">
         <h3 class="card__title h4">
-          <span class="fas fa-cubes margin-right-small" aria-hidden="true"></span>
-          <a href="/components/" data-ulu-proxy-click-target>Components</a>
+          <span class="fas fa-th-large margin-right-small" aria-hidden="true"></span>
+          <a href="/showcase/" data-ulu-proxy-click-source>Showcase</a>
         </h3>
-        <p class="type-small no-margin-bottom">Visual catalog of UI components with live previews, setup snippets, and Sass/JS APIs.</p>
+        <p class="type-small no-margin-bottom">Visual gallery of UI components rendered live, linking directly to demos, setup, and APIs.</p>
       </div>
     </div>
   </li>
@@ -84,10 +84,10 @@ modalBuilderInit();
     <div class="card card--outline" data-ulu-proxy-click>
       <div class="card__body">
         <h3 class="card__title h4">
-          <span class="fas fa-layer-group margin-right-small" aria-hidden="true"></span>
-          <a href="/foundations/" data-ulu-proxy-click-target>Foundations</a>
+          <span class="fab fa-sass margin-right-small" aria-hidden="true"></span>
+          <a href="/scss/" data-ulu-proxy-click-source>SCSS</a>
         </h3>
-        <p class="type-small no-margin-bottom">Typography, Color &amp; themes, Layout, Spacing, Utilities, and Print across Core, Base, and Helpers.</p>
+        <p class="type-small no-margin-bottom">Complete four-layer Sass API across Core, Base, Components, Helpers, and the flat Reference index.</p>
       </div>
     </div>
   </li>
@@ -96,7 +96,7 @@ modalBuilderInit();
       <div class="card__body">
         <h3 class="card__title h4">
           <span class="fab fa-js margin-right-small" aria-hidden="true"></span>
-          <a href="/javascript/" data-ulu-proxy-click-target>JavaScript</a>
+          <a href="/javascript/" data-ulu-proxy-click-source>JavaScript</a>
         </h3>
         <p class="type-small no-margin-bottom">Styling-agnostic UI controllers (<code>data-ulu-*</code>), programmatic classes, core events, and utilities.</p>
       </div>

@@ -12,5 +12,5 @@ A `.flipcard` consists of two faces inside a `[data-ulu-flipcard]` container:
 
 When [`flipcardInit()`](/javascript/ui/flipcard/) runs, it injects accessible toggle buttons for both faces, manages `aria-expanded` and inert/focus states so keyboard users don't tab into hidden back-face content, and toggles the active flip state class.
 
-To arrange multiple flipcards in a responsive grid with uniform aspect ratios, wrap them in the [`flipcard-grid`](/components/collapsible/flipcard-grid/) component.
+To arrange multiple flipcards in a responsive grid with uniform aspect ratios, wrap them in the [`flipcard-grid`](/scss/components/collapsible/flipcard-grid/) component.
 

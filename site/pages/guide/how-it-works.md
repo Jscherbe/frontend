@@ -2,7 +2,7 @@
 title: How It Works
 weight: 20
 ---
-`@ulu/frontend` separates **visual presentation (SCSS)** from **interactive behavior (JavaScript)** and emits no CSS until you ask for it. This guide walks through adding an interactive component end-to-end using the **[Modal](/components/collapsible/modal/)** component and **[Dialog](/javascript/ui/dialog/)** behavior.
+`@ulu/frontend` separates **visual presentation (SCSS)** from **interactive behavior (JavaScript)** and emits no CSS until you ask for it. This guide walks through adding an interactive component end-to-end using the **[Modal](/scss/components/collapsible/modal/)** component and **[Dialog](/javascript/ui/dialog/)** behavior.
 
 ## 1. HTML Markup
 
@@ -60,14 +60,25 @@ import { dialogInit } from "@ulu/frontend";
 dialogInit();
 ```
 
+## The Four SCSS Layers {#the-four-layers}
+
+If you import `@use "@ulu/frontend/scss/stylesheets/full"`, everything is output for you automatically in the right order. When you customize output order or exclude unused modules, it helps to know how the Sass library is stacked:
+
+| Order | Layer | Hub Prefix | Role in the Cascade |
+| :--- | :--- | :--- | :--- |
+| 1 | **[Core](/scss/core/)** | `ulu.<module>-*` | Configuration maps, design tokens, functions &amp; mixins. Outputs **no CSS** on its own. |
+| 2 | **[Base](/scss/base/)** | `ulu.base-*` | Emitted at the **top** of the stylesheet (resets, `:root`, themes, default elements, `.h1`&ndash;`.h6`, `.container*`) so components can override them cleanly. |
+| 3 | **[Components](/scss/components/)** | `ulu.component-*` | Emitted in the **middle** (`.button`, `.card`, `.modal`, `.tabs`, etc.). |
+| 4 | **[Helpers](/scss/helpers/)** | `ulu.helper-*` | Emitted at the **bottom** (`.type-*`, `.margin-*`, `.color-*`, `.hidden-*`, `.no-print`) so single-purpose utilities naturally override base and component rules. |
+
 ## How SCSS Components & JS Behaviors Connect
 
 SCSS components and JavaScript modules have an intentional many-to-many relationship so you can mix and match à la carte:
 
-- **One SCSS Component, Multiple JS Options:** [`modal`](/components/collapsible/modal/) styles `<dialog class="modal">`, which can be controlled with [`dialog`](/javascript/ui/dialog/) (`data-ulu-dialog`), auto-wrapped with [`modal-builder`](/javascript/ui/modal-builder/) (`data-ulu-modal-builder`), or spawned on demand with [`programmatic-modal`](/javascript/ui/programmatic-modal/).
+- **One SCSS Component, Multiple JS Options:** [`modal`](/scss/components/collapsible/modal/) styles `<dialog class="modal">`, which can be controlled with [`dialog`](/javascript/ui/dialog/) (`data-ulu-dialog`), auto-wrapped with [`modal-builder`](/javascript/ui/modal-builder/) (`data-ulu-modal-builder`), or spawned on demand with [`programmatic-modal`](/javascript/ui/programmatic-modal/).
 - **General-Purpose JS Behaviors Across Multiple Components:**
-  - [`proxy-click`](/javascript/ui/proxy-click/) (`data-ulu-proxy-click`) forwards container clicks to a primary link inside [`card`](/components/elements/card/), [`card-grid`](/components/elements/card-grid/), [`data-list`](/components/lists/data-list/), or custom rows.
-  - [`details-group`](/javascript/ui/details-group/) (`data-ulu-details-group`) coordinates exclusive open/close state across native `<details>` lists like [`accordion`](/components/collapsible/accordion/).
+  - [`proxy-click`](/javascript/ui/proxy-click/) (`data-ulu-proxy-click`) forwards container clicks to a primary link inside [`card`](/scss/components/elements/card/), [`card-grid`](/scss/components/elements/card-grid/), [`data-list`](/scss/components/lists/data-list/), or custom rows.
+  - [`details-group`](/javascript/ui/details-group/) (`data-ulu-details-group`) coordinates exclusive open/close state across native `<details>` lists like [`accordion`](/scss/components/collapsible/accordion/).
   - [`collapsible`](/javascript/ui/collapsible/) (`Collapsible`) powers accessible disclosure triggers/panels used by [`popover`](/javascript/ui/popover/) and custom drawers.
 - **CSS-Only Components:** Most visual components (`button`, `badge`, `callout`, `rail`, `hero`, `data-table`) require no JavaScript.
 

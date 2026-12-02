@@ -8,7 +8,7 @@ relatedJs:
 
 ## Overview
 
-Unlike [`slider`](/components/collapsible/slider/) (which shows one active slide at a time), `.scroll-slider` uses native horizontal CSS overflow scrolling (`overflow-x: auto`) enhanced with previous/next arrow controls.
+Unlike [`slider`](/scss/components/collapsible/slider/) (which shows one active slide at a time), `.scroll-slider` uses native horizontal CSS overflow scrolling (`overflow-x: auto`) enhanced with previous/next arrow controls.
 
 When initialized with [`scrollSliderInit()`](/javascript/ui/scroll-slider/) via `data-ulu-scroll-slider`:
 - **[`OverflowScroller`](/javascript/ui/overflow-scroller/)** injects previous/next buttons into `[data-ulu-scroll-slider-control-context]` and disables them automatically when the track reaches the start or end.

@@ -1,9 +1,8 @@
 ---
 title: Reference
 weight: 50
-iconClass: fab fa-sass
 layout: default
-intro: Every Sass module in the library, organized by the prefix used to call it (core, base-, helper-, component-).
+intro: Every Sass module in the library, organized in cascade order by hub prefix (core, base-, component-, helper-).
 ---
 
 <p>
@@ -61,10 +60,10 @@ Throughout the Sass API documentation the following types of arguments are annot
 
 ### Adjustable Selectors
 
-Components and other selectors in the system can be changed to avoid conflicts with pre-existing selectors, especially when working within a different base theme. The core [`selector`](/foundations/core/selector/) module manages selectors as a centralized lookup system.
+Components and other selectors in the system can be changed to avoid conflicts with pre-existing selectors, especially when working within a different base theme. The core [`selector`](/scss/core/selector/) module manages selectors as a centralized lookup system.
 
 ### Minimalist Configuration Approach
 
-Configuration is intentionally simple and static so you can map your own design tokens into Ulu via [`color`](/foundations/core/color/), [`typography`](/foundations/core/typography/), [`cssvar`](/foundations/core/cssvar/), and [`themes`](/foundations/core/themes/).
+Configuration is intentionally simple and static so you can map your own design tokens into Ulu via [`color`](/scss/core/color/), [`typography`](/scss/core/typography/), [`cssvar`](/scss/core/cssvar/), and [`themes`](/scss/core/themes/).
 {% endrenderTemplate %}
 

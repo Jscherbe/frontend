@@ -25,6 +25,17 @@
         </nav>
         <button
           type="button"
+          class="button button--transparent button--small header__search-btn"
+          data-ulu-dialog-trigger="site-search-modal"
+          aria-label="Search documentation"
+          title="Search documentation (⌘K)"
+        >
+          <span class="button__icon fas fa-search" aria-hidden="true"></span>
+          <span class="hidden-mobile type-small">Search</span>
+          <kbd class="header__search-kbd hidden-mobile">⌘K</kbd>
+        </button>
+        <button
+          type="button"
           class="button button--transparent button--icon button--small"
           data-ulu-theme-toggle='{
             "savePreference" : true,

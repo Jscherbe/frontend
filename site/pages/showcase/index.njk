@@ -1,0 +1,88 @@
+---
+title: Showcase
+weight: 20
+layout: sassdoc
+toc: false
+---
+<div class="showcase">
+  <div class="page__content-header page__content-header--has-tabs">
+    <div class="container page__header-band">
+      <h1 class="page__title h1 no-margin-top">Showcase</h1>
+      <div class="api-docs__lead type-large type-light">
+        Visual gallery of every <code>@ulu/frontend</code> UI component rendered live. Select any component for interactive demos, setup, and Sass/JS APIs.
+      </div>
+    </div>
+  </div>
+
+  <div class="showcase__toolbar-bar">
+    <div class="container showcase__toolbar-inner">
+      <nav class="showcase__cat-nav" aria-label="Component categories">
+        {% for sec in exploreCatalog %}
+          <a class="showcase__cat-link" href="#section-{{ sec.id }}">
+            <span>{{ sec.shortTitle }}</span>
+            <span class="showcase__cat-count">{{ sec.totalCount }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </div>
+  </div>
+
+  <div class="container showcase__body">
+    {% for sec in exploreCatalog %}
+      <section class="showcase__section" id="showcase-sec-{{ sec.id }}">
+        <div class="showcase__section-header">
+          <div class="showcase__section-title-row">
+            <h2 class="h2 no-margin" id="section-{{ sec.id }}">{{ sec.title }}</h2>
+            <a href="{{ sec.url }}" class="showcase__section-link type-small">
+              <span>{{ sec.shortTitle }} API</span>
+              <span class="fas fa-arrow-right" aria-hidden="true"></span>
+            </a>
+          </div>
+          <p class="showcase__section-desc type-light no-margin-bottom">{{ sec.description | safe }}</p>
+        </div>
+
+        <div class="showcase__grid">
+          {% for item in sec.demoItems %}
+            <article class="card card--outline showcase-card" data-ulu-proxy-click>
+              <div class="showcase-card__preview showcase-card__preview--{{ item.showcaseMode }}" inert aria-hidden="true">
+                <div class="showcase-card__stage"{% if item.showcaseScale %} style="--showcase-scale: {{ item.showcaseScale }};"{% endif %}>
+                  {{ item.showcaseHtml | safe }}
+                </div>
+              </div>
+              <div class="card__body showcase-card__body">
+                <div class="showcase-card__title-row">
+                  <h3 class="h5 card__title showcase-card__title no-margin">
+                    <a href="{{ item.url }}" class="showcase-card__title-link" data-ulu-proxy-click-source>{{ item.title }}</a>
+                  </h3>
+                  {% if item.jsBadgeLabel %}
+                    <span class="tag tag--small tag--subtle showcase-card__js-tag">{{ item.jsBadgeLabel }}</span>
+                  {% endif %}
+                </div>
+                {% if item.description %}
+                  <p class="showcase-card__desc type-small type-light no-margin-bottom">{{ item.description | safe }}</p>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if sec.configOnlyItems.length > 0 %}
+          <div class="showcase__other-modules">
+            <span class="showcase__other-label">Additional {{ sec.shortTitle }} Modules:</span>
+            <div class="showcase__other-list">
+              {% for item in sec.configOnlyItems %}
+                <a href="{{ item.url }}" class="showcase__other-chip">
+                  <strong>{{ item.title }}</strong>
+                  {% if item.description %}
+                    <span class="showcase__other-desc">&mdash; {{ item.description | safe }}</span>
+                  {% endif %}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</div>
+
