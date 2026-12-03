@@ -1696,7 +1696,11 @@ const SCALED_SHOWCASE_MODULES = new Set([
   "captioned-figure",
   "graphic-text-group",
   "panel",
-  "table-scroller"
+  "table-scroller",
+  "typography",
+  "themes",
+  "units",
+  "layout"
 ]);
 
 /**
@@ -1713,6 +1717,7 @@ export function getExploreCatalog() {
   const sectionDefinitions = [
     {
       id: "elements",
+      layer: "Components",
       title: "Elements & Controls",
       shortTitle: "Elements",
       url: "/scss/components/elements/",
@@ -1721,6 +1726,7 @@ export function getExploreCatalog() {
     },
     {
       id: "forms",
+      layer: "Components",
       title: "Forms & Inputs",
       shortTitle: "Forms",
       url: "/scss/components/forms/",
@@ -1729,6 +1735,7 @@ export function getExploreCatalog() {
     },
     {
       id: "collapsible",
+      layer: "Components",
       title: "Collapsible & Overlays",
       shortTitle: "Collapsible",
       url: "/scss/components/collapsible/",
@@ -1737,6 +1744,7 @@ export function getExploreCatalog() {
     },
     {
       id: "navigation",
+      layer: "Components",
       title: "Navigation",
       shortTitle: "Navigation",
       url: "/scss/components/navigation/",
@@ -1745,6 +1753,7 @@ export function getExploreCatalog() {
     },
     {
       id: "editorial",
+      layer: "Components",
       title: "Editorial & Content",
       shortTitle: "Editorial",
       url: "/scss/components/editorial/",
@@ -1753,6 +1762,7 @@ export function getExploreCatalog() {
     },
     {
       id: "lists",
+      layer: "Components",
       title: "Lists & Tables",
       shortTitle: "Lists",
       url: "/scss/components/lists/",
@@ -1761,6 +1771,7 @@ export function getExploreCatalog() {
     },
     {
       id: "layout",
+      layer: "Components",
       title: "Layout & Grids",
       shortTitle: "Layout",
       url: "/scss/components/layout/",
@@ -1769,11 +1780,30 @@ export function getExploreCatalog() {
     },
     {
       id: "feedback",
+      layer: "Components",
       title: "Feedback & Status",
       shortTitle: "Feedback",
       url: "/scss/components/feedback/",
       description: "Progress bars, circular progress indicators, skeleton loaders, spinners, and placeholders.",
       match: (meta) => meta.section === "components" && meta.subCategory === "feedback"
+    },
+    {
+      id: "base",
+      layer: "Base",
+      title: "Base Layer",
+      shortTitle: "Base",
+      url: "/scss/base/",
+      description: "Top-of-stylesheet rules emitted before components—themes, typography, default HTML elements, color contexts, layout, keyframes, and print.",
+      match: (meta) => meta.section === "base"
+    },
+    {
+      id: "helpers",
+      layer: "Helpers",
+      title: "Helpers Layer",
+      shortTitle: "Helpers",
+      url: "/scss/helpers/",
+      description: "Bottom-of-stylesheet utility override classes for typography, spacing, color, layout, display, print, and general utilities.",
+      match: (meta) => meta.section === "helpers"
     }
   ];
 

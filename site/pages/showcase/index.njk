@@ -34,7 +34,7 @@ toc: false
           <div class="showcase__section-title-row">
             <h2 class="h2 no-margin" id="section-{{ sec.id }}">{{ sec.title }}</h2>
             <a href="{{ sec.url }}" class="showcase__section-link type-small">
-              <span>{{ sec.shortTitle }} API</span>
+              <span>{% if sec.layer == "Components" %}Components: {{ sec.shortTitle }}{% else %}{{ sec.title }}{% endif %}</span>
               <span class="fas fa-arrow-right" aria-hidden="true"></span>
             </a>
           </div>

@@ -33,7 +33,7 @@ By default, `component-styles` (and `ulu.component-styles()`) outputs every comp
 
 ## Component Categories
 
-{% for sec in exploreCatalog %}
+{% for sec in exploreCatalog %}{% if sec.layer == "Components" %}
 ### {{ sec.title }}
 
 {{ sec.description | safe }}
@@ -48,5 +48,5 @@ By default, `component-styles` (and `ulu.component-styles()`) outputs every comp
     </li>
   {% endfor %}
 </ul>
-{% endfor %}
+{% endif %}{% endfor %}
 
