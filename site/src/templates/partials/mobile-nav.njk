@@ -13,7 +13,8 @@
     </ul>
   </nav>
   {% if sidebarMenu %}
-    <nav class="menu-stack--separated" aria-label="Section Navigation">
+    <nav class="menu-stack menu-stack--separated" aria-labelledby="site-mobile-nav-section-label">
+      <h3 class="menu-stack__label" id="site-mobile-nav-section-label">{{ sidebarTitle or "In this section" }}</h3>
       {{ sidebarMenu | safe }}
     </nav>
   {% endif %}

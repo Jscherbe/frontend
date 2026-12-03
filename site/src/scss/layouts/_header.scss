@@ -53,24 +53,6 @@
   }
 }
 
-.header__search-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: ulu.color-get("type-secondary");
-}
-
-.header__search-kbd {
-  font-family: ulu.typography-get("font-family-monospace");
-  font-size: 0.7rem;
-  line-height: 1.1;
-  padding: 0.12rem 0.35rem;
-  border-radius: ulu.element-get("border-radius-small");
-  border: ulu.element-get-rule-style("light");
-  background-color: ulu.color-get("surface-2");
-  color: ulu.color-get("type-tertiary");
-}
-
 // Search modal content
 .site-search-modal {
   width: min(42rem, 94vw);

@@ -6,12 +6,16 @@
 	{% set isJavascript = page.url.startsWith("/javascript/") %}
 	{% set isGuide = page.url.startsWith("/guide/") %}
 	{% set sidebarCollection = false %}
+	{% set sidebarTitle = false %}
 	{% if isScss %}
 		{% set sidebarCollection = collections.scssNav %}
+		{% set sidebarTitle = "SCSS" %}
 	{% elif isJavascript %}
 		{% set sidebarCollection = collections.javascriptNav %}
+		{% set sidebarTitle = "JavaScript" %}
 	{% elif isGuide %}
 		{% set sidebarCollection = collections.guideNav %}
+		{% set sidebarTitle = "Guides" %}
 	{% endif %}
 	{% set hasSidebar = true if sidebarCollection else false %}
 	{# Section menu shared by desktop sidebar and mobile nav modal #}

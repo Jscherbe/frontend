@@ -23,29 +23,30 @@
             </li>
           </ul>
         </nav>
-        <button
-          type="button"
-          class="button button--transparent button--small header__search-btn"
-          data-ulu-dialog-trigger="site-search-modal"
-          aria-label="Search documentation"
-          title="Search documentation (⌘K)"
-        >
-          <span class="button__icon fas fa-search" aria-hidden="true"></span>
-          <span class="hidden-mobile type-small">Search</span>
-          <kbd class="header__search-kbd hidden-mobile">⌘K</kbd>
-        </button>
-        <button
-          type="button"
-          class="button button--transparent button--icon button--small"
-          data-ulu-theme-toggle='{
-            "savePreference" : true,
-            "checkMediaQuery" : true,
-            "group" : "page"
-          }'
-          aria-label="Toggle Theme"
-        >
-          <span class="button__icon fas fa-moon" data-ulu-theme-toggle-icon aria-hidden="true"></span>
-        </button>
+        <div class="button-group">
+          <button
+            type="button"
+            class="button button--transparent button--icon button--small"
+            data-ulu-dialog-trigger="site-search-modal"
+            aria-label="Search documentation"
+            data-ulu-tooltip="Search documentation (⌘K)"
+          >
+            <span class="button__icon fas fa-search" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            class="button button--transparent button--icon button--small"
+            data-ulu-theme-toggle='{
+              "savePreference" : true,
+              "checkMediaQuery" : true,
+              "group" : "page"
+            }'
+            aria-label="Toggle Theme"
+            title="Toggle Theme"
+          >
+            <span class="button__icon fas fa-moon" data-ulu-theme-toggle-icon aria-hidden="true"></span>
+          </button>
+        </div>
         <button
           type="button"
           class="button button--transparent button--icon hidden-desktop"
