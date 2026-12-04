@@ -1,0 +1,129 @@
+////
+/// @group drilldown
+/// Layout and directional slide transition styles for stacking N-level drilldown navigation menus.
+////
+
+@use "sass:map";
+
+@use "../../color";
+@use "../../selector";
+@use "../../utils";
+
+/// Module Settings
+/// @type Map
+/// @prop {Duration} transition-duration [250ms] Duration of panel slide and fade transitions.
+/// @prop {CssValue} transition-timing [ease] Timing function for panel transitions.
+/// @prop {Dimension} header-margin-bottom [0.5rem] Bottom margin of the optional `.drilldown__header` bar.
+/// @prop {Dimension} header-padding-bottom [0.5rem] Bottom padding of the optional `.drilldown__header` bar.
+/// @prop {CssValue} header-border-bottom [1px solid] Border width and style for `.drilldown__header` (set to `false` or `null` to disable).
+/// @prop {Color} header-border-color ["rule"] Border color for `.drilldown__header` (uses `color.get()`).
+/// @prop {Dimension} back-gap [0.5em] Flex gap between icon and label in `.drilldown__back`.
+
+$config: (
+  "transition-duration": 250ms,
+  "transition-timing": ease,
+  "header-margin-bottom": 0.5rem,
+  "header-padding-bottom": 0.5rem,
+  "header-border-bottom": 1px solid,
+  "header-border-color": "rule",
+  "back-gap": 0.5em,
+) !default;
+
+/// Change module's `$config`
+/// @param {Map} $changes Map of changes
+/// @example scss
+///   @include ulu.component-drilldown-set(( "transition-duration": 200ms ));
+
+@mixin set($changes) {
+  $config: map.merge($config, $changes) !global;
+}
+
+/// Get a config option
+/// @param {String} $name Name of property
+/// @example scss
+///   @include ulu.component-drilldown-get("transition-duration");
+
+@function get($name) {
+  @return utils.require-map-get($config, $name, "drilldown [config]");
+}
+
+/// Prints component styles
+/// @demo drilldown
+/// @example scss
+///   @include ulu.component-drilldown-styles();
+
+@mixin styles {
+  $prefix: selector.class("drilldown");
+
+  #{ $prefix } {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #{ $prefix }__panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: none;
+
+    &.is-active,
+    &.is-exiting {
+      display: block;
+    }
+
+    &.is-active {
+      translate: 0 0;
+      opacity: 1;
+    }
+
+    &.is-exiting {
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #{ $prefix }__panel {
+      transition-property: translate, opacity;
+      transition-duration: get("transition-duration");
+      transition-timing-function: get("transition-timing");
+    }
+
+    #{ $prefix }.is-forward > #{ $prefix }__panel.is-exiting {
+      translate: -100% 0;
+      opacity: 0;
+    }
+
+    #{ $prefix }.is-backward > #{ $prefix }__panel.is-exiting {
+      translate: 100% 0;
+      opacity: 0;
+    }
+
+    @starting-style {
+      #{ $prefix }.is-forward > #{ $prefix }__panel.is-active {
+        translate: 100% 0;
+        opacity: 0;
+      }
+
+      #{ $prefix }.is-backward > #{ $prefix }__panel.is-active {
+        translate: -100% 0;
+        opacity: 0;
+      }
+    }
+  }
+
+  #{ $prefix }__header {
+    margin-bottom: get("header-margin-bottom");
+    padding-bottom: get("header-padding-bottom");
+    @if get("header-border-bottom") {
+      border-bottom: get("header-border-bottom") color.get(get("header-border-color"));
+    }
+  }
+
+  #{ $prefix }__back {
+    display: inline-flex;
+    align-items: center;
+    gap: get("back-gap");
+  }
+}
+

@@ -17,3 +17,15 @@ dialogInit();
 ```
 `modalBuilderInit()` replaces each `[data-ulu-modal-builder]` element with a full `<dialog class="modal" data-ulu-dialog>` element so that `dialogInit()` can immediately bind triggers (`data-ulu-dialog-trigger="my-modal"`), close buttons (`data-ulu-dialog-close`), and dialog events.
 
+## Events
+
+Because built modals are managed by the [`dialog`](/javascript/ui/dialog/) module, they automatically emit `ulu:dialog:open` and `ulu:dialog:close` (bubbling `CustomEvent`s with `event.detail.dialog`) whenever opened or closed.
+
+```javascript
+document.addEventListener("ulu:dialog:close", (event) => {
+  if (event.detail.dialog.id === "my-modal") {
+    // Reset nested UI state when the modal closes
+  }
+});
+```
+

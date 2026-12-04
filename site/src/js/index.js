@@ -23,6 +23,7 @@ ulu.tooltipInit();
 ulu.tabsInit();
 ulu.modalBuilderInit();
 ulu.dialogInit();
+ulu.drilldownInit();
 ulu.proxyClickInit();
 ulu.scrollpointInit();
 ulu.scrollAnchorsInit();

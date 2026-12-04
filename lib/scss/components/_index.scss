@@ -48,6 +48,7 @@ $all-includes: (
   "data-table",
   "data-list",
   "definition-list",
+  "drilldown",
   "fill-context",
   "flipcard",
   "flipcard-grid",
@@ -184,6 +185,9 @@ $current-includes: $all-includes;
   }
   @if (list.index($includes, "definition-list")) {
     @include lists.definition-list-styles;
+  }
+  @if (list.index($includes, "drilldown")) {
+    @include navigation.drilldown-styles;
   }
   @if (list.index($includes, "fill-context")) {
     @include layout.fill-context-styles;

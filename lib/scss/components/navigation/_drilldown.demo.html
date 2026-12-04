@@ -1,0 +1,198 @@
+<!-- @ulu-demo
+  title: Basic N-Level Drilldown
+  description: |
+    A three-level drilldown menu composing `.menu-stack` lists inside `.drilldown__panel` views.
+-->
+<div class="drilldown" data-ulu-drilldown style="max-width: 22rem;">
+  <div class="drilldown__panel" data-ulu-drilldown-panel="main">
+    <nav class="menu-stack" aria-label="Main Navigation">
+      <h3 class="menu-stack__label">Documentation</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#guides">Guides</a>
+        </li>
+        <li class="menu-stack__item">
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="javascript">
+            <span class="menu-stack__link-text">JavaScript</span>
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item">
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="scss">
+            <span class="menu-stack__link-text">SCSS</span>
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="drilldown__panel" data-ulu-drilldown-panel="javascript" data-ulu-drilldown-parent="main">
+    <div class="drilldown__header">
+      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
+        <span class="fas fa-chevron-left" aria-hidden="true"></span>
+        <span>Back to Main Menu</span>
+      </button>
+    </div>
+    <nav class="menu-stack" aria-label="JavaScript Section">
+      <h3 class="menu-stack__label">JavaScript</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#core">Core</a>
+        </li>
+        <li class="menu-stack__item">
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="ui">
+            <span class="menu-stack__link-text">UI Modules</span>
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="drilldown__panel" data-ulu-drilldown-panel="ui" data-ulu-drilldown-parent="javascript">
+    <div class="drilldown__header">
+      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
+        <span class="fas fa-chevron-left" aria-hidden="true"></span>
+        <span>Back to JavaScript</span>
+      </button>
+    </div>
+    <nav class="menu-stack" aria-label="UI Modules">
+      <h3 class="menu-stack__label">UI Modules</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#dialog">Dialog</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link is-active" href="#drilldown" aria-current="page">Drilldown</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#popover">Popover</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="drilldown__panel" data-ulu-drilldown-panel="scss" data-ulu-drilldown-parent="main">
+    <div class="drilldown__header">
+      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
+        <span class="fas fa-chevron-left" aria-hidden="true"></span>
+        <span>Back to Main Menu</span>
+      </button>
+    </div>
+    <nav class="menu-stack" aria-label="SCSS Section">
+      <h3 class="menu-stack__label">SCSS</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#components">Components</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#helpers">Helpers</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Contextual Initial Panel
+  description: |
+    Opens directly on a nested panel (`initial: "section"`) while pre-seeding the navigation stack via `data-ulu-drilldown-parent="main"`.
+-->
+<div class="drilldown" data-ulu-drilldown='{ "initial": "section" }' style="max-width: 22rem;">
+  <div class="drilldown__panel" data-ulu-drilldown-panel="main">
+    <nav class="menu-stack" aria-label="Main Navigation">
+      <h3 class="menu-stack__label">Main Menu</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#home">Home</a>
+        </li>
+        <li class="menu-stack__item">
+          <button type="button" class="menu-stack__link is-active" data-ulu-drilldown-target="section">
+            <span class="menu-stack__link-text">Navigation Components</span>
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#changelog">Changelog</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="drilldown__panel" data-ulu-drilldown-panel="section" data-ulu-drilldown-parent="main">
+    <div class="drilldown__header">
+      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
+        <span class="fas fa-chevron-left" aria-hidden="true"></span>
+        <span>Main Menu</span>
+      </button>
+    </div>
+    <nav class="menu-stack" aria-label="Navigation Components">
+      <h3 class="menu-stack__label">Navigation</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#breadcrumb">Breadcrumb</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link is-active" href="#drilldown" aria-current="page">Drilldown</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#menu-stack">Menu Stack</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Inside a Modal Drawer
+  description: |
+    Combines `drilldown` with `modal-builder` (`position: "left"`). Closing the drawer automatically resets the drilldown to its initial contextual panel.
+-->
+<button type="button" class="button" data-ulu-dialog-trigger="drilldown-drawer-demo">
+  Open Navigation Drawer
+</button>
+
+<div
+  id="drilldown-drawer-demo"
+  data-ulu-modal-builder='{ "title": "Navigation", "position": "left" }'
+  hidden
+>
+  <div class="drilldown" data-ulu-drilldown='{ "initial": "section", "resetOnDialogClose": true }'>
+    <div class="drilldown__panel" data-ulu-drilldown-panel="main">
+      <nav class="menu-stack" aria-label="Main Navigation">
+        <ul class="menu-stack__list">
+          <li class="menu-stack__item">
+            <a class="menu-stack__link" href="#getting-started">Getting Started</a>
+          </li>
+          <li class="menu-stack__item">
+            <button type="button" class="menu-stack__link is-active" data-ulu-drilldown-target="section">
+              <span class="menu-stack__link-text">Current Section</span>
+              <span class="fas fa-chevron-right" aria-hidden="true"></span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="drilldown__panel" data-ulu-drilldown-panel="section" data-ulu-drilldown-parent="main">
+      <div class="drilldown__header">
+        <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
+          <span class="fas fa-chevron-left" aria-hidden="true"></span>
+          <span>Back to Main Menu</span>
+        </button>
+      </div>
+      <nav class="menu-stack" aria-label="Current Section">
+        <ul class="menu-stack__list">
+          <li class="menu-stack__item">
+            <a class="menu-stack__link is-active" href="#drilldown" aria-current="page">Drilldown</a>
+          </li>
+          <li class="menu-stack__item">
+            <a class="menu-stack__link" href="#menu-stack">Menu Stack</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>
+

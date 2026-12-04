@@ -4,12 +4,14 @@
 ////
 
 @forward "breadcrumb" as breadcrumb-*;
+@forward "drilldown" as drilldown-*;
 @forward "menu-stack" as menu-stack-*;
 @forward "nav-strip" as nav-strip-*;
 @forward "pager" as pager-*;
 @forward "skip-link" as skip-link-*;
 
 @use "breadcrumb";
+@use "drilldown";
 @use "menu-stack";
 @use "nav-strip";
 @use "pager";
