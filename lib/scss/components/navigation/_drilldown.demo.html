@@ -1,93 +1,400 @@
 <!-- @ulu-demo
-  title: Basic N-Level Drilldown
+  title: Parent Buttons with Overview Link
   description: |
-    A three-level drilldown menu composing `.menu-stack` lists inside `.drilldown__panel` views.
+    Parent items act as drilldown buttons, and each child panel begins with a `.menu-stack__item--title` landing-page link ("All ...").
 -->
 <div class="drilldown" data-ulu-drilldown style="max-width: 22rem;">
+  <!-- Level 1: Main Store Menu -->
   <div class="drilldown__panel" data-ulu-drilldown-panel="main">
-    <nav class="menu-stack" aria-label="Main Navigation">
-      <h3 class="menu-stack__label">Documentation</h3>
+    <nav class="menu-stack" aria-label="Shop Departments">
+      <h3 class="menu-stack__label">Shop</h3>
       <ul class="menu-stack__list">
         <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#guides">Guides</a>
+          <a class="menu-stack__link" href="#new-arrivals">New Arrivals</a>
         </li>
         <li class="menu-stack__item">
-          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="javascript">
-            <span class="menu-stack__link-text">JavaScript</span>
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="electronics">
+            <span class="menu-stack__link-text">Electronics</span>
             <span class="fas fa-chevron-right" aria-hidden="true"></span>
           </button>
         </li>
         <li class="menu-stack__item">
-          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="scss">
-            <span class="menu-stack__link-text">SCSS</span>
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="home-kitchen">
+            <span class="menu-stack__link-text">Home &amp; Kitchen</span>
             <span class="fas fa-chevron-right" aria-hidden="true"></span>
           </button>
+        </li>
+        <li class="menu-stack__item">
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="apparel">
+            <span class="menu-stack__link-text">Apparel</span>
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item menu-stack__item--separator-before">
+          <a class="menu-stack__link" href="#sale">Sale &amp; Clearance</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#gift-cards">Gift Cards</a>
         </li>
       </ul>
     </nav>
   </div>
 
-  <div class="drilldown__panel" data-ulu-drilldown-panel="javascript" data-ulu-drilldown-parent="main">
-    <div class="drilldown__header">
-      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
-        <span class="fas fa-chevron-left" aria-hidden="true"></span>
-        <span>Back to Main Menu</span>
-      </button>
-    </div>
-    <nav class="menu-stack" aria-label="JavaScript Section">
-      <h3 class="menu-stack__label">JavaScript</h3>
+  <!-- Level 2: Electronics -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="electronics" data-ulu-drilldown-parent="main">
+    <nav class="menu-stack" aria-label="Electronics">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Shop</span>
+        </button>
+      </div>
       <ul class="menu-stack__list">
-        <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#core">Core</a>
+        <li class="menu-stack__item menu-stack__item--title">
+          <a class="menu-stack__link" href="#electronics">All Electronics</a>
         </li>
         <li class="menu-stack__item">
-          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="ui">
-            <span class="menu-stack__link-text">UI Modules</span>
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="computers">
+            <span class="menu-stack__link-text">Computers &amp; Tablets</span>
             <span class="fas fa-chevron-right" aria-hidden="true"></span>
           </button>
         </li>
-      </ul>
-    </nav>
-  </div>
-
-  <div class="drilldown__panel" data-ulu-drilldown-panel="ui" data-ulu-drilldown-parent="javascript">
-    <div class="drilldown__header">
-      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
-        <span class="fas fa-chevron-left" aria-hidden="true"></span>
-        <span>Back to JavaScript</span>
-      </button>
-    </div>
-    <nav class="menu-stack" aria-label="UI Modules">
-      <h3 class="menu-stack__label">UI Modules</h3>
-      <ul class="menu-stack__list">
         <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#dialog">Dialog</a>
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-target="audio">
+            <span class="menu-stack__link-text">Audio &amp; Headphones</span>
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
         </li>
         <li class="menu-stack__item">
-          <a class="menu-stack__link is-active" href="#drilldown" aria-current="page">Drilldown</a>
+          <a class="menu-stack__link" href="#smart-home">Smart Home</a>
         </li>
         <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#popover">Popover</a>
+          <a class="menu-stack__link" href="#cameras">Cameras &amp; Accessories</a>
         </li>
       </ul>
     </nav>
   </div>
 
-  <div class="drilldown__panel" data-ulu-drilldown-panel="scss" data-ulu-drilldown-parent="main">
-    <div class="drilldown__header">
-      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
-        <span class="fas fa-chevron-left" aria-hidden="true"></span>
-        <span>Back to Main Menu</span>
-      </button>
-    </div>
-    <nav class="menu-stack" aria-label="SCSS Section">
-      <h3 class="menu-stack__label">SCSS</h3>
+  <!-- Level 3: Computers & Tablets -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="computers" data-ulu-drilldown-parent="electronics">
+    <nav class="menu-stack" aria-label="Computers and Tablets">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Electronics</span>
+        </button>
+      </div>
       <ul class="menu-stack__list">
-        <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#components">Components</a>
+        <li class="menu-stack__item menu-stack__item--title">
+          <a class="menu-stack__link" href="#computers">All Computers &amp; Tablets</a>
         </li>
         <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#helpers">Helpers</a>
+          <a class="menu-stack__link" href="#laptops">Laptops</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#desktops">Desktops</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#monitors">Monitors</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#tablets">Tablets &amp; E-Readers</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 3: Audio & Headphones -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="audio" data-ulu-drilldown-parent="electronics">
+    <nav class="menu-stack" aria-label="Audio and Headphones">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Electronics</span>
+        </button>
+      </div>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item menu-stack__item--title">
+          <a class="menu-stack__link" href="#audio">All Audio &amp; Headphones</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#earbuds">Wireless Earbuds</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link is-active" href="#over-ear" aria-current="page">Over-Ear Headphones</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#speakers">Bluetooth Speakers</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#turntables">Turntables</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 2: Home & Kitchen -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="home-kitchen" data-ulu-drilldown-parent="main">
+    <nav class="menu-stack" aria-label="Home and Kitchen">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Shop</span>
+        </button>
+      </div>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item menu-stack__item--title">
+          <a class="menu-stack__link" href="#home-kitchen">All Home &amp; Kitchen</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#coffee">Coffee &amp; Espresso</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#cookware">Cookware</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#lighting">Lighting</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#storage">Storage &amp; Organization</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 2: Apparel -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="apparel" data-ulu-drilldown-parent="main">
+    <nav class="menu-stack" aria-label="Apparel">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Shop</span>
+        </button>
+      </div>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item menu-stack__item--title">
+          <a class="menu-stack__link" href="#apparel">All Apparel</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#outerwear">Outerwear</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#footwear">Footwear</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#basics">Everyday Basics</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#accessories">Accessories</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Parent Links with Split Expand Button
+  description: |
+    Uses `.menu-stack__item--split` and `.menu-stack__action` so parent categories remain direct links while a separated button drills into child categories.
+-->
+<div class="drilldown" data-ulu-drilldown style="max-width: 22rem;">
+  <!-- Level 1: Main Store Menu -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="split-main">
+    <nav class="menu-stack" aria-label="Shop Departments">
+      <h3 class="menu-stack__label">Shop</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#new-arrivals">New Arrivals</a>
+        </li>
+        <li class="menu-stack__item menu-stack__item--split">
+          <a class="menu-stack__link" href="#electronics">Electronics</a>
+          <button
+            type="button"
+            class="menu-stack__action"
+            data-ulu-drilldown-target="split-electronics"
+            aria-label="Browse Electronics"
+          >
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item menu-stack__item--split">
+          <a class="menu-stack__link" href="#home-kitchen">Home &amp; Kitchen</a>
+          <button
+            type="button"
+            class="menu-stack__action"
+            data-ulu-drilldown-target="split-home-kitchen"
+            aria-label="Browse Home and Kitchen"
+          >
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item menu-stack__item--split">
+          <a class="menu-stack__link" href="#apparel">Apparel</a>
+          <button
+            type="button"
+            class="menu-stack__action"
+            data-ulu-drilldown-target="split-apparel"
+            aria-label="Browse Apparel"
+          >
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item menu-stack__item--separator-before">
+          <a class="menu-stack__link" href="#sale">Sale &amp; Clearance</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#gift-cards">Gift Cards</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 2: Electronics -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="split-electronics" data-ulu-drilldown-parent="split-main">
+    <nav class="menu-stack" aria-label="Electronics">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Shop</span>
+        </button>
+      </div>
+      <h3 class="menu-stack__label">Electronics</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item menu-stack__item--split">
+          <a class="menu-stack__link" href="#computers">Computers &amp; Tablets</a>
+          <button
+            type="button"
+            class="menu-stack__action"
+            data-ulu-drilldown-target="split-computers"
+            aria-label="Browse Computers and Tablets"
+          >
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item menu-stack__item--split">
+          <a class="menu-stack__link" href="#audio">Audio &amp; Headphones</a>
+          <button
+            type="button"
+            class="menu-stack__action"
+            data-ulu-drilldown-target="split-audio"
+            aria-label="Browse Audio and Headphones"
+          >
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#smart-home">Smart Home</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#cameras">Cameras &amp; Accessories</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 3: Computers & Tablets -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="split-computers" data-ulu-drilldown-parent="split-electronics">
+    <nav class="menu-stack" aria-label="Computers and Tablets">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Electronics</span>
+        </button>
+      </div>
+      <h3 class="menu-stack__label">Computers &amp; Tablets</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#laptops">Laptops</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#desktops">Desktops</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#monitors">Monitors</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#tablets">Tablets &amp; E-Readers</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 3: Audio & Headphones -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="split-audio" data-ulu-drilldown-parent="split-electronics">
+    <nav class="menu-stack" aria-label="Audio and Headphones">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Electronics</span>
+        </button>
+      </div>
+      <h3 class="menu-stack__label">Audio &amp; Headphones</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#earbuds">Wireless Earbuds</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link is-active" href="#over-ear" aria-current="page">Over-Ear Headphones</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#speakers">Bluetooth Speakers</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#turntables">Turntables</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 2: Home & Kitchen -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="split-home-kitchen" data-ulu-drilldown-parent="split-main">
+    <nav class="menu-stack" aria-label="Home and Kitchen">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Shop</span>
+        </button>
+      </div>
+      <h3 class="menu-stack__label">Home &amp; Kitchen</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#coffee">Coffee &amp; Espresso</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#cookware">Cookware</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#lighting">Lighting</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#storage">Storage &amp; Organization</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Level 2: Apparel -->
+  <div class="drilldown__panel" data-ulu-drilldown-panel="split-apparel" data-ulu-drilldown-parent="split-main">
+    <nav class="menu-stack" aria-label="Apparel">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Shop</span>
+        </button>
+      </div>
+      <h3 class="menu-stack__label">Apparel</h3>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#outerwear">Outerwear</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#footwear">Footwear</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#basics">Everyday Basics</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#accessories">Accessories</a>
         </li>
       </ul>
     </nav>
@@ -97,47 +404,74 @@
 <!-- @ulu-demo
   title: Contextual Initial Panel
   description: |
-    Opens directly on a nested panel (`initial: "section"`) while pre-seeding the navigation stack via `data-ulu-drilldown-parent="main"`.
+    Opens directly on a nested category (`initial: "audio"`) while pre-seeding the full parent chain (`main` -> `electronics` -> `audio`).
 -->
-<div class="drilldown" data-ulu-drilldown='{ "initial": "section" }' style="max-width: 22rem;">
+<div class="drilldown" data-ulu-drilldown='{ "initial": "audio" }' style="max-width: 22rem;">
   <div class="drilldown__panel" data-ulu-drilldown-panel="main">
-    <nav class="menu-stack" aria-label="Main Navigation">
-      <h3 class="menu-stack__label">Main Menu</h3>
+    <nav class="menu-stack" aria-label="Shop Departments">
+      <h3 class="menu-stack__label">Shop</h3>
       <ul class="menu-stack__list">
         <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#home">Home</a>
+          <a class="menu-stack__link" href="#new-arrivals">New Arrivals</a>
         </li>
         <li class="menu-stack__item">
-          <button type="button" class="menu-stack__link is-active" data-ulu-drilldown-target="section">
-            <span class="menu-stack__link-text">Navigation Components</span>
+          <button type="button" class="menu-stack__link is-active" data-ulu-drilldown-target="electronics">
+            <span class="menu-stack__link-text">Electronics</span>
             <span class="fas fa-chevron-right" aria-hidden="true"></span>
           </button>
         </li>
         <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#changelog">Changelog</a>
+          <a class="menu-stack__link" href="#sale">Sale &amp; Clearance</a>
         </li>
       </ul>
     </nav>
   </div>
 
-  <div class="drilldown__panel" data-ulu-drilldown-panel="section" data-ulu-drilldown-parent="main">
-    <div class="drilldown__header">
-      <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
-        <span class="fas fa-chevron-left" aria-hidden="true"></span>
-        <span>Main Menu</span>
-      </button>
-    </div>
-    <nav class="menu-stack" aria-label="Navigation Components">
-      <h3 class="menu-stack__label">Navigation</h3>
+  <div class="drilldown__panel" data-ulu-drilldown-panel="electronics" data-ulu-drilldown-parent="main">
+    <nav class="menu-stack" aria-label="Electronics">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Shop</span>
+        </button>
+      </div>
       <ul class="menu-stack__list">
-        <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#breadcrumb">Breadcrumb</a>
+        <li class="menu-stack__item menu-stack__item--title">
+          <a class="menu-stack__link" href="#electronics">All Electronics</a>
         </li>
         <li class="menu-stack__item">
-          <a class="menu-stack__link is-active" href="#drilldown" aria-current="page">Drilldown</a>
+          <button type="button" class="menu-stack__link is-active" data-ulu-drilldown-target="audio">
+            <span class="menu-stack__link-text">Audio &amp; Headphones</span>
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+          </button>
         </li>
         <li class="menu-stack__item">
-          <a class="menu-stack__link" href="#menu-stack">Menu Stack</a>
+          <a class="menu-stack__link" href="#smart-home">Smart Home</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="drilldown__panel" data-ulu-drilldown-panel="audio" data-ulu-drilldown-parent="electronics">
+    <nav class="menu-stack" aria-label="Audio and Headphones">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Electronics</span>
+        </button>
+      </div>
+      <ul class="menu-stack__list">
+        <li class="menu-stack__item menu-stack__item--title">
+          <a class="menu-stack__link" href="#audio">All Audio &amp; Headphones</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#earbuds">Wireless Earbuds</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link is-active" href="#over-ear" aria-current="page">Over-Ear Headphones</a>
+        </li>
+        <li class="menu-stack__item">
+          <a class="menu-stack__link" href="#speakers">Bluetooth Speakers</a>
         </li>
       </ul>
     </nav>
@@ -147,52 +481,66 @@
 <!-- @ulu-demo
   title: Inside a Modal Drawer
   description: |
-    Combines `drilldown` with `modal-builder` (`position: "left"`). Closing the drawer automatically resets the drilldown to its initial contextual panel.
+    Combines `drilldown` with `modal-builder` (`position: "left"`). Closing the drawer automatically resets the drilldown to its initial contextual category.
 -->
 <button type="button" class="button" data-ulu-dialog-trigger="drilldown-drawer-demo">
-  Open Navigation Drawer
+  Open Store Navigation Drawer
 </button>
 
 <div
   id="drilldown-drawer-demo"
-  data-ulu-modal-builder='{ "title": "Navigation", "position": "left" }'
+  data-ulu-modal-builder='{ "title": "Shop Departments", "position": "left" }'
   hidden
 >
-  <div class="drilldown" data-ulu-drilldown='{ "initial": "section", "resetOnDialogClose": true }'>
+  <div class="drilldown" data-ulu-drilldown='{ "initial": "electronics", "resetOnDialogClose": true }'>
     <div class="drilldown__panel" data-ulu-drilldown-panel="main">
-      <nav class="menu-stack" aria-label="Main Navigation">
+      <nav class="menu-stack" aria-label="Shop Departments">
         <ul class="menu-stack__list">
           <li class="menu-stack__item">
-            <a class="menu-stack__link" href="#getting-started">Getting Started</a>
+            <a class="menu-stack__link" href="#new-arrivals">New Arrivals</a>
           </li>
           <li class="menu-stack__item">
-            <button type="button" class="menu-stack__link is-active" data-ulu-drilldown-target="section">
-              <span class="menu-stack__link-text">Current Section</span>
+            <button type="button" class="menu-stack__link is-active" data-ulu-drilldown-target="electronics">
+              <span class="menu-stack__link-text">Electronics</span>
               <span class="fas fa-chevron-right" aria-hidden="true"></span>
             </button>
+          </li>
+          <li class="menu-stack__item">
+            <a class="menu-stack__link" href="#home-kitchen">Home &amp; Kitchen</a>
+          </li>
+          <li class="menu-stack__item">
+            <a class="menu-stack__link" href="#apparel">Apparel</a>
           </li>
         </ul>
       </nav>
     </div>
 
-    <div class="drilldown__panel" data-ulu-drilldown-panel="section" data-ulu-drilldown-parent="main">
-      <div class="drilldown__header">
-        <button type="button" class="drilldown__back button button--transparent button--small" data-ulu-drilldown-back>
-          <span class="fas fa-chevron-left" aria-hidden="true"></span>
-          <span>Back to Main Menu</span>
-        </button>
-      </div>
-      <nav class="menu-stack" aria-label="Current Section">
+    <div class="drilldown__panel" data-ulu-drilldown-panel="electronics" data-ulu-drilldown-parent="main">
+      <nav class="menu-stack" aria-label="Electronics">
+        <div class="drilldown__header">
+          <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+            <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+            <span class="menu-stack__link-text">Back to Shop</span>
+          </button>
+        </div>
         <ul class="menu-stack__list">
-          <li class="menu-stack__item">
-            <a class="menu-stack__link is-active" href="#drilldown" aria-current="page">Drilldown</a>
+          <li class="menu-stack__item menu-stack__item--title">
+            <a class="menu-stack__link" href="#electronics">All Electronics</a>
           </li>
           <li class="menu-stack__item">
-            <a class="menu-stack__link" href="#menu-stack">Menu Stack</a>
+            <a class="menu-stack__link" href="#computers">Computers &amp; Tablets</a>
+          </li>
+          <li class="menu-stack__item">
+            <a class="menu-stack__link is-active" href="#audio" aria-current="page">Audio &amp; Headphones</a>
+          </li>
+          <li class="menu-stack__item">
+            <a class="menu-stack__link" href="#smart-home">Smart Home</a>
+          </li>
+          <li class="menu-stack__item">
+            <a class="menu-stack__link" href="#cameras">Cameras &amp; Accessories</a>
           </li>
         </ul>
       </nav>
     </div>
   </div>
 </div>
-

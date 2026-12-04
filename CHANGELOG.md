@@ -2,6 +2,12 @@
 
 ## 0.8.0
 
+- `scss > menu-stack`
+  - Add option for split item (for actions)
+  - Add action (new element for buttons/actions)
+  - Change focus to new focus-visible 
+- Docs site major refresh
+- **New** `drilldown`scss and js modules for drilldown navigation
 - Core Form Module (`scss/form`) **Breaking**
   - **Breaking Change**: Separated visual control styling and configurations from `form-theme` into a new core module `scss/form`.
   - Moved all element-level configurations (borders, padding, checkbox/radio dimensions, offsets, outlines) from `form-theme` to the `form` core module.

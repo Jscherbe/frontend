@@ -32,13 +32,13 @@ Because `drilldown` is styling-agnostic regarding panel contents, existing compo
   </div>
 
   <div class="drilldown__panel" data-ulu-drilldown-panel="javascript" data-ulu-drilldown-parent="main">
-    <div class="drilldown__header">
-      <button type="button" class="drilldown__back button button--transparent" data-ulu-drilldown-back>
-        <span class="fas fa-chevron-left" aria-hidden="true"></span>
-        <span>Back to Main Menu</span>
-      </button>
-    </div>
     <nav class="menu-stack" aria-label="JavaScript Section">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to Main Menu</span>
+        </button>
+      </div>
       <ul class="menu-stack__list">
         <li class="menu-stack__item">
           <button type="button" class="menu-stack__link" data-ulu-drilldown-target="ui">
@@ -51,13 +51,13 @@ Because `drilldown` is styling-agnostic regarding panel contents, existing compo
   </div>
 
   <div class="drilldown__panel" data-ulu-drilldown-panel="ui" data-ulu-drilldown-parent="javascript">
-    <div class="drilldown__header">
-      <button type="button" class="drilldown__back button button--transparent" data-ulu-drilldown-back>
-        <span class="fas fa-chevron-left" aria-hidden="true"></span>
-        <span>Back to JavaScript</span>
-      </button>
-    </div>
     <nav class="menu-stack" aria-label="UI Modules">
+      <div class="drilldown__header">
+        <button type="button" class="menu-stack__link" data-ulu-drilldown-back>
+          <span class="menu-stack__link-icon fas fa-chevron-left" aria-hidden="true"></span>
+          <span class="menu-stack__link-text">Back to JavaScript</span>
+        </button>
+      </div>
       <ul class="menu-stack__list">
         <li class="menu-stack__item">
           <a class="menu-stack__link" href="/javascript/ui/drilldown/">Drilldown</a>
