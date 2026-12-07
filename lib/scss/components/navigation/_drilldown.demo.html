@@ -195,7 +195,7 @@
 <!-- @ulu-demo
   title: Parent Links with Split Expand Button
   description: |
-    Uses `.menu-stack__item--split` and `.menu-stack__action` so parent categories remain direct links while a separated button drills into child categories.
+    Uses `.menu-stack__link-action-row` and `.menu-stack__action` so parent categories remain direct links while a separated button drills into child categories.
 -->
 <div class="drilldown" data-ulu-drilldown style="max-width: 22rem;">
   <!-- Level 1: Main Store Menu -->
@@ -206,38 +206,44 @@
         <li class="menu-stack__item">
           <a class="menu-stack__link" href="#new-arrivals">New Arrivals</a>
         </li>
-        <li class="menu-stack__item menu-stack__item--split">
-          <a class="menu-stack__link" href="#electronics">Electronics</a>
-          <button
-            type="button"
-            class="menu-stack__action"
-            data-ulu-drilldown-target="split-electronics"
-            aria-label="Browse Electronics"
-          >
-            <span class="fas fa-chevron-right" aria-hidden="true"></span>
-          </button>
+        <li class="menu-stack__item">
+          <div class="menu-stack__link-action-row">
+            <a class="menu-stack__link" href="#electronics">Electronics</a>
+            <button
+              type="button"
+              class="menu-stack__action"
+              data-ulu-drilldown-target="split-electronics"
+              aria-label="Browse Electronics"
+            >
+              <span class="fas fa-chevron-right" aria-hidden="true"></span>
+            </button>
+          </div>
         </li>
-        <li class="menu-stack__item menu-stack__item--split">
-          <a class="menu-stack__link" href="#home-kitchen">Home &amp; Kitchen</a>
-          <button
-            type="button"
-            class="menu-stack__action"
-            data-ulu-drilldown-target="split-home-kitchen"
-            aria-label="Browse Home and Kitchen"
-          >
-            <span class="fas fa-chevron-right" aria-hidden="true"></span>
-          </button>
+        <li class="menu-stack__item">
+          <div class="menu-stack__link-action-row">
+            <a class="menu-stack__link" href="#home-kitchen">Home &amp; Kitchen</a>
+            <button
+              type="button"
+              class="menu-stack__action"
+              data-ulu-drilldown-target="split-home-kitchen"
+              aria-label="Browse Home and Kitchen"
+            >
+              <span class="fas fa-chevron-right" aria-hidden="true"></span>
+            </button>
+          </div>
         </li>
-        <li class="menu-stack__item menu-stack__item--split">
-          <a class="menu-stack__link" href="#apparel">Apparel</a>
-          <button
-            type="button"
-            class="menu-stack__action"
-            data-ulu-drilldown-target="split-apparel"
-            aria-label="Browse Apparel"
-          >
-            <span class="fas fa-chevron-right" aria-hidden="true"></span>
-          </button>
+        <li class="menu-stack__item">
+          <div class="menu-stack__link-action-row">
+            <a class="menu-stack__link" href="#apparel">Apparel</a>
+            <button
+              type="button"
+              class="menu-stack__action"
+              data-ulu-drilldown-target="split-apparel"
+              aria-label="Browse Apparel"
+            >
+              <span class="fas fa-chevron-right" aria-hidden="true"></span>
+            </button>
+          </div>
         </li>
         <li class="menu-stack__item menu-stack__item--separator-before">
           <a class="menu-stack__link" href="#sale">Sale &amp; Clearance</a>
@@ -260,27 +266,31 @@
       </div>
       <h3 class="menu-stack__label">Electronics</h3>
       <ul class="menu-stack__list">
-        <li class="menu-stack__item menu-stack__item--split">
-          <a class="menu-stack__link" href="#computers">Computers &amp; Tablets</a>
-          <button
-            type="button"
-            class="menu-stack__action"
-            data-ulu-drilldown-target="split-computers"
-            aria-label="Browse Computers and Tablets"
-          >
-            <span class="fas fa-chevron-right" aria-hidden="true"></span>
-          </button>
+        <li class="menu-stack__item">
+          <div class="menu-stack__link-action-row">
+            <a class="menu-stack__link" href="#computers">Computers &amp; Tablets</a>
+            <button
+              type="button"
+              class="menu-stack__action"
+              data-ulu-drilldown-target="split-computers"
+              aria-label="Browse Computers and Tablets"
+            >
+              <span class="fas fa-chevron-right" aria-hidden="true"></span>
+            </button>
+          </div>
         </li>
-        <li class="menu-stack__item menu-stack__item--split">
-          <a class="menu-stack__link" href="#audio">Audio &amp; Headphones</a>
-          <button
-            type="button"
-            class="menu-stack__action"
-            data-ulu-drilldown-target="split-audio"
-            aria-label="Browse Audio and Headphones"
-          >
-            <span class="fas fa-chevron-right" aria-hidden="true"></span>
-          </button>
+        <li class="menu-stack__item">
+          <div class="menu-stack__link-action-row">
+            <a class="menu-stack__link" href="#audio">Audio &amp; Headphones</a>
+            <button
+              type="button"
+              class="menu-stack__action"
+              data-ulu-drilldown-target="split-audio"
+              aria-label="Browse Audio and Headphones"
+            >
+              <span class="fas fa-chevron-right" aria-hidden="true"></span>
+            </button>
+          </div>
         </li>
         <li class="menu-stack__item">
           <a class="menu-stack__link" href="#smart-home">Smart Home</a>

@@ -1,0 +1,12 @@
+EOY Todos:
+  ☐ Update docs
+  ☐ Pull and merge all changes from main/master
+  ☐ Document any new things
+  ☐ Plan out a loose / grid / flexbox component, this will replace old flexbox layout tools
+    ☐ Also think of a plan to simplify the selectors for those and document in changelog
+  ☐ Document all utility classes with demos if needed
+  ☐ Setup a new menu-link element style, this should go in the element module
+    * Design systems normally have hyperlinks and menu style links
+    * Alternatively we could setup different link styles to pull the menu style links from
+    * Need a method of sharing link styling between components when they are menu style links (menu stack, nav strip, etc), this might just be color, unsure need to think through that, looking for a way to abstract out the menu-stack link styling so it can be used independently when needed
+

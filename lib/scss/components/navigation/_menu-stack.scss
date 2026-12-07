@@ -79,10 +79,14 @@ $-fallbacks: (
 /// @prop {Boolean} title-separated-margin [false] Use specific margin for title separated items.
 /// @prop {Dimension} columns-gap [2rem] The gap between columns in a columns menu stack.
 /// @prop {Dimension} columns-min-width [18rem] The minimum width of a column in a columns menu stack.
-/// @prop {Dimension} action-padding-x [0.75em] Horizontal padding for `.menu-stack__action` inside `.menu-stack__item--split`.
+/// @prop {Dimension} action-width [2.25em] Width of `.menu-stack__action` overlaid inside `.menu-stack__link-action-row`.
+/// @prop {Dimension} action-inset [0.2em] Inset spacing around `.menu-stack__action` inside `.menu-stack__link-action-row`.
+/// @prop {Dimension} action-border-radius [null] Optional border radius for `.menu-stack__action` (inherits `link-border-radius` when null).
+/// @prop {Color} action-background-color-link-hover [rgba(255, 255, 255, 0.4)] Background color for `.menu-stack__action` when its sibling `.menu-stack__link` is hovered or focus-visible.
 /// @prop {String|Boolean} action-rule-style [false] Rule style for the vertical divider between the link and `.menu-stack__action` (defaults to `rule-style`).
-/// @prop {Dimension} action-rule-inset [0.35em] Vertical top and bottom inset for the divider rule on `.menu-stack__action`.
-/// @prop {Dimension} compact-action-padding-x [0.55em] Horizontal padding for `.menu-stack__action` when using the compact modifier.
+/// @prop {Dimension} action-rule-inset [0.2em] Vertical top and bottom inset for the divider rule on `.menu-stack__action`.
+/// @prop {Dimension} compact-action-width [1.85em] Width of `.menu-stack__action` when using the compact modifier.
+/// @prop {Dimension} compact-action-inset [0.15em] Inset spacing around `.menu-stack__action` when using the compact modifier.
 /// @prop {Dimension} compact-link-padding-x [0.75em] The links horizontal padding when using the compact option.
 /// @prop {Dimension} compact-link-padding-y [0.25em] The links vertical padding when using the compact option.
 /// @prop {Dimension} compact-link-margin [0.2em] Margin between items when compact
@@ -127,10 +131,14 @@ $config: (
   "link-padding-y": 0.4em,
   "link-transition-duration": 200ms,
   "link-transition-properties": (border-color, background-color, color, box-shadow),
-  "action-padding-x": 0.75em,
+  "action-width": 2.25em,
+  "action-inset": 0.2em,
+  "action-border-radius": null,
+  "action-background-color-link-hover": rgba(255, 255, 255, 0.4),
   "action-rule-style": false,
-  "action-rule-inset": 0.35em,
-  "compact-action-padding-x": 0.55em,
+  "action-rule-inset": 0.2em,
+  "compact-action-width": 1.85em,
+  "compact-action-inset": 0.15em,
   "compact-link-padding-x": 0.75em,
   "compact-link-padding-y": 0.25em,
   "compact-link-margin" : 0.2em,
@@ -195,6 +203,8 @@ $config: (
 
   #{ $prefix } {
     @include cssvar.declare-ulu("menu-stack-link-padding-x", get("link-padding-x"));
+    @include cssvar.declare-ulu("menu-stack-action-width", get("action-width"));
+    @include cssvar.declare-ulu("menu-stack-action-inset", get("action-inset"));
   }
 
   #{ $prefix }--separated {
@@ -281,29 +291,39 @@ $config: (
       background-color: color.get(get("link-background-color-hover"));
     }
   }
-  #{ $prefix }__item--split {
-    display: flex;
-    align-items: stretch;
+  #{ $prefix }__link-action-row {
+    position: relative;
+    margin: get("link-margin") 0;
     > #{ $prefix }__link {
-      flex: 1 1 auto;
-      width: auto;
-      min-width: 0;
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
+      margin: 0;
+      padding-right: calc(#{ cssvar.use-ulu("menu-stack-action-width") } + #{ cssvar.use-ulu("menu-stack-link-padding-x") });
+      &:hover,
+      &:focus-visible {
+        & ~ #{ $prefix }__action:not(:hover, :focus-visible) {
+          background-color: color.get(get("action-background-color-link-hover"));
+        }
+      }
     }
   }
   #{ $prefix }__action {
-    flex: 0 0 auto;
-    width: auto;
+    position: absolute;
+    top: cssvar.use-ulu("menu-stack-action-inset");
+    right: cssvar.use-ulu("menu-stack-action-inset");
+    bottom: cssvar.use-ulu("menu-stack-action-inset");
+    z-index: 2;
+    width: cssvar.use-ulu("menu-stack-action-width");
+    margin: 0;
+    padding: 0;
     justify-content: center;
-    padding-left: get("action-padding-x");
-    padding-right: get("action-padding-x");
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+    border-radius: get("action-border-radius");
+    &:hover,
+    &:focus-visible {
+      z-index: 3;
+    }
     &::before {
       content: "";
       position: absolute;
-      left: 0;
+      left: calc(#{ cssvar.use-ulu("menu-stack-action-inset") } * -1);
       top: get("action-rule-inset");
       bottom: get("action-rule-inset");
       border-left: element.get-rule-style(-fallback("action-rule-style", "rule-style"));
@@ -375,9 +395,9 @@ $config: (
   #{ $prefix }--hanging {
     &:not(#{ $prefix }--columns, #{ $prefix }--columns-fluid) > #{ $prefix }__list > #{ $prefix }__item,
     &[class*="#{ $prefix-name-only }--columns"] > #{ $prefix }__list > #{ $prefix }__item > #{ $prefix }__list > #{ $prefix }__item {
-      &:not(#{ $prefix }__item--split) > #{ $prefix }__link,
+      > #{ $prefix }__link,
       > #{ $prefix }__collapsible,
-      &#{ $prefix }__item--split {
+      > #{ $prefix }__link-action-row {
         margin-left: calc(cssvar.use-ulu("menu-stack-link-padding-x") * -1);
         margin-right: calc(cssvar.use-ulu("menu-stack-link-padding-x") * -1);
         width: calc(100% + (cssvar.use-ulu("menu-stack-link-padding-x") * 2));
@@ -390,23 +410,28 @@ $config: (
     $compact-x: get("compact-link-padding-x");
     
     @include cssvar.declare-ulu("menu-stack-link-padding-x", $compact-x);
+    @include cssvar.declare-ulu("menu-stack-action-width", get("compact-action-width"));
+    @include cssvar.declare-ulu("menu-stack-action-inset", get("compact-action-inset"));
 
     #{ $prefix }__selectable,
     #{ $prefix }__toggle,
-    #{ $prefix }__link,
-    #{ $prefix }__action {
+    #{ $prefix }__link {
       border-radius: get("compact-link-border-radius");
       margin: get("compact-link-margin") 0;
     }
-    #{ $prefix }__toggle,
-    #{ $prefix }__link,
-    #{ $prefix }__action {
-      padding-top: $compact-y;
-      padding-bottom: $compact-y;
+    #{ $prefix }__link-action-row {
+      margin: get("compact-link-margin") 0;
+      > #{ $prefix }__link {
+        margin: 0;
+      }
     }
     #{ $prefix }__action {
-      padding-left: get("compact-action-padding-x");
-      padding-right: get("compact-action-padding-x");
+      border-radius: get("compact-link-border-radius");
+    }
+    #{ $prefix }__toggle,
+    #{ $prefix }__link {
+      padding-top: $compact-y;
+      padding-bottom: $compact-y;
     }
     #{ $prefix }__selectable label,
     #{ $prefix }__selectable-label {
