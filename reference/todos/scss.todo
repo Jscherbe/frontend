@@ -1,4 +1,29 @@
 Important:
+  ☐ Card title needs line-height setting
+  ☐ @VERY-IMPORTANT Vendors have changed the defaults for dialog we need to account for 'color'
+    * We should probably set dialog { color: inherit; background-color: transparent; } to our base and then maybe don't touch modals normally uses body but maybe we add an option
+    * Currently modals are using black which isn't what we want
+  ☐ Consider adding a badge layout?
+    ☐ To handle the common badge/user like layouts (inline badge on the right text on the left and stacked badge layout)
+      * Would this be useful, does this conflict with graphic-text layout?
+      * This can already be accomplished with simple atomic like layouts
+      * Not sure if this is useful to maintain and has a clear use/need for a component in this library, may be site specific 
+  ☐ @important In form theme checkbox/radios expand larger than bounds as they have max-width 100% (but the input takes up space and they have flex-shrink 0), should have a style just for labels of radio/checkbox to flex 1 1 auto
+    * Updated wbg app when this is updated
+  ☐ Should captioned figure allow center / center (has option in base builder)
+  ☐ Consider adding break-inside: avoid; page-break-inside: avoid; to unordered and ordered lists? Maybe not page break but the break inside is useful when using css columns (ie. column-width: 30rem)
+  ☐ Create a reusable data-box component based on `reference/code-todo/_date-box.scss`
+  ☐ Sticky list needs updated background context defaults to .theme-dark class
+  ☐ Button verbose needs icon position modifier for icon before/start/left
+  ☐ Should core button.scss font-size default to null (inherit), normally want it that way
+  ☐ Form theme label set to flex: 1 for checkbox and radio (maybe works for all though) @important
+  ☐ List Inline needs to only select direct descendants?
+    * Since this can be a wrapper (for old legacy markup) we may need to get clever with selectors or just make the assumpution that ul.list-inline > li gets the specific selector when .list-inline ul li for the wrapper since adding direct descendant will have not effect (since every ul is ul > li)
+  ☐ Table scroller margin is outputting as 1em, 0 (should be space list not comma separated)
+  ☐ Definition list should have margin options for controlling space between the dt/dd
+  ☐ Button Verbose use gap instead of margins on inner layout (so no margin if one of the child elements is missing)
+  ☐ Need to add an option for select (and select option) color and background color in form-theme or new form module @important
+    * This is needed for Edge which uses native UI which is expected and sets the color but doesn't choose a dark color for color-scheme dark (when not on root element, like a section with dark background). Need this to work correctly by default and with cssvar's
   ☐ Setup list/grid switcher (mostly js component though)
   ☐ Setup switch component
     ☐ Should work with tabs, buttons, radios, checkboxes (singular and multi/group) @in-progress
