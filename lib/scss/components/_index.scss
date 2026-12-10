@@ -67,6 +67,7 @@ $all-includes: (
   "modal",
   "nav-strip",
   "overlay-section",
+  "pack",
   "pager",
   "panel",
   "placeholder-block",
@@ -242,6 +243,9 @@ $current-includes: $all-includes;
   }
   @if (list.index($includes, "overlay-section")) {
     @include layout.overlay-section-styles;
+  }
+  @if (list.index($includes, "pack")) {
+    @include layout.pack-styles;
   }
   @if (list.index($includes, "pager")) {
     @include navigation.pager-styles;

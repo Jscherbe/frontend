@@ -12,6 +12,7 @@
 @forward "hero" as hero-*;
 @forward "image-grid" as image-grid-*;
 @forward "overlay-section" as overlay-section-*;
+@forward "pack" as pack-*;
 @forward "panel" as panel-*;
 @forward "rail" as rail-*;
 @forward "ratio-box" as ratio-box-*;
@@ -26,6 +27,7 @@
 @use "hero";
 @use "image-grid";
 @use "overlay-section";
+@use "pack";
 @use "panel";
 @use "rail";
 @use "ratio-box";

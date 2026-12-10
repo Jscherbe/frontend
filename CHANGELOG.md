@@ -1,7 +1,7 @@
 # Change Log
 
 ## 0.8.0
-
+- `scss/components/layout/pack.scss`- New simple flexbox layout component for micro layouts (to replace old base layout-flex- utils)
 - `scss > menu-stack`
   - Add option for split item (for actions)
   - Add action (new element for buttons/actions)

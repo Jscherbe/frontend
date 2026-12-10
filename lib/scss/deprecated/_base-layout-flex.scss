@@ -1,0 +1,53 @@
+////
+/// @group base-layout-flex
+/// Deprecated layout classes (.layout-flex*) kept for backwards compatibility. Use the pack component instead. This module will be removed in a future version.
+////
+
+@use "../selector";
+
+/// Outputs legacy .layout-flex* classes (formerly in base/layout)
+/// @example scss
+///   @include ulu.deprecated-base-layout-flex-styles();
+
+@mixin styles {
+  $prefix: selector.class("layout-flex");
+
+  #{ $prefix } {
+    display: flex;
+  }
+  #{ $prefix }-justified {
+    display: flex;
+    justify-content: space-between;
+  }
+  #{ $prefix }-center {
+    display: flex;
+    align-items: center;
+  }
+  #{ $prefix }-center-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #{ $prefix }-justify-end {
+    display: flex;
+    justify-content: flex-end;
+  }
+  #{ $prefix }-baseline {
+    display: flex;
+    align-items: baseline;
+  }
+  #{ $prefix }-end {
+    display: flex;
+    align-items: flex-end;
+  }
+  #{ $prefix }-column {
+    display: flex;
+    flex-direction: column;
+  }
+  #{ $prefix }-column-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+

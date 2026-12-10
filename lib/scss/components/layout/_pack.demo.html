@@ -1,0 +1,196 @@
+<!-- @ulu-demo
+  title: Basic Pack
+  description: |
+    A bare `.pack` creates a horizontal, vertically centered, non-wrapping row with the default gap.
+-->
+<div class="pack">
+  <span class="badge">New</span>
+  <span>Release notes for the 2026 layout update</span>
+</div>
+
+<!-- @ulu-demo
+  title: Title & Actions
+  description: |
+    Align headings and links along their typographic baseline with `.pack--baseline`, and push trailing actions to the end with `.pack__push` without an extra wrapper.
+-->
+<div class="pack pack--baseline">
+  <h2 class="h3 no-margin pack__push">Recent Activity</h2>
+  <a href="#">Archive</a>
+  <a href="#">View all</a>
+</div>
+
+<!-- @ulu-demo
+  title: Toolbar with Push & Pull
+  description: |
+    Combine `.pack__push`, `.pack__fixed`, and `.pack__pull` to split a toolbar into left controls, a centered status readout, and right actions.
+-->
+<div class="pack pack--wrap-max-small">
+  <button class="button button--small button--outline">Filter</button>
+  <button class="button button--small button--outline pack__push">Sort</button>
+  <span class="type-small pack__fixed">42 results</span>
+  <button class="button button--small button--outline pack__pull">Export</button>
+  <button class="button button--small">New Item</button>
+</div>
+
+<!-- @ulu-demo
+  title: Wrapping Group & Gap Modifiers
+  description: |
+    Use `.pack--wrap` for wrapping rows of buttons or tags, `.pack--gap-*` for preset spacing, or set `--ulu-pack-gap` inline for one-off values.
+-->
+<div class="pack pack--stack">
+  <div class="pack pack--wrap pack--gap-none">
+    <span class="tag">gap-none</span>
+    <span class="tag">Design</span>
+    <span class="tag">Frontend</span>
+    <span class="tag">Accessibility</span>
+  </div>
+  <div class="pack pack--wrap pack--gap-small-x">
+    <span class="tag">gap-small-x</span>
+    <span class="tag">Design</span>
+    <span class="tag">Frontend</span>
+    <span class="tag">Accessibility</span>
+  </div>
+  <div class="pack pack--wrap pack--gap-small">
+    <span class="tag">gap-small</span>
+    <span class="tag">Design</span>
+    <span class="tag">Frontend</span>
+    <span class="tag">Accessibility</span>
+  </div>
+  <div class="pack pack--wrap">
+    <span class="tag">default gap</span>
+    <span class="tag">Design</span>
+    <span class="tag">Frontend</span>
+    <span class="tag">Accessibility</span>
+  </div>
+  <div class="pack pack--wrap pack--gap-large">
+    <span class="tag">gap-large</span>
+    <span class="tag">Design</span>
+    <span class="tag">Frontend</span>
+    <span class="tag">Accessibility</span>
+  </div>
+  <div class="pack pack--wrap" style="--ulu-pack-gap: 0.35em;">
+    <span class="tag">--ulu-pack-gap: 0.35em</span>
+    <span class="tag">Design</span>
+    <span class="tag">Frontend</span>
+    <span class="tag">Accessibility</span>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Stack & Visual Alignment
+  description: |
+    In `.pack--stack`, `--start` / `--end` still control inline (horizontal) alignment and `--top` / `--bottom` still control vertical alignment. Combining `--center` with `--top` centers horizontally while pinning to the top.
+-->
+<div class="pack pack--wrap pack--equal">
+  <div class="callout pack pack--stack pack--start" style="min-height: 9rem;">
+    <span class="tag">.pack--stack.pack--start</span>
+    <span class="tag">Item</span>
+  </div>
+  <div class="callout pack pack--stack pack--center" style="min-height: 9rem;">
+    <span class="tag">.pack--stack.pack--center</span>
+    <span class="tag">Item</span>
+  </div>
+  <div class="callout pack pack--stack pack--end" style="min-height: 9rem;">
+    <span class="tag">.pack--stack.pack--end</span>
+    <span class="tag">Item</span>
+  </div>
+  <div class="callout pack pack--stack pack--center pack--top" style="min-height: 9rem;">
+    <span class="tag">.pack--stack.pack--center.pack--top</span>
+    <span class="tag">Top-pinned</span>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Row Alignment
+  description: |
+    Visual alignment modifiers (`--top`, `--bottom`, `--center`, `--end`, `--justified`) shown with items of varying heights.
+-->
+<div class="pack pack--stack">
+  <div class="callout pack pack--top">
+    <span class="tag" style="padding-block: 1rem;">Tall</span>
+    <span class="tag">.pack--top</span>
+  </div>
+  <div class="callout pack pack--bottom">
+    <span class="tag" style="padding-block: 1rem;">Tall</span>
+    <span class="tag">.pack--bottom</span>
+  </div>
+  <div class="callout pack pack--center">
+    <span class="tag" style="padding-block: 1rem;">Tall</span>
+    <span class="tag">.pack--center</span>
+  </div>
+  <div class="callout pack pack--end">
+    <span class="tag" style="padding-block: 1rem;">Tall</span>
+    <span class="tag">.pack--end</span>
+  </div>
+  <div class="callout pack pack--justified">
+    <span class="tag" style="padding-block: 1rem;">Start</span>
+    <span class="tag">.pack--justified</span>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Callout Inner Layout
+  description: |
+    Inside `.pack--stack`, `.pack__pull` translates to `margin-block-start: auto`, pinning the footer row to the bottom while nested horizontal packs keep their own horizontal behavior.
+-->
+<div class="callout pack pack--stack" style="min-height: 12rem;">
+  <div class="pack pack--top">
+    <h3 class="h4 no-margin pack__push">Annual Report</h3>
+    <span class="badge pack__fixed">2026</span>
+  </div>
+  <p class="no-margin">Key findings from this year's review.</p>
+  <div class="pack pack--end pack__pull">
+    <a href="#">Read report</a>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Grow & Fixed
+  description: |
+    Use `.pack__grow` for an expanding control (with `min-width: 0` to prevent flex blowout) alongside `.pack__fixed` for a button that never shrinks.
+-->
+<div class="pack pack--wrap-max-small">
+  <input type="search" class="pack__grow" aria-label="Search" placeholder="Search documentation...">
+  <button class="button button--small pack__fixed">Search</button>
+</div>
+
+<!-- @ulu-demo
+  title: Equal Widths
+  description: |
+    `.pack--equal` gives direct children equal flex widths (`flex: 1 1 0; min-width: 0`) without leaking into nested packs.
+-->
+<div class="pack pack--equal pack--gap-small">
+  <button class="button button--outline">Cancel</button>
+  <button class="button">Confirm</button>
+</div>
+
+<!-- @ulu-demo
+  title: Responsive Modifiers
+  description: |
+    Resize the viewport below the `small` breakpoint to see `.pack--stack-max-small` collapse into a full-width stack and `.pack--wrap-max-small` wrap its nested button group.
+-->
+<div class="pack pack--stack">
+  <div class="callout pack pack--justified pack--stack-max-small">
+    <h3 class="h4 no-margin">Billing Settings</h3>
+    <button class="button button--small">Update Payment</button>
+  </div>
+  <div class="callout pack pack--justified pack--wrap-max-small">
+    <h3 class="h4 no-margin">Project Files</h3>
+    <div class="pack pack--gap-small">
+      <button class="button button--small button--outline">Upload</button>
+      <button class="button button--small">New Folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: RTL Support
+  description: |
+    Logical flex alignment (`--start`, `--end`) and logical auto margins (`__push`, `__pull`) flip automatically under `dir="rtl"`.
+-->
+<div class="callout pack" dir="rtl">
+  <h3 class="h4 no-margin pack__push">النشاط الأخير</h3>
+  <a href="#">الأرشيف</a>
+  <a href="#">عرض الكل</a>
+</div>
+

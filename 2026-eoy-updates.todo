@@ -2,12 +2,19 @@ EOY Todos:
   ✔ Update docs @done
   ✔ Pull and merge all changes from main/master @done
   ☐ Document any new things
-  ☐ Plan out a loose / grid / flexbox component, this will replace old flexbox layout tools
+  ☐ Plan out a loose / grid / flexbox component, this will replace old flexbox layout tools @in-progress
     ☐ Also think of a plan to simplify the selectors for those and document in changelog
     ☐ Update change log with the changes @important
+    ☐ Double check the cascade with the new deprecated layout utils
+      ☐ Document this in changelog
+      ☐ Do users spit this out themselves or do we have an emitter like components, etc. Note that these would likely need to be emitted where they were before?
+        ☐ Should we instead just create config in base/layout to output deprecated stuff, and then maybe it pulls from deprecated module (so it keeps emitting where it was)
+    ☐ Thoroughly look through and test new pack component
   ☐ Document all utility classes with demos if needed
   ☐ Setup a new menu-link element style, this should go in the element module
     * Design systems normally have hyperlinks and menu style links
     * Alternatively we could setup different link styles to pull the menu style links from
     * Need a method of sharing link styling between components when they are menu style links (menu stack, nav strip, etc), this might just be color, unsure need to think through that, looking for a way to abstract out the menu-stack link styling so it can be used independently when needed
+  ☐ Double check old scss and js todo and set anything up that's important
+    ☐ Make sure to do the minor things that we've notes in the last few months
 

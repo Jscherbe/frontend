@@ -1,0 +1,187 @@
+////
+/// @group pack
+/// General-purpose flexbox micro layout for small 1D arrangements (toolbars, title + action lockups, button groups, meta lines, centered states, and vertical stacks) with RTL-safe visual alignment, child tension elements, and gap control.
+////
+
+@use "sass:map";
+
+@use "../../utils";
+@use "../../units";
+@use "../../breakpoint";
+@use "../../selector";
+
+/// Module Settings
+/// @type Map
+/// @prop {Dimension} gap [units.get("default")] Default gap between items (set as --ulu-pack-gap on every pack)
+/// @prop {Map} gaps Map of gap modifier names to values, outputs .pack--gap-{name} (pass an empty map to disable)
+/// @prop {List} responsive-breakpoints [("small",)] Breakpoint names (from breakpoint.$sizes) to output --stack-max-{name} and --wrap-max-{name} for (pass an empty list to disable)
+
+$config: (
+  "gap": units.get("default"),
+  "gaps": (
+    "none": 0,
+    "small-x": units.get("small-x"),
+    "small": units.get("small"),
+    "large": units.get("large")
+  ),
+  "responsive-breakpoints": ("small",)
+) !default;
+
+/// Change modules $config
+/// @param {Map} $changes Map of changes
+/// @example scss
+///   @include ulu.component-pack-set(( "gap" : 1em ));
+
+@mixin set($changes) {
+  $config: map.merge($config, $changes) !global;
+}
+
+/// Get a config option
+/// @param {String} $name Name of property
+/// @return {*} Property value
+/// @example scss
+///   $gap: ulu.component-pack-get("gap");
+
+@function get($name) {
+  @return utils.require-map-get($config, $name, "pack [config]");
+}
+
+/// Prints component styles
+/// @example scss
+///   @include ulu.component-pack-styles();
+
+@mixin styles {
+  $prefix: selector.class("pack");
+
+  // 1. Base block
+  #{ $prefix } {
+    --ulu-pack-gap: #{ get("gap") };
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--ulu-pack-gap);
+  }
+
+  // 2. Flow modifiers
+  #{ $prefix }--wrap {
+    flex-wrap: wrap;
+  }
+  #{ $prefix }--stack {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #{ $prefix }--equal {
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  // 3. Distribution modifiers
+  #{ $prefix }--justified {
+    justify-content: space-between;
+  }
+  #{ $prefix }--center {
+    justify-content: center;
+    align-items: center;
+  }
+
+  // 4. Visual alignment modifiers
+  // Shared (same meaning in row and stack)
+  #{ $prefix }--baseline {
+    align-items: baseline;
+  }
+  #{ $prefix }--stretch {
+    align-items: stretch;
+  }
+
+  // Row mode (default)
+  #{ $prefix }--top:where(:not(#{ $prefix }--stack)) {
+    align-items: flex-start;
+  }
+  #{ $prefix }--bottom:where(:not(#{ $prefix }--stack)) {
+    align-items: flex-end;
+  }
+  #{ $prefix }--start:where(:not(#{ $prefix }--stack)) {
+    justify-content: flex-start;
+  }
+  #{ $prefix }--end:where(:not(#{ $prefix }--stack)) {
+    justify-content: flex-end;
+  }
+
+  // Stack mode (absorbs the flexbox axis swap)
+  #{ $prefix }--stack:where(#{ $prefix }--top) {
+    justify-content: flex-start;
+  }
+  #{ $prefix }--stack:where(#{ $prefix }--bottom) {
+    justify-content: flex-end;
+  }
+  #{ $prefix }--stack:where(#{ $prefix }--start) {
+    align-items: flex-start;
+  }
+  #{ $prefix }--stack:where(#{ $prefix }--end) {
+    align-items: flex-end;
+  }
+
+  // 5. Gap modifiers
+  @each $name, $value in get("gaps") {
+    #{ $prefix }--gap-#{ $name } {
+      --ulu-pack-gap: #{ $value };
+    }
+  }
+
+  // 6. Child elements
+  #{ $prefix }__push {
+    margin-inline-end: auto;
+  }
+  #{ $prefix }__pull {
+    margin-inline-start: auto;
+  }
+  #{ $prefix }__grow {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  #{ $prefix }__fixed {
+    flex: 0 0 auto;
+  }
+  #{ $prefix }__full {
+    flex-basis: 100%;
+  }
+
+  // 7. Stack-mode child overrides
+  #{ $prefix }--stack > #{ $prefix }__push {
+    margin-inline-end: 0;
+    margin-block-end: auto;
+  }
+  #{ $prefix }--stack > #{ $prefix }__pull {
+    margin-inline-start: 0;
+    margin-block-start: auto;
+  }
+  #{ $prefix }--stack > #{ $prefix }__grow {
+    min-width: auto;
+    min-height: 0;
+  }
+
+  // 8. Responsive modifiers
+  @each $breakpoint in get("responsive-breakpoints") {
+    @include breakpoint.max($breakpoint) {
+      #{ $prefix }--stack-max-#{ $breakpoint } {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+
+        > #{ $prefix }__push {
+          margin-inline-end: 0;
+        }
+        > #{ $prefix }__pull {
+          margin-inline-start: 0;
+        }
+      }
+      #{ $prefix }--wrap-max-#{ $breakpoint } {
+        flex-wrap: wrap;
+      }
+    }
+  }
+}
+

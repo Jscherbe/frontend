@@ -7,17 +7,18 @@
 @use "../layout";
 @use "../selector";
 @use "../utils";
+@use "../deprecated/base-layout-flex";
 
 /// Module Settings
 /// @type Map
 /// @prop {Boolean} containers [true] Enables container styling.
 /// @prop {Boolean} container-nested-no-padding [false] Toggles whether nested receive horizontal padding or not. 
-/// @prop {Boolean} layout-flex [true] Enables layout-flex styling.
+/// @prop {Boolean} legacy-layout-flex [false] @deprecated Enables legacy `.layout-flex*` styling via `deprecated/base-layout-flex`. Use the `pack` component instead.
 
 $config: (
   "containers" : true,
   "container-nested-no-padding" : false,
-  "layout-flex" : true,
+  "legacy-layout-flex" : false,
 ) !default;
 
 /// Change modules $config
@@ -61,45 +62,7 @@ $config: (
     }
   }
 
-  @if (get("layout-flex")) {
-    $prefix: selector.class("layout-flex");
-
-    #{ $prefix } {
-      display: flex;
-    }
-    #{ $prefix }-justified {
-      display: flex;
-      justify-content: space-between;
-    }
-    #{ $prefix }-center {
-      display: flex;
-      align-items: center;
-    }
-    #{ $prefix }-center-all {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #{ $prefix }-justify-end {
-      display: flex;
-      justify-content: flex-end;
-    }
-    #{ $prefix }-baseline {
-      display: flex;
-      align-items: baseline;
-    }
-    #{ $prefix }-end {
-      display: flex;
-      align-items: flex-end;
-    }
-    #{ $prefix }-column {
-      display: flex;
-      flex-direction: column;
-    }
-    #{ $prefix }-column-center {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+  @if (get("legacy-layout-flex")) {
+    @include base-layout-flex.styles;
   }
 }
