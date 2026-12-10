@@ -1,3 +1,5 @@
+import { escapeHtml, renderInlineMarkdown } from "../../utils/doc-graph.js";
+
 export default function(eleventyConfig) {
   eleventyConfig.addFilter("optionsTable", tableTemplate);
 }
@@ -6,7 +8,7 @@ export default function(eleventyConfig) {
 function tableTemplate(items, caption) {
   return `
 <table class="data-table options-table">
-${ caption ? `<caption> ${ caption }</caption>` : "" }
+${ caption ? `<caption>${ escapeHtml(caption) }</caption>` : "" }
 <thead>
 <tr>
 <th>Option</th>
@@ -24,29 +26,13 @@ ${ items.map(rowTemplate).join("\n") }
 function rowTemplate(item) {
   return `
 <tr>
-<td><strong>${ item.name }</strong></td>
-<td><strong>${ item.values }</strong></td>
+<td><strong>${ escapeHtml(item.name) }</strong></td>
+<td><strong>${ escapeHtml(item.values) }</strong></td>
 <td>
-${ item.description ? `<p>${ item.description }</p>` : "" }
+${ item.description ? `<p>${ renderInlineMarkdown(item.description) }</p>` : "" }
 ${ item.example ? `<p class="options-table__example"><code>${ escapeHtml(item.example) }</code></p>` : "" }
 </td>
 </tr>
   `;
-}
-
-function escapeHtml(text) {
-  // console.log(text);
-  return text.replace(/[<>&]/g, (char) => {
-    switch (char) {
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case "&":
-        return "&amp;";
-      default:
-        return char;
-    }
-  });
 }
 

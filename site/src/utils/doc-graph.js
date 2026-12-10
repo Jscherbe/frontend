@@ -1,11 +1,23 @@
 import fs from "fs-extra";
 import path from "path";
 import yaml from "yaml";
+import matter from "gray-matter";
 import MarkdownIt from "markdown-it";
+import { Window } from "happy-dom";
 import { urlize } from "@ulu/utils/string.js";
 import { when } from "@ulu/utils/templating.js";
 
 const mdInline = new MarkdownIt({ html: false });
+
+/**
+ * Escapes HTML special characters (&, <, >, ") using markdown-it's utility
+ * @param {String} str
+ * @returns {String}
+ */
+export function escapeHtml(str) {
+  if (!str) return "";
+  return mdInline.utils.escapeHtml(String(str));
+}
 
 /**
  * Renders an inline markdown string to HTML using markdown-it (with raw HTML escaped)
@@ -18,6 +30,21 @@ export function renderInlineMarkdown(str) {
     .replace(/^\s*\|\s*\r?\n/, "")
     .trim();
   return mdInline.renderInline(cleaned);
+}
+
+/**
+ * Strips inline markdown syntax to plain text using markdown-it's inline token parser
+ * @param {String} str
+ * @returns {String}
+ */
+export function stripInlineMarkdown(str) {
+  if (!str) return "";
+  const tokens = mdInline.parseInline(String(str).trim(), {});
+  const children = tokens[0]?.children || [];
+  return children
+    .map(token => (token.type === "softbreak" || token.type === "hardbreak" ? " " : token.content))
+    .join("")
+    .trim();
 }
 
 const libDir = path.resolve("./lib/");
@@ -69,23 +96,19 @@ export function formatTitle(str) {
  * @returns {Object} { frontmatter, content }
  */
 export function parseFrontmatter(rawContent) {
-  const match = rawContent.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  if (!match) {
+  try {
+    const parsed = matter(rawContent);
+    return {
+      frontmatter: parsed.data || {},
+      content: parsed.content.trim()
+    };
+  } catch (err) {
+    console.error("Error parsing markdown frontmatter:", err);
     return {
       frontmatter: {},
       content: rawContent.trim()
     };
   }
-  let frontmatter = {};
-  try {
-    frontmatter = yaml.parse(match[1]) || {};
-  } catch (err) {
-    console.error("Error parsing markdown frontmatter:", err);
-  }
-  return {
-    frontmatter,
-    content: match[2].trim()
-  };
 }
 
 /**
@@ -961,6 +984,8 @@ export function renderDemoItem(demo, defaultTitle, options = {}) {
     .filter(line => line.trim() !== "")
     .join("\n");
 
+  const modalConfigAttr = escapeHtml(JSON.stringify({ title: modalTitle, size: "fullscreen" }));
+
   if (isNoContainer) {
     return [
       `<div class="api-docs__demo">`,
@@ -975,7 +1000,7 @@ export function renderDemoItem(demo, defaultTitle, options = {}) {
       componentHtml,
       `{% endCodePreview %}`,
       `</div>`,
-      when(isFullscreen, () => `<div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>\n${ safeLiveHtml }\n</div>`),
+      when(isFullscreen, () => `<div id="${ modalId }" data-ulu-modal-builder="${ modalConfigAttr }" hidden>\n${ safeLiveHtml }\n</div>`),
       `</div>`
     ].filter(Boolean).join("\n");
   }
@@ -986,7 +1011,7 @@ export function renderDemoItem(demo, defaultTitle, options = {}) {
     `{% CodePreview %}`,
     when(isFullscreen, () => `<div><button class="button" data-ulu-dialog-trigger="${ modalId }"><span class="button__icon fas fa-expand" aria-hidden="true"></span><span>View Fullscreen Demo</span></button></div>`, componentHtml),
     `{% endCodePreview %}`,
-    when(isFullscreen, () => `<div id="${ modalId }" data-ulu-modal-builder='{ "title": "${ modalTitle }", "size": "fullscreen" }' hidden>\n${ safeLiveHtml }\n</div>`),
+    when(isFullscreen, () => `<div id="${ modalId }" data-ulu-modal-builder="${ modalConfigAttr }" hidden>\n${ safeLiveHtml }\n</div>`),
     `</div>`
   ].filter(Boolean).join("\n");
 }
@@ -1666,6 +1691,8 @@ export function renderJsCategoryIndex(category) {
   };
 }
 
+let _sanitizeWindow = null;
+
 /**
  * Sanitizes demo HTML for static miniature showcase previews:
  * strips data-ulu-* attributes (so JS widgets don't initialize inside thumbnails) and id attributes (prevents duplicate IDs).
@@ -1674,10 +1701,25 @@ export function renderJsCategoryIndex(category) {
  */
 export function sanitizeShowcaseHtml(html) {
   if (!html) return "";
-  return html
-    .replace(/\s+data-ulu-[a-z0-9-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/gi, "")
-    .replace(/\s+id\s*=\s*(?:"[^"]*"|'[^']*')/gi, "")
-    .trim();
+  if (!_sanitizeWindow) {
+    _sanitizeWindow = new Window({
+      settings: {
+        disableJavaScriptEvaluation: true,
+        disableJavaScriptFileLoading: true,
+        disableCSSFileLoading: true
+      }
+    });
+  }
+  const template = _sanitizeWindow.document.createElement("template");
+  template.innerHTML = html;
+  for (const el of template.content.querySelectorAll("*")) {
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.name === "id" || attr.name.startsWith("data-ulu-")) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  }
+  return template.innerHTML.trim();
 }
 
 const SCALED_SHOWCASE_MODULES = new Set([
@@ -2092,7 +2134,7 @@ export function getSearchIndex() {
       url: meta.url,
       group: sectionLabels[meta.section] || "SCSS",
       code: prefixInfo.fullPrefixPattern,
-      description: (meta.description || "").replace(/`/g, ""),
+      description: stripInlineMarkdown(meta.description || ""),
       keywords: kwParts.filter(Boolean).join(" ")
     });
   }
@@ -2110,7 +2152,7 @@ export function getSearchIndex() {
       url: mod.url,
       group: groupLabel,
       code: mod.initExport ? `${ mod.initExport }()` : (mod.classExport || mod.publicExports?.[0] || ""),
-      description: (mod.description || "").replace(/`/g, ""),
+      description: stripInlineMarkdown(mod.description || ""),
       keywords: [
         mod.name,
         ...(mod.publicExports || []),
