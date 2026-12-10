@@ -1,0 +1,28 @@
+<!-- @ulu-demo
+  title: Links Container (.links)
+  description: |
+    Applies standard body hyperlink styling (color, hover, and optional visited state) to all nested `<a>` elements inside `.links`. Use `--no-visited` to omit visited styling and `--no-underline` to remove the underline.
+-->
+<div class="crop-margins">
+  <p class="links">
+    Default container: <a href="#demo-links-1">Standard link</a> and <a href="#demo-links-2">another link</a>.
+  </p>
+  <p class="links links--no-visited">
+    No visited state: <a href="#demo-links-3">Link without visited color</a>.
+  </p>
+  <p class="links links--no-underline">
+    No underline: <a href="#demo-links-4">Link without underline</a>.
+  </p>
+</div>
+
+<!-- @ulu-demo
+  title: Single Link Utility (.link)
+  description: |
+    Applies standard body hyperlink styling directly to an element such as a `<button>` or `<a>`, with `.link--no-visited` and `.link--no-underline` modifiers.
+-->
+<p class="pack pack--wrap">
+  <button type="button" class="link">Button styled as .link</button>
+  <a href="#demo-link-no-visited" class="link link--no-visited">.link--no-visited</a>
+  <a href="#demo-link-no-underline" class="link link--no-underline">.link--no-underline</a>
+</p>
+

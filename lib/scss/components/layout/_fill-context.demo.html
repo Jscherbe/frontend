@@ -1,0 +1,38 @@
+<!-- @ulu-demo
+  title: Fill Context with Explicit Object
+  description: |
+    Frames a child media element using `.fill-context` and `.fill-context__object` with `object-fit: cover` so it fills its parent container.
+-->
+<div class="fill-context" style="height: 240px; max-width: 480px;">
+  <img class="fill-context__object" src="https://picsum.photos/id/1011/800/400" alt="Landscape filling container">
+</div>
+
+<!-- @ulu-demo
+  title: Auto & Contain Modifiers
+  description: |
+    Use `.fill-context--auto` to automatically target a child `<img>` without `.fill-context__object`, and add `.fill-context--contain` to switch from `cover` to `contain`.
+-->
+<div class="pack pack--wrap">
+  <div class="fill-context fill-context--auto" style="width: 240px; height: 180px; border: 1px solid rgba(0, 0, 0, 0.15);">
+    <img src="https://picsum.photos/id/1015/600/400" alt="Auto cover fill">
+  </div>
+  <div class="fill-context fill-context--auto fill-context--contain" style="width: 240px; height: 180px; background: #f3f3f3; border: 1px solid rgba(0, 0, 0, 0.15);">
+    <img src="https://picsum.photos/id/1015/600/400" alt="Auto contain fill">
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Fill Context in Data Grid
+  description: |
+    Combine `.fill-context--in-grid` with `[data-grid]` so the media fills its column on wider viewports and reverts to static flow below the `data-grid` breakpoint.
+-->
+<div data-grid>
+  <div data-grid-item="width: 6" class="fill-context fill-context--auto fill-context--in-grid">
+    <img src="https://picsum.photos/id/1035/600/400" alt="Grid image">
+  </div>
+  <div data-grid-item="width: 6" class="padding">
+    <h3 class="h4 no-margin-top">Adjacent Grid Content</h3>
+    <p class="no-margin">The neighboring column establishes the row height while `.fill-context--in-grid` stretches the image to match on desktop and stacks cleanly on mobile.</p>
+  </div>
+</div>
+

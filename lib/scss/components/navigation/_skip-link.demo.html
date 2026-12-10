@@ -1,0 +1,30 @@
+<!-- @ulu-demo
+  title: Accessible Skip Link (Tab to Reveal)
+  description: |
+    Pairs `.skip-link` with `.hidden-visually-focusable` so keyboard users can jump directly to main content. Click inside the preview area and press `Tab` to focus and reveal the link.
+-->
+<div>
+  <a class="skip-link hidden-visually-focusable" href="#skip-link-demo-main">
+    Skip to main content
+  </a>
+  <nav class="padding-small margin-bottom-small" aria-label="Demo navigation" style="background: #f5f5f5;">
+    <a href="#demo-nav-1" class="margin-right-small">Nav Link 1</a>
+    <a href="#demo-nav-2">Nav Link 2</a>
+  </nav>
+  <main id="skip-link-demo-main" tabindex="-1" class="padding-small" style="border: 1px solid rgba(0, 0, 0, 0.15);">
+    <strong>Main Content Target</strong>
+    <p class="no-margin">Activating the skip link moves focus directly to this element.</p>
+  </main>
+</div>
+
+<!-- @ulu-demo
+  title: Skip Link Visual Appearance
+  description: |
+    Static preview of `.skip-link` styling (without `.hidden-visually-focusable` and with `position: relative` overridden inline) to show its appearance when focused.
+-->
+<div>
+  <a class="skip-link" href="#skip-link-demo-main" style="position: relative; left: auto; transform: none; display: inline-block;">
+    Skip to main content
+  </a>
+</div>
+

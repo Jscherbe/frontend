@@ -9,6 +9,7 @@ import {
   getDocGraph,
   getJsPageContext,
   renderDemoItem,
+  renderInlineMarkdown,
   renderJsCategoryIndex,
   renderJsHeaderChips,
   renderJsModuleBridge,
@@ -162,7 +163,7 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
   }
 
   const rawIntro = prose?.frontmatter?.intro || moduleDoc?.description || "";
-  const introText = rawIntro.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
+  const introText = renderInlineMarkdown(rawIntro);
   const headerChips = renderJsHeaderChips(jsModule, usedInScss).trim();
   const bridgeMarkup = renderJsModuleBridge(jsModule, usedInScss).trim();
   const proseContent = prose?.content || "";

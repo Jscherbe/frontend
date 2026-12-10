@@ -1,0 +1,36 @@
+<!-- @ulu-demo
+  title: Adaptive Padding Sizes
+  description: |
+    Applies breakpoint-responsive padding (`2rem` initial / `4rem` at `medium`+ for `small`; `4rem` initial / `8rem` at `medium`+ for `large`). `outputPadding` is enabled by default, while `outputMargin` (`.adaptive-margin-*`) is opt-in via module configuration.
+-->
+<div class="crop-margins">
+  <div class="adaptive-padding-small margin-bottom" style="background: rgba(0, 120, 212, 0.12); border: 1px dashed rgba(0, 120, 212, 0.45);">
+    <div style="background: #fff; padding: 0.75rem; border: 1px solid rgba(0, 0, 0, 0.12);">
+      <strong>.adaptive-padding-small</strong> — Resize viewport across the <code>medium</code> breakpoint to observe padding change from <code>2rem</code> to <code>4rem</code>.
+    </div>
+  </div>
+  <div class="adaptive-padding-large" style="background: rgba(0, 120, 212, 0.12); border: 1px dashed rgba(0, 120, 212, 0.45);">
+    <div style="background: #fff; padding: 0.75rem; border: 1px solid rgba(0, 0, 0, 0.12);">
+      <strong>.adaptive-padding-large</strong> — Resize viewport across the <code>medium</code> breakpoint to observe padding change from <code>4rem</code> to <code>8rem</code>.
+    </div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Directional Adaptive Padding Modifiers
+  description: |
+    Target horizontal (`-sides`, `-left`, `-right`) or vertical (`-ends`, `-top`, `-bottom`) axes independently.
+-->
+<div class="crop-margins">
+  <div class="adaptive-padding-small-sides margin-bottom" style="background: rgba(0, 120, 212, 0.12); border: 1px dashed rgba(0, 120, 212, 0.45);">
+    <div style="background: #fff; padding: 0.75rem; border: 1px solid rgba(0, 0, 0, 0.12);">
+      <strong>.adaptive-padding-small-sides</strong> (left &amp; right only)
+    </div>
+  </div>
+  <div class="adaptive-padding-small-ends" style="background: rgba(0, 120, 212, 0.12); border: 1px dashed rgba(0, 120, 212, 0.45);">
+    <div style="background: #fff; padding: 0.75rem; border: 1px solid rgba(0, 0, 0, 0.12);">
+      <strong>.adaptive-padding-small-ends</strong> (top &amp; bottom only)
+    </div>
+  </div>
+</div>
+

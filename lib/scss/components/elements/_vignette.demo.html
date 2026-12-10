@@ -1,0 +1,22 @@
+<!-- @ulu-demo
+  title: Default Vignette Overlay
+  description: |
+    Applies a bottom-up gradient overlay via `::after` and an optional image filter (`saturate(85%)` by default) to improve contrast for foreground captions or controls over media.
+-->
+<div class="vignette" style="max-width: 500px; overflow: hidden; border-radius: 6px;">
+  <img src="https://picsum.photos/id/1018/500/320" width="500" height="320" alt="Mountain landscape with vignette overlay" style="display: block; width: 100%; height: auto;">
+  <div style="position: relative; z-index: 1; margin-top: -3.5rem; padding: 1rem; color: #fff;">
+    <strong class="type-large">Overlay Caption</strong>
+    <p class="no-margin type-small">Readable text positioned over the darkened lower edge.</p>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Vignette on Media Container
+  description: |
+    Using `.vignette` directly on a container holding an `<img>` element without extra overlay text.
+-->
+<div class="vignette" style="max-width: 500px; overflow: hidden; border-radius: 6px;">
+  <img src="https://picsum.photos/id/1015/500/320" width="500" height="320" alt="River valley with vignette overlay" style="display: block; width: 100%; height: auto;">
+</div>
+

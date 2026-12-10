@@ -1,6 +1,7 @@
 import {
   getScssPageContext,
   renderDemoItem,
+  renderInlineMarkdown,
   renderJumpPopover,
   renderScssHeaderMeta,
   renderScssJsTab,
@@ -21,7 +22,7 @@ export default ({ title, info, groupName, group, options }, markup) => {
   } = getScssPageContext(groupName, group, options);
 
   const rawDesc = prose?.frontmatter?.intro || info?.groupDescriptions?.[groupName] || "";
-  const groupDescription = rawDesc.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
+  const groupDescription = renderInlineMarkdown(rawDesc);
   const headerMeta = renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs, relatedLayers).trim();
   const proseContent = prose?.content || "";
   const jumpPopover = renderJumpPopover();

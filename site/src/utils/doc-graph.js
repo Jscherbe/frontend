@@ -1,8 +1,24 @@
 import fs from "fs-extra";
 import path from "path";
 import yaml from "yaml";
+import MarkdownIt from "markdown-it";
 import { urlize } from "@ulu/utils/string.js";
 import { when } from "@ulu/utils/templating.js";
+
+const mdInline = new MarkdownIt({ html: false });
+
+/**
+ * Renders an inline markdown string to HTML using markdown-it (with raw HTML escaped)
+ * @param {String} str
+ * @returns {String}
+ */
+export function renderInlineMarkdown(str) {
+  if (!str) return "";
+  const cleaned = String(str)
+    .replace(/^\s*\|\s*\r?\n/, "")
+    .trim();
+  return mdInline.renderInline(cleaned);
+}
 
 const libDir = path.resolve("./lib/");
 const scssDir = path.resolve("./lib/scss/");
@@ -932,20 +948,12 @@ export function renderDemoItem(demo, defaultTitle, options = {}) {
     metaBadgesMarkup = `<div class="api-docs__demo-meta">${ pills.join("") }</div>`;
   }
 
-  const formatInlineCode = (str) => {
-    if (!str) return "";
-    return str
-      .replace(/^\s*\|\s*\r?\n/, "")
-      .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .trim();
-  };
-
   const titleAndDesc = [
     `<div class="api-docs__demo-header">`,
     `<h3 class="h3 api-docs__demo-title" id="${ urlize(demo.title || "Example") }">${ demo.title || "Example" }</h3>`,
     metaBadgesMarkup,
     `</div>`,
-    demo.description ? `<p class="api-docs__demo-desc">${ formatInlineCode(demo.description) }</p>` : ""
+    demo.description ? `<p class="api-docs__demo-desc">${ renderInlineMarkdown(demo.description) }</p>` : ""
   ].filter(Boolean).join("\n");
 
   const safeLiveHtml = componentHtml
@@ -1518,10 +1526,6 @@ export function renderJsModuleBridge(jsModule, usedInScss = []) {
  */
 export function getJsCatalog() {
   const graph = getDocGraph();
-  const formatInlineCode = (str) => {
-    if (!str) return "";
-    return str.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
-  };
 
   // Deduplicate modules (since ui/dialog and utils/dialog both exist in graph.jsModules)
   const seenUrls = new Set();
@@ -1531,7 +1535,7 @@ export function getJsCatalog() {
       seenUrls.add(mod.url);
       allModules.push({
         ...mod,
-        formattedDesc: formatInlineCode(mod.description || ""),
+        formattedDesc: renderInlineMarkdown(mod.description || ""),
         primaryExport: mod.initExport
           ? `${ mod.initExport }()`
           : (mod.classExport ? `new ${ mod.classExport }()` : (mod.publicExports[0] || ""))
@@ -1709,10 +1713,6 @@ const SCALED_SHOWCASE_MODULES = new Set([
  */
 export function getExploreCatalog() {
   const graph = getDocGraph();
-  const formatInlineCode = (str) => {
-    if (!str) return "";
-    return str.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
-  };
 
   const sectionDefinitions = [
     {
@@ -1908,7 +1908,7 @@ export function getExploreCatalog() {
         url: meta.url,
         apiUrl: `${ meta.url }#tab-${ meta.name }-api`,
         prefix: prefixInfo.fullPrefixPattern,
-        description: formatInlineCode(meta.description || ""),
+        description: renderInlineMarkdown(meta.description || ""),
         hasDemos: pageDemos.length > 0 || Boolean(showcaseDemo),
         demoCount: pageDemos.length,
         showcaseHtml,
@@ -1935,10 +1935,6 @@ export function getExploreCatalog() {
  */
 export function getReferenceCatalog() {
   const graph = getDocGraph();
-  const formatInlineCode = (str) => {
-    if (!str) return "";
-    return str.replace(/`([^`]+)`/g, "<code>$1</code>").trim();
-  };
 
   const groups = [
     {
@@ -1946,7 +1942,7 @@ export function getReferenceCatalog() {
       title: "Core",
       prefix: "ulu.*",
       url: "/scss/core/",
-      description: "Configuration registries, functions, and mixins (e.g. `ulu.color-set()`, `ulu.typography-size()`). Never output CSS on their own.",
+      description: renderInlineMarkdown("Configuration registries, functions, and mixins (e.g. `ulu.color-set()`, `ulu.typography-size()`). Never output CSS on their own."),
       items: []
     },
     {
@@ -1954,7 +1950,7 @@ export function getReferenceCatalog() {
       title: "Base",
       prefix: "base-",
       url: "/scss/base/",
-      description: "Top-of-stylesheet styles emitted before components (`ulu.base-<module>-styles()`).",
+      description: renderInlineMarkdown("Top-of-stylesheet styles emitted before components (`ulu.base-<module>-styles()`)."),
       items: []
     },
     {
@@ -1962,7 +1958,7 @@ export function getReferenceCatalog() {
       title: "Components",
       prefix: "component-",
       url: "/scss/components/",
-      description: "Self-contained UI component styles emitted in the middle of the stylesheet (`ulu.component-<module>-styles()`).",
+      description: renderInlineMarkdown("Self-contained UI component styles emitted in the middle of the stylesheet (`ulu.component-<module>-styles()`)."),
       items: []
     },
     {
@@ -1970,7 +1966,7 @@ export function getReferenceCatalog() {
       title: "Helpers",
       prefix: "helper-",
       url: "/scss/helpers/",
-      description: "Bottom-of-stylesheet utility classes emitted after components (`ulu.helper-<module>-styles()`).",
+      description: renderInlineMarkdown("Bottom-of-stylesheet utility classes emitted after components (`ulu.helper-<module>-styles()`)."),
       items: []
     }
   ];
@@ -1988,7 +1984,7 @@ export function getReferenceCatalog() {
       subCategory: meta.subCategory,
       prefix: prefixInfo.fullPrefix,
       layerTag: prefixInfo.layerTag,
-      description: formatInlineCode(meta.description || "")
+      description: renderInlineMarkdown(meta.description || "")
     });
   }
 
