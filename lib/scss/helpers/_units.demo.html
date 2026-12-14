@@ -1,20 +1,36 @@
 <!-- @ulu-demo
-  title: Padding & Margin Scale Helpers
+  title: Padding & Margin Scale Helpers (.padding-*, .margin-*)
   description: |
-    Use `.padding-*` and `.margin-*` classes (along with directional variants like `.margin-bottom-small` or `.padding-top-large`) to apply consistent spacing from `units.$config`.
+    `ulu.helper-units-styles()` generates all-side `.padding*` and `.margin*` classes for every scale step in `units.$config`: `small-x`, `small`, default (`1rem`), `large`, `large-x`, and `large-xx`.
 -->
 <div class="crop-margins">
   <div class="callout padding-small-x margin-bottom-small-x">
-    <code>.padding-small-x.margin-bottom-small-x</code> (0.5rem)
+    <code>.padding-small-x</code> / <code>.margin-bottom-small-x</code> (0.5rem)
   </div>
   <div class="callout padding-small margin-bottom-small">
-    <code>.padding-small.margin-bottom-small</code> (0.75rem)
+    <code>.padding-small</code> / <code>.margin-bottom-small</code> (0.75rem)
   </div>
   <div class="callout padding margin-bottom">
-    <code>.padding.margin-bottom</code> (1rem default)
+    <code>.padding</code> / <code>.margin-bottom</code> (1rem default, also <code>.padding-default</code> / <code>.margin-default</code>)
   </div>
-  <div class="callout padding-large no-margin-bottom">
-    <code>.padding-large</code> (2rem)
+  <div class="callout padding-large margin-bottom-large">
+    <code>.padding-large</code> / <code>.margin-bottom-large</code> (2rem)
+  </div>
+  <div class="callout padding-large-x margin-bottom-large-x">
+    <code>.padding-large-x</code> / <code>.margin-bottom-large-x</code> (3rem)
+  </div>
+  <div class="callout padding-large-xx no-margin-bottom">
+    <code>.padding-large-xx</code> (4rem)
   </div>
 </div>
 
+<!-- @ulu-demo
+  title: Directional Spacing Helpers (.margin-{side}-*, .padding-{side}-*)
+  description: |
+    Target individual sides (`top`, `bottom`, `left`, `right`) with `.margin-{side}` / `.padding-{side}` (default `1rem`) or `.margin-{side}-{size}` / `.padding-{side}-{size}`.
+-->
+<div class="demo-grid-container">
+  <div class="demo-grid__content padding-left-large-x padding-right-small padding-top-small padding-bottom-small margin-left-large margin-right-large">
+    <p class="no-margin"><code>.padding-left-large-x.padding-right-small.margin-left-large.margin-right-large</code></p>
+  </div>
+</div>

@@ -8,7 +8,7 @@ intro: Outputs directional and all-side .margin-* and .padding-* spacing helper 
 
 | Scale Key | Default Value | All-Side Classes | Directional Classes (`{side}` = `top`, `bottom`, `left`, `right`) |
 | :--- | :--- | :--- | :--- |
-| `default` (`1`) | `1rem` | `.margin`, `.padding` | `.margin-{side}`, `.padding-{side}` |
+| `default` (`1`) | `1rem` | `.margin`, `.margin-default`, `.padding`, `.padding-default` | `.margin-{side}`, `.margin-{side}-default`, `.padding-{side}`, `.padding-{side}-default` |
 | `small-x` | `0.5rem` | `.margin-small-x`, `.padding-small-x` | `.margin-{side}-small-x`, `.padding-{side}-small-x` |
 | `small` | `0.75rem` | `.margin-small`, `.padding-small` | `.margin-{side}-small`, `.padding-{side}-small` |
 | `large` | `2rem` | `.margin-large`, `.padding-large` | `.margin-{side}-large`, `.padding-{side}-large` |

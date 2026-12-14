@@ -1,11 +1,14 @@
 <!-- @ulu-demo
-  title: Print Visibility & Color Preservation Helpers
+  title: Print Visibility, Color Preservation & Inversion Helpers
   description: |
-    Apply `.no-print` to hide screen-only controls when printing, `.print-only` to reveal print-specific metadata, and `.print-exact` to preserve background colors on badges or callouts.
+    Apply `.no-print` to hide screen-only controls when printing, `.print-only` to reveal print-specific metadata, `.print-exact` to preserve background colors, and `.print-invert` to flip dark surfaces into ink-friendly greyscale when printed.
 -->
 <div class="crop-margins">
   <div class="callout print-exact margin-bottom-small">
     <strong>.print-exact:</strong> Preserves background and text colors when the user prints the page.
+  </div>
+  <div class="color-context-dark padding print-invert margin-bottom-small">
+    <strong>.print-invert:</strong> Dark surface that inverts to ink-friendly light greyscale in <code>@media print</code>.
   </div>
   <div class="no-print">
     <button class="button button--small" type="button">.no-print (Hidden when printing)</button>
@@ -14,4 +17,3 @@
     <p><strong>.print-only:</strong> This notice is hidden on screen and only appears in printed output.</p>
   </div>
 </div>
-

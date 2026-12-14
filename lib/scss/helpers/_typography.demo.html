@@ -1,7 +1,7 @@
 <!-- @ulu-demo
-  title: Type Size Helpers (.type-*)
+  title: Type Size Helpers (.type-*, .type-inherit)
   description: |
-    Sizes in `typography.$sizes` flagged with `"helper-class": true` and `"helper-class-prefixed": true` are emitted at the end of the stylesheet with the `.type-` prefix. Unlike `.h1`–`.h6` base classes, `.type-*` helpers only adjust `font-size` and `line-height` so they can override text inside any component without injecting heading margins or bold weight.
+    Sizes in `typography.$sizes` flagged with `"helper-class": true` and `"helper-class-prefixed": true` are emitted at the end of the stylesheet with the `.type-` prefix. Unlike `.h1`–`.h6` base classes, `.type-*` helpers only adjust `font-size` and `line-height` so they can override text inside any component without injecting heading margins or bold weight. `.type-inherit` resets `font-size` and `line-height` to `inherit`.
 -->
 <div class="crop-margins">
   <p class="type-large-xxx">.type-large-xxx — Scale Step +4</p>
@@ -11,6 +11,9 @@
   <p class="type-base">.type-base — Scale Step 0 (Default Body Scale)</p>
   <p class="type-small">.type-small — Scale Step -1</p>
   <p class="type-small-x">.type-small-x — Scale Step -2</p>
+  <div class="type-large">
+    <p class="h4 type-inherit"><strong>.type-inherit:</strong> Resets an element (such as <code>.h4</code>) to inherit its parent's <code>font-size</code> and <code>line-height</code>.</p>
+  </div>
 </div>
 
 <!-- @ulu-demo
@@ -21,18 +24,44 @@
 <div class="crop-margins">
   <p><span class="type-light">.type-light (300)</span> &middot; <span class="type-normal">.type-normal</span> &middot; <span class="type-semibold">.type-semibold (600)</span> &middot; <span class="type-bold">.type-bold</span> &middot; <span class="type-italic">.type-italic</span></p>
   <p><span class="type-upper">.type-upper (with letter-spacing)</span> &middot; <span class="type-lower">.TYPE-LOWER</span> &middot; <span class="type-title">.type-title capitalization</span></p>
+  <p class="type-family">.type-family — Configured default site font stack</p>
   <p class="type-family-sans">.type-family-sans — Default UI sans-serif font stack</p>
   <p class="type-family-serif">.type-family-serif — Editorial serif font stack</p>
   <p class="type-family-mono">.type-family-mono — Monospace code font stack</p>
 </div>
 
 <!-- @ulu-demo
-  title: Line Height, Measure & Truncation
+  title: Text Alignment (.type-left, .type-center, .type-right)
   description: |
-    Use `.line-height-dense` or `.line-height-spaced` to adjust vertical rhythm, `.type-max-width-small` to constrain line length for readability, and `.type-truncate` for single-line ellipsis truncation.
+    Control horizontal text alignment with `.type-left`, `.type-center`, and `.type-right`.
 -->
-<div class="crop-margins">
-  <p class="line-height-dense type-max-width-small"><strong>.line-height-dense + .type-max-width-small:</strong> Tighter vertical leading suited for UI cards, captions, or multi-line labels where compact line spacing improves grouping.</p>
-  <p class="type-truncate" style="max-width: 24rem;"><strong>.type-truncate:</strong> This long single-line string is constrained to 24rem and automatically truncates with an ellipsis when it overflows.</p>
+<div class="callout crop-margins">
+  <p class="type-left"><strong>.type-left</strong> — Left-aligned text</p>
+  <p class="type-center"><strong>.type-center</strong> — Center-aligned text</p>
+  <p class="type-right"><strong>.type-right</strong> — Right-aligned text</p>
 </div>
 
+<!-- @ulu-demo
+  title: Line Height & Measure (.line-height-*, .type-max-width*)
+  description: |
+    Use `.line-height-dense` or `.line-height-spaced` to adjust vertical rhythm, and `.type-max-width` (`60em`) or `.type-max-width-small` (`45em`) to constrain line length for comfortable reading.
+-->
+<div class="crop-margins">
+  <p class="line-height-dense type-max-width-small"><strong>.line-height-dense + .type-max-width-small:</strong> Tighter vertical leading suited for UI cards, captions, or multi-line labels where compact line spacing improves grouping and a narrower measure keeps lines scannable.</p>
+  <p class="line-height-spaced type-max-width"><strong>.line-height-spaced + .type-max-width:</strong> Generous vertical leading (`1.75` by default) paired with the standard reading measure (`60em`) for editorial introductions, callouts, or long-form notes.</p>
+</div>
+
+<!-- @ulu-demo
+  title: Truncation & Word Wrapping (.type-truncate, .type-word-break*)
+  description: |
+    Use `.type-truncate` for single-line ellipsis truncation, `.type-word-break` to break long unbroken strings/URLs with hyphenation, and `.type-word-break-all` to break words at any character boundary.
+-->
+<div class="crop-margins">
+  <p class="type-truncate" style="max-width: 24rem;"><strong>.type-truncate:</strong> This long single-line string is constrained to 24rem and automatically truncates with an ellipsis when it overflows.</p>
+  <div class="callout padding-small margin-bottom-small" style="max-width: 18rem;">
+    <p class="type-word-break no-margin"><strong>.type-word-break:</strong> https://example.com/very-long-unbroken-documentation-segment-that-wraps-cleanly</p>
+  </div>
+  <div class="callout padding-small" style="max-width: 18rem;">
+    <p class="type-word-break-all no-margin"><strong>.type-word-break-all:</strong> https://example.com/very-long-unbroken-documentation-segment-that-breaks-anywhere</p>
+  </div>
+</div>

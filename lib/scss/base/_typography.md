@@ -17,7 +17,6 @@ Use `ulu.typography-set-sizes()` before outputting styles to customize headline 
 
 ```scss
 @use "@ulu/frontend" as ulu;
-
 @include ulu.typography-set-sizes((
   "h1": (
     "font-size": 2.75rem,

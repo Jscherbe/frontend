@@ -1,9 +1,24 @@
 <!-- @ulu-demo
-  title: Legacy .layout-flex* Classes (Deprecated)
+  title: Base Container (.container)
   description: |
-    The `.layout-flex*` base classes have been moved to `deprecated/base-layout-flex`. Use the [`.pack`](/scss/components/layout/pack/) component for new flexbox micro layouts instead.
+    `ulu.base-layout-styles()` outputs a class for every container defined in `layout.$containers` (`.container` by default), centering content with `margin-left: auto`, `margin-right: auto`, `max-width`, and configured padding.
 -->
-<div class="callout pack pack--justified">
-  <strong>Use <code>.pack</code> for 1D micro layouts</strong>
-  <a href="/scss/components/layout/pack/">View Pack Docs</a>
+<div class="demo-grid-container">
+  <div class="container demo-grid__content">
+    <p class="no-margin"><strong>.container</strong> — Centered structural container with configured <code>max-width</code> and responsive padding.</p>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Nested Containers (container-nested-no-padding)
+  description: |
+    When `"container-nested-no-padding": true` is enabled via `ulu.base-layout-set()`, nested `.container*` elements automatically strip their horizontal (`padding-left` / `padding-right`) padding so inner content stays aligned with outer edges.
+-->
+<div class="demo-grid-container">
+  <div class="container demo-grid__content">
+    <p class="margin-bottom-small"><strong>Outer .container</strong></p>
+    <div class="container callout no-margin">
+      <p class="no-margin"><strong>Nested .container</strong> — Horizontal padding is stripped when <code>container-nested-no-padding</code> is enabled.</p>
+    </div>
+  </div>
 </div>

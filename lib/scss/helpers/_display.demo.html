@@ -1,16 +1,30 @@
 <!-- @ulu-demo
-  title: Display Utilities & Responsive Breakpoint Visibility
+  title: Accessible Visually Hidden (.hidden-visually*)
   description: |
-    Use `.display-*` to control element box generation and `.hidden-min-{breakpoint}` / `.hidden-max-{breakpoint}` to toggle visibility across configured breakpoints.
+    `.hidden-visually` hides content visually while keeping it available to screen readers. `.hidden-visually-focusable` stays hidden until focused via keyboard (press <kbd>Tab</kbd> to reveal the link below).
 -->
 <div class="crop-margins">
-  <div class="margin-bottom-small">
-    <span class="badge display-inline-flex align-items-center">.display-inline-flex</span>
-    <span class="badge display-inline-block">.display-inline-block</span>
-  </div>
-  <div class="callout padding-small">
-    <p class="no-margin hidden-max-medium"><strong>.hidden-max-medium:</strong> Visible on viewports above the <code>medium</code> breakpoint.</p>
-    <p class="no-margin hidden-min-medium"><strong>.hidden-min-medium:</strong> Visible only on viewports below the <code>medium</code> breakpoint.</p>
-  </div>
+  <p>
+    <button class="button button--small" type="button">
+      <span class="fas fa-bell" aria-hidden="true"></span>
+      <span class="hidden-visually">Notifications (screen-reader-only label via .hidden-visually)</span>
+    </button>
+    <span class="type-small margin-left-small">Icon-only button with <code>.hidden-visually</code> accessible label</span>
+  </p>
+  <p class="no-margin-bottom">
+    <a href="#visually-hidden-demo" class="button button--small hidden-visually-focusable">Focused via keyboard (.hidden-visually-focusable)</a>
+    <span class="type-small">Focus the link before this text with <kbd>Tab</kbd> to reveal <code>.hidden-visually-focusable</code>.</span>
+  </p>
 </div>
 
+<!-- @ulu-demo
+  title: Hidden & Responsive Breakpoint Visibility (.hidden, .display-none, .hidden-min-*, .hidden-max-*)
+  description: |
+    Use `.hidden` or `.display-none` to hide elements unconditionally (`display: none !important`), and `.hidden-min-{breakpoint}` / `.hidden-max-{breakpoint}` to toggle visibility above or below configured breakpoints. Resize the viewport to see the breakpoint classes switch.
+-->
+<div class="callout padding-small crop-margins">
+  <p class="hidden-max-medium"><strong>.hidden-max-medium:</strong> Visible on viewports above the <code>medium</code> breakpoint.</p>
+  <p class="hidden-min-medium"><strong>.hidden-min-medium:</strong> Visible only on viewports below the <code>medium</code> breakpoint.</p>
+  <p class="hidden">This element is completely hidden with <code>.hidden</code>.</p>
+  <p class="display-none">This element is completely hidden with <code>.display-none</code>.</p>
+</div>

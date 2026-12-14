@@ -1,22 +1,126 @@
 <!-- @ulu-demo
-  title: Margin Cropping (.crop-margins) & Zeroing (.no-margin-*)
+  title: Margin Cropping (.crop-margins, .crop-margins--first, .crop-margins--last)
   description: |
-    `.crop-margins` automatically removes `margin-top` from a container's `:first-child` and `margin-bottom` from its `:last-child` so padded containers (cards, callouts, modals) don't double up on internal spacing.
+    `.crop-margins` removes `margin-top` from a container's `:first-child` and `margin-bottom` from its `:last-child` so padded containers (cards, callouts, modals) don't double up on internal spacing. Combine with `.crop-margins--first` or `.crop-margins--last` to crop only one edge.
 -->
-<div class="callout crop-margins">
-  <h3 class="h4">First Child Heading (margin-top cropped automatically)</h3>
+<div class="callout crop-margins margin-bottom-small">
+  <h3 class="h4">.crop-margins (both edges cropped)</h3>
   <p>Middle paragraph retains its standard bottom margin to separate content blocks cleanly.</p>
-  <p>Last child paragraph (margin-bottom cropped automatically by <code>.crop-margins</code>).</p>
+  <p>Last child paragraph (margin-bottom cropped automatically).</p>
+</div>
+<div class="callout crop-margins crop-margins--first margin-bottom-small">
+  <h3 class="h4">.crop-margins.crop-margins--first</h3>
+  <p>Only <code>:first-child</code> top margin is cropped; this last paragraph keeps its bottom margin.</p>
+</div>
+<div class="callout crop-margins crop-margins--last">
+  <h3 class="h4">.crop-margins.crop-margins--last</h3>
+  <p>Only <code>:last-child</code> bottom margin is cropped; the heading above keeps its top margin.</p>
 </div>
 
 <!-- @ulu-demo
-  title: Flex Alignment & Auto Margin Utilities
+  title: Zero Margin & Padding (.no-margin*, .no-padding*)
   description: |
-    Combine `.display-flex`, `.align-items-center`, `.flex-wrap`, and `.margin-left-auto` to align toolbars or action rows without writing custom CSS.
+    Reset margin or padding to `0` on all sides (`.no-margin`, `.no-padding`) or on a specific edge (`-top`, `-bottom`, `-left`, `-right`).
 -->
+<div class="demo-grid-container margin-bottom-small">
+  <div class="callout no-padding no-margin">
+    <p class="no-margin-top no-margin-bottom"><strong>.no-padding.no-margin</strong> — Strips all outer margin and inner padding from this callout.</p>
+  </div>
+</div>
+<div class="demo-grid-container">
+  <div class="callout no-padding-top no-padding-bottom no-padding-left no-padding-right">
+    <p class="no-margin-left no-margin-right no-margin-bottom">Directional resets: <code>.no-padding-top</code>, <code>.no-padding-bottom</code>, <code>.no-padding-left</code>, <code>.no-padding-right</code>, <code>.no-margin-top</code>, <code>.no-margin-bottom</code>, <code>.no-margin-left</code>, <code>.no-margin-right</code>.</p>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Auto Margin & Centering (.margin-auto, .center, .margin-left-auto, .margin-right-auto)
+  description: |
+    Use `.margin-auto` (or its alias `.center`) to horizontally center constrained blocks, and `.margin-left-auto` / `.margin-right-auto` to push flex items apart.
+-->
+<div class="demo-grid-container margin-bottom-small">
+  <div class="demo-grid__content width-medium center" style="padding: 0.75rem;">
+    <p class="type-center no-margin">.center / .margin-auto</p>
+  </div>
+</div>
 <div class="callout display-flex align-items-center flex-wrap" style="gap: 0.75rem;">
-  <strong>Toolbar Item</strong>
-  <span class="type-small">Secondary status text</span>
+  <button class="button button--small margin-right-auto" type="button">.margin-right-auto</button>
+  <span class="type-small">Middle item</span>
   <button class="button button--small margin-left-auto" type="button">.margin-left-auto</button>
 </div>
 
+<!-- @ulu-demo
+  title: Flex Item & Axis Alignment (.flex-*, .align-items-*, .justify-content-*, .align-self-*)
+  description: |
+    Combine `.display-flex` with `.flex-grow`, `.flex-shrink`, `.flex-wrap`, `.flex-basis-full`, `.justify-content-{start|center|end|space-between}`, `.align-items-{start|center|end}`, and `.align-self-{start|center|end|baseline}`.
+-->
+<div class="crop-margins">
+  <div class="callout display-flex flex-wrap justify-content-space-between align-items-center margin-bottom-small" style="gap: 0.5rem;">
+    <span class="badge">.justify-content-space-between</span>
+    <span class="badge flex-grow type-center">.flex-grow</span>
+    <span class="badge flex-shrink">.flex-shrink</span>
+    <div class="demo-grid__content flex-basis-full type-center" style="padding: 0.5rem;">.flex-basis-full (wraps to its own full row with .flex-wrap)</div>
+  </div>
+
+  <div class="callout display-flex justify-content-center align-items-start margin-bottom-small" style="gap: 0.75rem; min-height: 6rem;">
+    <span class="badge align-self-start">.align-self-start</span>
+    <span class="badge align-self-center">.align-self-center</span>
+    <span class="badge align-self-end">.align-self-end</span>
+    <span class="badge align-self-baseline">.align-self-baseline</span>
+  </div>
+
+  <div class="callout display-flex justify-content-end align-items-end" style="gap: 0.5rem; min-height: 4rem;">
+    <span class="badge">.justify-content-end</span>
+    <span class="badge">.align-items-end</span>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Sizing & Image Utilities (.full-width, .full-height, .full-min-height, .no-min-width, .image-fill, .image-full-width)
+  description: |
+    Force `100%` dimensions with `.full-width`, `.full-height`, and `.full-min-height`; allow flex/grid children to shrink below content width with `.no-min-width` (required for `.type-truncate` inside flex items); and size media with `.image-fill` (`object-fit: cover`) or `.image-full-width`.
+-->
+<div class="crop-margins">
+  <div class="demo-grid-container margin-bottom-small">
+    <div class="demo-grid__content full-width" style="padding: 0.75rem;">
+      <p class="type-center no-margin">.full-width (width: 100%)</p>
+    </div>
+  </div>
+
+  <div class="display-flex margin-bottom-small" style="gap: 0.75rem; height: 5rem;">
+    <div class="demo-grid__content full-height flex-grow display-flex align-items-center justify-content-center" style="padding: 0.5rem;">
+      <span class="type-small">.full-height</span>
+    </div>
+    <div class="demo-grid__content full-min-height flex-grow display-flex align-items-center justify-content-center" style="padding: 0.5rem;">
+      <span class="type-small">.full-min-height</span>
+    </div>
+  </div>
+
+  <div class="callout display-flex align-items-center margin-bottom-small" style="gap: 0.75rem; max-width: 24rem;">
+    <span class="badge">Tag</span>
+    <p class="no-margin flex-grow no-min-width type-truncate"><strong>.no-min-width:</strong> Allows this flex item to shrink so <code>.type-truncate</code> clips cleanly.</p>
+  </div>
+
+  <div class="display-flex flex-wrap" style="gap: 1rem;">
+    <div style="width: 12rem; height: 6rem; overflow: hidden; border-radius: 4px;">
+      <img class="image-fill" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect width='400' height='200' fill='%234f46e5'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='20'%3E.image-fill (cover)%3C/text%3E%3C/svg%3E" alt="Example image using .image-fill">
+    </div>
+    <div style="width: 12rem;">
+      <img class="image-full-width" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='150'%3E%3Crect width='400' height='150' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='20'%3E.image-full-width%3C/text%3E%3C/svg%3E" alt="Example image using .image-full-width">
+    </div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Inline Flow & Overflow (.flow-inline, .overflow-hidden, .no-scroll-x, .no-scroll-y)
+  description: |
+    `.flow-inline` adds typographic `space-size` margins between adjacent inline items. `.overflow-hidden`, `.no-scroll-x`, and `.no-scroll-y` clip overflowing content on both or individual axes.
+-->
+<div class="crop-margins">
+  <div class="callout margin-bottom-small">
+    <span class="badge flow-inline">First (.flow-inline)</span><span class="badge flow-inline">Second (.flow-inline)</span><span class="badge flow-inline">Third (.flow-inline)</span>
+  </div>
+  <div class="callout overflow-hidden" style="max-width: 22rem; white-space: nowrap;">
+    <strong>.overflow-hidden</strong> (or <code>.no-scroll-x</code> / <code>.no-scroll-y</code>): Long unwrapping content beyond 22rem is clipped instead of overflowing its box.
+  </div>
+</div>
