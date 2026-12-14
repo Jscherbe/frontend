@@ -136,7 +136,7 @@ $config: (
 ///   }
 /// @param {Map} $breakpoints [breakpoint.get-sizes()] Breakpoints to declare
 /// @param {String} $name ["breakpoint"] Name to use for custom property
-/// @param {Map} $initial [breakpoint.get("null-name")] The value for the custom property when not within breakpoint
+/// @param {String} $initial [breakpoint.get("null-name")] The value for the custom property when not within breakpoint
 /// @param {String} $prefix [$config.prefix] Override default prefix
 
 @mixin declare-breakpoint(
@@ -150,6 +150,28 @@ $config: (
     @include breakpoint.min($size) {
       @include declare($name, $size, $prefix);
     }
+  }
+}
+
+/// Declare a custom property for breakpoint order (comma-separated list of breakpoint names from smallest to largest)
+/// @example scss Declare breakpoint order custom property
+///   :root {
+///     @include ulu.cssvar-declare-breakpoint-order();
+///   }
+/// @param {Map} $breakpoints [breakpoint.get-sizes()] Breakpoints to declare
+/// @param {String} $name ["breakpoint-order"] Name to use for custom property
+/// @param {String} $initial [breakpoint.get("null-name")] The initial/null breakpoint name to prepend
+/// @param {String} $prefix [$config.prefix] Override default prefix
+
+@mixin declare-breakpoint-order(
+  $breakpoints: breakpoint.get-sizes(),
+  $name: "breakpoint-order",
+  $initial: breakpoint.get("null-name"),
+  $prefix: get("prefix")
+) {
+  $order: breakpoint.get-order($breakpoints, $initial);
+  @if (list.length($order) > 0) {
+    @include declare($name, $order, $prefix);
   }
 }
 

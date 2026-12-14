@@ -2,6 +2,9 @@
 
 ## 0.8.0
 
+- Adjusted BreakpointManager to look for custom property with breakpoint order, so users with custom orders don't need to configure anything in javascript
+  - Added `breakpoint.get-order()` (`ulu.breakpoint-get-order()`) and `cssvar.declare-breakpoint-order()` (`ulu.cssvar-declare-breakpoint-order()`) to emit a comma-separated `--breakpoint-order` custom property (declared in `base/root`).
+  - Added `customPropertyOrder` config option to `BreakpointManager` to automatically read breakpoint order from CSS when `order` is not explicitly passed (falling back to default `order` when unavailable).
 - `tabs.scss`| Move to overflow clip so this doesn't interfere with position sticky
 - `data-grid.scss`| Move from negative margins to gap 
   - Add custom properties for gap, keep backwards compatible

@@ -91,6 +91,7 @@ $cssvars: () !default;
 
 @mixin declare() {
   @include custom-properties();
+  @include cssvar.declare-breakpoint-order();
   @include cssvar.declare-breakpoint();
   @include cssvar.declare-all($cssvars);
 }

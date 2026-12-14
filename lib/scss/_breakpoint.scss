@@ -80,6 +80,27 @@ $sizes: (
   @return $sizes;
 }
 
+/// Get the ordered list of breakpoint names (including null-name)
+/// @param {Map} $breakpoints [$sizes] Map of breakpoints
+/// @param {String} $initial [get("null-name")] The initial/null breakpoint name to prepend (pass null or false to omit)
+/// @compiler
+/// @example scss {compile} Example usage
+///   .test-get-order {
+///     --breakpoint-order: #{ ulu.breakpoint-get-order() };
+///   }
+/// @return {List} Comma-separated list of unquoted breakpoint names
+
+@function get-order($breakpoints: $sizes, $initial: get("null-name")) {
+  $order: ();
+  @if ($initial) {
+    $order: list.append($order, #{ $initial }, $separator: comma);
+  }
+  @each $size, $value in $breakpoints {
+    $order: list.append($order, #{ $size }, $separator: comma);
+  }
+  @return $order;
+}
+
 /// Get a specific breakpoint's raw value/size
 /// @param {String} $size The name of the size to get
 /// @compiler
