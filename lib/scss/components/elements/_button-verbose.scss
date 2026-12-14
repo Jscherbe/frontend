@@ -159,7 +159,7 @@ $config: (
     text-align: left;
 
     &:hover,
-    &:focus {
+    &:focus-visible {
       color: color.get(get("color-hover"));
       background-color: color.get(get("background-color-hover"));
       box-shadow: get("box-shadow-hover");
@@ -181,7 +181,7 @@ $config: (
       );
       @if get("cap-options-hover") {
         &:hover,
-        &:focus {
+        &:focus-visible {
           @include element.cap-appearance(
             $side: $cap-side,
             $options: get("cap-options-hover")

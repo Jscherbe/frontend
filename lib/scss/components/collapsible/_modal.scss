@@ -262,7 +262,7 @@ $config: (
     color: color.get(get("close-color"));
     box-shadow: get("close-box-shadow");
     &:hover,
-    &:focus {
+    &:focus-visible {
       background-color: color.get(get("close-background-color-hover"));
       color: color.get(get("close-color-hover"));
       border-color: color.get(utils.fallback(get("close-border-color-hover"), get("close-background-color-hover")));

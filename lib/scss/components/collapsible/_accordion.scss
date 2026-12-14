@@ -198,7 +198,7 @@ $config: (
     @include typography.optional-size(get("summary-type-size"), $only-font-size: true);
     @include element.summary-remove-marker();
     &:hover,
-    &:focus {
+    &:focus-visible {
       background-color: color.get(get("summary-background-color-hover"));
       color: color.get(get("summary-color-hover"));
       #{ $prefix }__icon {

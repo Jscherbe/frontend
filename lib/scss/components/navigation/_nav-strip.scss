@@ -109,7 +109,7 @@ $config: (
       white-space: nowrap;
     }
     &:hover,
-    &:focus {
+    &:focus-visible {
       border-bottom-color: color.get(get("underline-color-hover"));
       color: color.get(get("color-hover"));
     }

@@ -112,7 +112,7 @@ $config: (
     display: block;
     @if (get("box-shadow")) {
       &:hover,
-      &:focus {
+      &:focus-visible {
         box-shadow: get("box-shadow");
       }
     }

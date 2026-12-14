@@ -323,7 +323,7 @@ $config: (
     cursor: pointer;
     @if get("title-color-hover") {
       &:hover,
-      &:focus {
+      &:focus-visible {
         color: color.get(get("title-color-hover"));
       }
     }
@@ -524,7 +524,7 @@ $config: (
       @if (get("overlay-title-color-hover")) {
         #{ $prefix }__title-link {
           &:hover,
-          &:focus {
+          &:focus-visible {
             color: color.get(get("overlay-title-color-hover"));
           }
         }

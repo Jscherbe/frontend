@@ -2,6 +2,7 @@
 
 ## 0.8.0
 
+- Updated SCSS modules and components to use `:focus-visible` instead of `:focus` for hover-paired focus states.
 - Menu Link Styling (`scss/_color.scss`, `scss/_element.scss`)
   - Added semantic `menu-link` palette colors (`menu-link`, `menu-link-hover`, `menu-link-active`, `menu-link-background`, `menu-link-background-hover`, `menu-link-background-active`).
   - Added `element.menu-link()` mixin (`ulu.element-menu-link()`) and `menu-link-*` `$config` options for shared navigation/menu link styling.

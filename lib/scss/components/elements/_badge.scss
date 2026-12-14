@@ -136,7 +136,7 @@ $config: (
   button#{ $prefix },
   a#{ $prefix } {
     &:hover,
-    &:focus {
+    &:focus-visible {
       #{ $prefix }__inner {
         color: color.get(get("color-hover"));
         background-color: color.get(get("background-color-hover"));

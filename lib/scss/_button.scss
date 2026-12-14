@@ -241,7 +241,7 @@ $styles: (
     margin-right: 0;
   }
   &:hover,
-  &:focus {
+  &:focus-visible {
     color: color.get(get("color-hover"));
     background-color: color.get(get("background-color-hover"));
     border-color: color.get(get("border-color-hover"));
@@ -382,7 +382,7 @@ $styles: (
     }
   }
   &:hover,
-  &:focus {
+  &:focus-visible {
     @include style-styles-hover($name);
   }
   @include when-active() {

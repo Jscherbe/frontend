@@ -73,7 +73,7 @@ $config: (
       }
     }
     #{ $prefix-badge } {
-      &:focus,
+      &:focus-visible,
       &:hover {
         #{ $prefix-badge }__inner {
           z-index: 2;
