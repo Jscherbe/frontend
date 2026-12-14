@@ -1,6 +1,11 @@
 # Change Log
 
 ## 0.8.0
+
+- Menu Link Styling (`scss/_color.scss`, `scss/_element.scss`)
+  - Added semantic `menu-link` palette colors (`menu-link`, `menu-link-hover`, `menu-link-active`, `menu-link-background`, `menu-link-background-hover`, `menu-link-background-active`).
+  - Added `element.menu-link()` mixin (`ulu.element-menu-link()`) and `menu-link-*` `$config` options for shared navigation/menu link styling.
+  - Updated default color configs in `menu-stack` (`link-color*`, `link-background-color*`), `nav-strip` (`color`, `color-hover`, `color-active`), `breadcrumb` (`color`, `color-hover`), and `tabs` (`tab-color`, `tab-color-hover`, `tab-color-selected`) to use the new `menu-link*` palette tokens.
 - `scss/components/layout/pack.scss`- New simple flexbox layout component for micro layouts (to replace old base layout-flex- utils)
 - `scss > menu-stack`
   - Add option for split item (for actions)

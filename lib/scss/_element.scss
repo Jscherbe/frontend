@@ -31,6 +31,11 @@
 /// @prop {String} link-text-decoration-style
 /// @prop {String} link-text-decoration-style-hover
 /// @prop {Number} link-text-decoration-thickness
+/// @prop {String} menu-link-text-decoration [none] Text decoration for menu-style links
+/// @prop {String|Null} menu-link-text-decoration-hover [null] Optional text decoration for menu-style links on hover/focus-visible
+/// @prop {CssValue|Null} menu-link-font-weight [null] Optional font weight for menu-style links
+/// @prop {CssValue|Null} menu-link-font-weight-active [null] Optional font weight for active menu-style links
+/// @prop {List} menu-link-active-selectors [("&.is-active", "&[aria-current='page']")] Selectors used for active menu-style links
 /// @prop {Number} margin Common element margin
 /// @prop {Number} margin-large Common element margin (large)
 /// @prop {Number} margin-small Common element margin (small) (default for lists)
@@ -62,6 +67,11 @@ $config: (
   "link-text-decoration-style":       dotted,
   "link-text-decoration-style-hover": solid,
   "link-text-decoration-thickness":   0.1em,
+  "menu-link-text-decoration":        none,
+  "menu-link-text-decoration-hover":  null,
+  "menu-link-font-weight":            null,
+  "menu-link-font-weight-active":     null,
+  "menu-link-active-selectors":       ("&.is-active", "&[aria-current='page']"),
   "margin":                           1em,
   "margin-small":                     0.65em,
   "margin-large":                     2em,
@@ -235,6 +245,52 @@ $rule-margins: (
   @if ($active) {
     &:active {
       color: color.get("link-active");
+    }
+  }
+}
+
+/// Output menu link CSS styles (for navigation and menu style links)
+/// - Uses the `menu-link*` color palette tokens from the color module
+/// @param {Boolean} $active [true] Include active/current state styling
+/// @param {Boolean} $background [false] Include background color states (`menu-link-background*`)
+/// @param {List|String} $active-selectors [get("menu-link-active-selectors")] Selectors for active state styling
+/// @example scss
+///   .site-nav a {
+///     @include ulu.element-menu-link();
+///   }
+///   .sidebar-link {
+///     @include ulu.element-menu-link($background: true);
+///   }
+
+@mixin menu-link(
+  $active: true,
+  $background: false,
+  $active-selectors: get("menu-link-active-selectors")
+) {
+  color: color.get("menu-link");
+  text-decoration: get("menu-link-text-decoration");
+  font-weight: get("menu-link-font-weight");
+  @if ($background) {
+    background-color: color.get("menu-link-background");
+  }
+  &:hover,
+  &:focus-visible {
+    color: color.get("menu-link-hover");
+    text-decoration: get("menu-link-text-decoration-hover");
+    @if ($background) {
+      background-color: color.get("menu-link-background-hover");
+    }
+  }
+  @if ($active and $active-selectors) {
+    #{ $active-selectors } {
+      &,
+      &:hover {
+        color: color.get("menu-link-active");
+        font-weight: get("menu-link-font-weight-active");
+        @if ($background) {
+          background-color: color.get("menu-link-background-active");
+        }
+      }
     }
   }
 }

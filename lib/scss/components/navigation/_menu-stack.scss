@@ -49,13 +49,13 @@ $-fallbacks: (
 /// @prop {CssValue} label-font-weight [bold] Adjust label font weight
 /// @prop {CssValue} label-line-height [true] Adjust the label line-height, defaults to typography line-height-dense
 /// @prop {list} link-active-selectors [(.is-active, '[aria-current=page]')] Selectors to apply active styling.
-/// @prop {Color} link-background-color [transparent] The background color of the menu-stack toggle. 
-/// @prop {Color} link-background-color-active [rgb(219, 219, 219)] The background color of the menu-stack toggle when active.
-/// @prop {Color} link-background-color-hover [rgb(219, 219, 219)] The background color of the menu-stack toggle when hovered or focused.
+/// @prop {Color} link-background-color ["menu-link-background"] The background color of the menu-stack toggle. 
+/// @prop {Color} link-background-color-active ["menu-link-background-active"] The background color of the menu-stack toggle when active.
+/// @prop {Color} link-background-color-hover ["menu-link-background-hover"] The background color of the menu-stack toggle when hovered or focused.
 /// @prop {Dimension} link-border-radius [true] The border radius of the menu-stack toggle. If set to true, will use the border radius from the button component.
-/// @prop {String} link-color [link] The type color of the menu-stack toggle. This uses color.scss, so the value of this option should be a color variable from color.scss.
-/// @prop {Color} link-color-active [black] The type color of the menu-stack toggle when active.
-/// @prop {String} link-color-hover [link-hover] The type color of the menu-stack toggle when hovered or focused.  This uses color.scss, so the value of this option should be a color variable from color.scss.
+/// @prop {String} link-color ["menu-link"] The type color of the menu-stack toggle. This uses color.scss, so the value of this option should be a color variable from color.scss.
+/// @prop {Color} link-color-active ["menu-link-active"] The type color of the menu-stack toggle when active.
+/// @prop {String} link-color-hover ["menu-link-hover"] The type color of the menu-stack toggle when hovered or focused.  This uses color.scss, so the value of this option should be a color variable from color.scss.
 /// @prop {CssValue} link-font-weight [null] The font weight of the menu-stack toggle.
 /// @prop {CssValue} link-line-height [true] Adjust the link line-height, defaults to typography line-height-dense
 /// @prop {Dimension} link-icon-margin [0.65em] Adds a right margin to the icon.
@@ -114,13 +114,13 @@ $config: (
   "link-separated-margin" : false,
   "link-separated-rule-style" : false,
   "link-active-selectors" : (".is-active",),
-  "link-background-color" : transparent,
-  "link-background-color-active" : "control-background-active",
-  "link-background-color-hover" : rgba(0,0,0,0.2),
+  "link-background-color" : "menu-link-background",
+  "link-background-color-active" : "menu-link-background-active",
+  "link-background-color-hover" : "menu-link-background-hover",
   "link-border-radius" : true,
-  "link-color" : "type-secondary",
-  "link-color-active" : "control-active",
-  "link-color-hover" : "type",
+  "link-color" : "menu-link",
+  "link-color-active" : "menu-link-active",
+  "link-color-hover" : "menu-link-hover",
   "link-font-weight" : null,
   "link-line-height" : true,
   "link-icon-margin" : 0.65em,

@@ -43,12 +43,12 @@ $-fallbacks: (
 /// @prop {Color} indicator-color [currentColor] The color of the indicator
 /// @prop {Color} indicator-transition-duration [200ms] The transition duration for indicator
 /// @prop {Color} indicator-scale-start [0] The starting scale for the indicator (set to 1 to disable expanding on click)
-/// @prop {Color} tab-color [link] The type color for the tabs. This uses color.scss, so the value of this options should be a variable from color.scss.
-/// @prop {Color} tab-color-hover [link-hover] The type color for the tabs when hovered. This uses color.scss, so the value of this options should be a variable from color.scss.
+/// @prop {Color} tab-color ["menu-link"] The type color for the tabs. This uses color.scss, so the value of this options should be a variable from color.scss.
+/// @prop {Color} tab-color-hover ["menu-link-hover"] The type color for the tabs when hovered. This uses color.scss, so the value of this options should be a variable from color.scss.
 /// @prop {Color|null} tab-color-focus [null] The type color for a tab when it has keyboard focus.
 /// @prop {Color} tab-background-color-focus [#eeeeee] The background color for a tab when it has keyboard focus.
 /// @prop {Boolean} tab-hide-native-focus [true] Hides the default browser outline on focused tabs.
-/// @prop {Color} tab-color-selected [selected] The tab type color when selected. This uses color.scss, so the value of this options should be a variable from color.scss.
+/// @prop {Color} tab-color-selected ["menu-link-active"] The tab type color when selected. This uses color.scss, so the value of this options should be a variable from color.scss.
 /// @prop {Color} tab-background-color-selected [null] The tab background color when selected
 /// @prop {CssValue} tab-font-weight [true] The font weight for the tab, defaults to typography "font-weight-semibold"
 /// @prop {Dimension} tab-padding [0.75em 0.1em 0.75em 0.1em] Padding for the tab
@@ -77,12 +77,12 @@ $config: (
   "indicator-transition-duration" : 200ms,
   "indicator-transition-timing" : ease-out,
   "indicator-scale-start" : 0,
-  "tab-color" : "type-tertiary",
-  "tab-color-hover" : "type",
+  "tab-color" : "menu-link",
+  "tab-color-hover" : "menu-link-hover",
   "tab-color-focus": null,
   "tab-background-color-focus": "selected-background",
   "tab-hide-native-focus": true,
-  "tab-color-selected" : "type",
+  "tab-color-selected" : "menu-link-active",
   "tab-background-color-selected" : null,
   "tab-font-weight" : true,
   "tab-padding" : (0.75em),

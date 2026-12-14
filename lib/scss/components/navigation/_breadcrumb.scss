@@ -25,8 +25,8 @@ $-fallbacks: (
 /// @type Map
 /// @prop {List} margin [(0 0 1.25em 0)] Margin for component
 /// @prop {CssUnit} row-gap [0.35em] Gap when breadcrumbs wrap
-/// @prop {Color} color ["type-tertiary"] Base color (links inherit this)
-/// @prop {Color} color-hover ["link-hover"] Color for link hover
+/// @prop {Color} color ["menu-link"] Base color (links inherit this)
+/// @prop {Color} color-hover ["menu-link-hover"] Color for link hover
 /// @prop {CssUnit} line-height [true] Line height, defaults to typography line-height-densest
 /// @prop {CssUnit} item-max-width [15em] Max length of item text
 /// @prop {Color} separator-color [null] Optional color to apply to separator
@@ -36,8 +36,8 @@ $-fallbacks: (
 $config: (
   "row-gap":              0.5em,
   "margin" :              (0 0 1.25em 0),
-  "color":                 "type-tertiary",
-  "color-hover":           "link-hover",
+  "color":                 "menu-link",
+  "color-hover":           "menu-link-hover",
   "line-height":           true,
   "item-max-width":        15em,
   "separator-margin":      (0 0.5em),
