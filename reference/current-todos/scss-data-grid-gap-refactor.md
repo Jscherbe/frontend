@@ -17,4 +17,3 @@ Independent task to modernize `data-grid` away from negative margins, floats, an
 - Update column rules (`align-to-gutter`) and row rules to work with gutter breakpoints and gutter scales (consider making optional so unused CSS can be omitted).
 - Explore flexbox layout options enabled by the simpler `gap` structure (e.g. columns that fill).
 - Once `data-grid` no longer uses `layout.clearfix()`, remove `clearfix` from outputted styles.
-- *(Note: `data-grid-init` fade-in hiding rules until ready is already implemented at `_data-grid.scss` lines 38, 50, 225–232, 599–608.)*

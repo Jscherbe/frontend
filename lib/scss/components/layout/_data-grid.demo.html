@@ -270,9 +270,11 @@
 
 <!-- @ulu-demo
   title: Rules Column Right
+  description: |
+    Sets rules (dividers) between columns. With `gutters-row`, rules extend continuously across the row gap by default.
 -->
 <div class="demo-grid-container">
-  <div data-grid="columns: 12, rules-column: right, rules-column-style: demo" class="demo-grid">
+  <div data-grid="columns: 12, gutters-row: true, rules-column: right, rules-column-style: demo" class="demo-grid">
     <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Width of 6</div></div>
     <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3.</div></div>
     <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3</div></div>
@@ -283,16 +285,34 @@
 </div>
 
 <!-- @ulu-demo
-  title: Rules Column Between (Align Gutter)
+  title: Rules Column Align Gutter
+  description: |
+    Aligns column rules to each row's edges so dividers stop cleanly at the row gutters instead of spanning continuously across them.
 -->
 <div class="demo-grid-container">
-  <div data-grid="columns: 12, rules-column: right, rules-column-align: gutter, rules-column-style: demo" class="demo-grid">
+  <div data-grid="columns: 12, gutters-row: true, rules-column: right, rules-column-align: gutter, rules-column-style: demo" class="demo-grid">
     <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Width of 6</div></div>
     <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3.</div></div>
     <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3</div></div>
     <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3</div></div>
     <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3.</div></div>
     <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3</div></div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Gutter Scale (Small) with Rules
+  description: |
+    Scales column gutters, row gutters, and divider rule alignment together across all breakpoints.
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutter-scale: small, gutters-row: fit, rules-column: right, rules-row: between, rules-column-style: demo, rules-row-style: demo" class="demo-grid">
+    <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Width of 6</div></div>
+    <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3.</div></div>
+    <div data-grid-item="width: 3" class="demo-grid__cell"><div class="demo-grid__content">Width of 3</div></div>
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Width of 4</div></div>
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Width of 4</div></div>
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Width of 4</div></div>
   </div>
 </div>
 
