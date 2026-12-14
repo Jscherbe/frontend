@@ -2,7 +2,8 @@
 
 ## 0.8.0
 
-- `stamp.scss` Add new component for Month/Day lockups and stats 
+- `form.scss` | Fix check-radio labels in flexbox overflowing the container
+- `stamp.scss` | Add new component for Month/Day lockups and stats 
 - Updated SCSS modules and components to use `:focus-visible` instead of `:focus` for hover-paired focus states.
 - Menu Link Styling (`scss/_color.scss`, `scss/_element.scss`)
   - Added semantic `menu-link` palette colors (`menu-link`, `menu-link-hover`, `menu-link-active`, `menu-link-background`, `menu-link-background-hover`, `menu-link-background-active`).
