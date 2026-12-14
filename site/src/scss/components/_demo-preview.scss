@@ -7,10 +7,11 @@ $border-radius: ulu.element-get("border-radius");
   border: ulu.element-get-rule-style("light");
   border-radius: $border-radius;
   background-color: ulu.color-get("surface");
-  overflow: hidden;
+  overflow: clip;
 }
 
 .demo-preview__rendered {
+  --ulu-sticky-offset-top: 5.5rem;
   padding: 2rem;
 }
 

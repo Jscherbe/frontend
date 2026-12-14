@@ -213,6 +213,10 @@ $header-height: 4.5rem;
   padding-bottom: 5rem;
   background-color: transparent;
 
+  .demo-preview__rendered {
+    --ulu-sticky-offset-top: 8.5rem;
+  }
+
   @include ulu.breakpoint-max("small") {
     padding-top: 1.75rem;
     padding-bottom: 3rem;
