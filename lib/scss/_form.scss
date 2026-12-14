@@ -245,6 +245,11 @@ $config: (
   transition: background-color 220ms ease-in-out;
   flex: 0 0 $input-touch-size;
   
+  // Allow label to fill/shrink within remaining space (input doesn't shrink)
+  & + label {
+    flex: 1 1 auto;
+  }
+  
   &::before {
     content: '';
     display: block;
