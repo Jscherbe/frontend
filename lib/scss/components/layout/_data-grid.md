@@ -9,11 +9,11 @@ relatedJs:
 Instead of chaining numerous breakpoint classes onto every element, `data-grid` uses two concise attributes:
 
 - **Container (`data-grid`):** Defines grid-level settings such as `columns: 12`, alignment (`justify: center`, `align: center`), gutters (`gutters: false`, `gutters-row: true`, `gutter-scale: small`), and divider rules (`rules-row: between`, `rules-column: right`).
-- **Columns (`data-grid-item`):** Defines column spans (`width: 6`), offsets (`offset: 2`), and sticky positioning (`sticky: top`) per breakpoint. On the smallest breakpoint, items span 100% width by default unless configured otherwise.
+- **Columns (`data-grid-item`):** Defines column spans (`width: 6`), flexible sizing (`width: fill` to claim remaining row space, `width: auto` to size to content), offsets (`offset: 2`), and sticky positioning (`sticky: top`) per breakpoint (e.g. `width-medium: fill`, `width-large: 4`). On the smallest breakpoint, items span 100% width by default unless configured otherwise.
 
 ### Browser Support
 
-This module uses Flexbox `gap` (`column-gap` / `row-gap`) and CSS custom properties (no negative margins, floats, or clearfix). It requires modern browsers (Chrome 84+, Firefox 63+, Safari 14.1+, Edge 84+) and does not support legacy browsers such as IE11.
+This module uses Flexbox `gap`, CSS custom properties, `:is()`, and logical properties (no negative margins, floats, or clearfix). It requires modern browsers (Chrome 88+, Firefox 78+, Safari 14.1+, Edge 88+) and does not support legacy browsers such as IE11.
 
 ### Gutters & Custom Properties
 

@@ -6,6 +6,8 @@
 - `data-grid.scss`| Move from negative margins to gap 
   - Add custom properties for gap, keep backwards compatible
   - *Important Note:* Gutter (gap) is not half but the full gap now, custom grid gutters should be increased (x2)
+  - Add new width options (fill, auto) on item
+  - Remove [data-grid-container] styles as they are no longer needed since negative margins are removed. This component is only two levels now [data-grid], [data-grid-item]
 - `form.scss` | Fix check-radio labels in flexbox overflowing the container
 - `stamp.scss` | Add new component for Month/Day lockups and stats 
 - Updated SCSS modules and components to use `:focus-visible` instead of `:focus` for hover-paired focus states.

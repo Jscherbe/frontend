@@ -344,3 +344,120 @@
   </div>
   </div>
 </div>
+
+<!-- @ulu-demo
+  title: Item Width Fill
+  description: |
+    Use `width: fill` to have an item expand to fill the remaining row space alongside fixed column widths, or combine multiple `width: fill` items to share a row equally.
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutters-row: fit" class="demo-grid">
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Width of 4</div></div>
+    <div data-grid-item="width: fill" class="demo-grid__cell"><div class="demo-grid__content">Width: fill (remaining space)</div></div>
+  </div>
+</div>
+<div class="demo-grid-container" style="margin-top: 1rem;">
+  <div data-grid="columns: 12, gutters-row: fit" class="demo-grid">
+    <div data-grid-item="width: fill" class="demo-grid__cell"><div class="demo-grid__content">Width: fill (1/3)</div></div>
+    <div data-grid-item="width: fill" class="demo-grid__cell"><div class="demo-grid__content">Width: fill (1/3)</div></div>
+    <div data-grid-item="width: fill" class="demo-grid__cell"><div class="demo-grid__content">Width: fill (1/3)</div></div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Item Width Auto & Fill
+  description: |
+    Use `width: auto` to size an item to its natural content width (shrinking cleanly rather than overflowing if wider than the row), paired with `width: fill` for flexible layouts.
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutters-row: fit" class="demo-grid">
+    <div data-grid-item="width: auto" class="demo-grid__cell"><div class="demo-grid__content">Auto</div></div>
+    <div data-grid-item="width: fill" class="demo-grid__cell"><div class="demo-grid__content">Width: fill (expands between auto items)</div></div>
+    <div data-grid-item="width: auto" class="demo-grid__cell"><div class="demo-grid__content">Auto Wider Label</div></div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Responsive Widths (Columns, Fill, Auto)
+  description: |
+    Resize the viewport across breakpoints to verify switching cleanly between numeric columns, `fill`, and `auto` (`width:`, `width-medium:`, `width-large:`).
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutters-row: fit" class="demo-grid">
+    <div data-grid-item="width: fill, width-medium: 4, width-large: auto" class="demo-grid__cell"><div class="demo-grid__content">fill &rarr; medium: 4 &rarr; large: auto</div></div>
+    <div data-grid-item="width: 6, width-medium: fill, width-large: fill" class="demo-grid__cell"><div class="demo-grid__content">6 &rarr; medium: fill &rarr; large: fill</div></div>
+    <div data-grid-item="width: auto, width-medium: 12, width-large: 3" class="demo-grid__cell"><div class="demo-grid__content">auto &rarr; medium: 12 &rarr; large: 3</div></div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Responsive Offsets
+  description: |
+    Resize the viewport to verify offsets applying and resetting to `0` across breakpoints (`offset:`, `offset-medium:`, `offset-large:`).
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutters-row: fit" class="demo-grid">
+    <div data-grid-item="width: 4, offset: 2, offset-medium: 0" class="demo-grid__cell"><div class="demo-grid__content">Width 4, offset 2 &rarr; medium: 0</div></div>
+    <div data-grid-item="width: 4, offset-medium: 4, offset-large: 2" class="demo-grid__cell"><div class="demo-grid__content">Width 4, offset medium: 4 &rarr; large: 2</div></div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Nested Grids
+  description: |
+    Verifies that internal column width, offset, and gutter-scale custom properties reset on nested grids and do not leak from parent grids or items.
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutter-scale: small, gutters-row: fit" class="demo-grid">
+    <div data-grid-item="width: 10, offset: 1" class="demo-grid__cell">
+      <div class="demo-grid__content">
+        <p style="margin-top: 0;">Outer item (width: 10, offset: 1, gutter-scale: small)</p>
+        <div data-grid="columns: 12, gutters-row: fit" class="demo-grid">
+          <div data-grid-item class="demo-grid__cell"><div class="demo-grid__content">Nested default (100%, offset 0)</div></div>
+          <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Nested width: 6 (default gutter)</div></div>
+          <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Nested width: 6 (default gutter)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Rules Row Stacked Only
+  description: |
+    Shows row divider rules only below the grid breakpoint (when items stack vertically), and hides them once multi-column layout activates. Resize the viewport below the grid breakpoint to verify.
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutters-row: fit, rules-row: between, rules-row-stacked-only: true, rules-row-style: demo" class="demo-grid">
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Item 1 (stacked rule below)</div></div>
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Item 2 (stacked rule below)</div></div>
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Item 3 (no trailing rule)</div></div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Rules Row Persist
+  description: |
+    Shows row divider rules both below the grid breakpoint (stacked) and above it (multi-column). Resize the viewport to verify rules persist across stacked and grid layouts.
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutters-row: fit, rules-row: between, rules-row-persist: true, rules-row-style: demo" class="demo-grid">
+    <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Width of 6</div></div>
+    <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Width of 6</div></div>
+    <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Width of 6</div></div>
+    <div data-grid-item="width: 6" class="demo-grid__cell"><div class="demo-grid__content">Width of 6</div></div>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Rules Column Left with Ends
+  description: |
+    Places column dividers on the left side of columns and uses `rules-column-ends: true` to keep outer end dividers visible instead of hiding them on the first column.
+-->
+<div class="demo-grid-container">
+  <div data-grid="columns: 12, gutters-row: fit, rules-column: left, rules-column-ends: true, rules-column-style: demo" class="demo-grid">
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Width of 4</div></div>
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Width of 4</div></div>
+    <div data-grid-item="width: 4" class="demo-grid__cell"><div class="demo-grid__content">Width of 4</div></div>
+  </div>
+</div>
