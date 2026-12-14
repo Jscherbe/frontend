@@ -85,6 +85,7 @@ $all-includes: (
   "sticky-list",
   "slider",
   "spoke-spinner",
+  "stamp",
   "switch",
   "tabs",
   "table-scroller",
@@ -297,6 +298,9 @@ $current-includes: $all-includes;
   }
   @if (list.index($includes, "spoke-spinner")) {
     @include feedback.spoke-spinner-styles;
+  }
+  @if (list.index($includes, "stamp")) {
+    @include elements.stamp-styles;
   }
   @if (list.index($includes, "switch")) {
     @include forms.switch-styles;

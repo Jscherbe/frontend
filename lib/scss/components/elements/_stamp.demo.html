@@ -1,0 +1,162 @@
+<!-- @ulu-demo
+  title: Default Example (Date)
+  description: |
+    A small label paired with a prominent value. The most common use is a date (`stamp__label` = month, `stamp__value` = day). When used for a date, a `<time>` element with a `datetime` attribute is recommended so the date is machine readable.
+-->
+<time class="stamp" datetime="2026-12-13">
+  <span class="stamp__label">Dec</span>
+  <span class="stamp__value">13</span>
+</time>
+
+<!-- @ulu-demo
+  title: Stats and Other Values
+  description: |
+    Elements stack in source order, so placing the value before the label (common for stats) requires no modifier. Use `stamp--fluid` when the value may be wider than the default width.
+-->
+<div style="display: flex; gap: 1rem; align-items: center;">
+  <div class="stamp">
+    <span class="stamp__value">12</span>
+    <span class="stamp__label">Days</span>
+  </div>
+  <div class="stamp">
+    <span class="stamp__label">Step</span>
+    <span class="stamp__value">3</span>
+  </div>
+  <div class="stamp stamp--fluid">
+    <span class="stamp__value">98%</span>
+    <span class="stamp__label">Score</span>
+  </div>
+</div>
+
+<!-- @ulu-demo
+  title: Sizes
+  description: |
+    Sizes can be configured (`set-sizes`), this shows the default sizes `stamp--small` and `stamp--large`. Note that by default the unmodified stamp uses the small size below the "small" breakpoint (see `responsive-size` config). All sizing is relative (em) so the stamp also scales with the font-size of its context.
+-->
+<div style="display: flex; gap: 1rem; align-items: center;">
+  <time class="stamp stamp--small" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+  <time class="stamp" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+  <time class="stamp stamp--large" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+</div>
+
+<!-- @ulu-demo
+  title: Styles
+  description: |
+    Alternate styles can be configured (`set-styles`), the default includes `stamp--outline`.
+-->
+<div style="display: flex; gap: 1rem; align-items: center;">
+  <time class="stamp" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+  <time class="stamp stamp--outline" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+</div>
+
+<!-- @ulu-demo
+  title: Calendar
+  description: |
+    The `stamp--calendar` modifier displays the label as a header band, similar to a page from a desk calendar. Can be combined with sizes.
+-->
+<div style="display: flex; gap: 1rem; align-items: center;">
+  <time class="stamp stamp--calendar" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+  <time class="stamp stamp--calendar stamp--large" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+</div>
+
+<!-- @ulu-demo
+  title: Detail
+  description: |
+    The optional `stamp__detail` element is for secondary information (ie. weekday or year) and can be placed before or after the other elements. The stamp will grow in height to fit (min-height), this works best with the large size.
+-->
+<div style="display: flex; gap: 1rem; align-items: center;">
+  <time class="stamp stamp--large" datetime="2026-12-13">
+    <span class="stamp__detail">Sun</span>
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+  </time>
+  <time class="stamp stamp--large" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+    <span class="stamp__detail">2026</span>
+  </time>
+  <time class="stamp stamp--calendar stamp--large" datetime="2026-12-13">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">13</span>
+    <span class="stamp__detail">2026</span>
+  </time>
+</div>
+
+<!-- @ulu-demo
+  title: Ranges (Fluid)
+  description: |
+    The `stamp--fluid` modifier allows the stamp to grow in width to fit its content (keeping the default width as the minimum), useful for multi-day events. Use the `stamp__separator` element between values. Consider adding an `aria-label` with the full range for assistive technology.
+-->
+<div style="display: flex; gap: 1rem; align-items: center;">
+  <span class="stamp stamp--fluid" aria-label="December 12 to 14, 2026">
+    <span class="stamp__label">Dec</span>
+    <span class="stamp__value">
+      <time datetime="2026-12-12">12</time><span class="stamp__separator">&ndash;</span><time datetime="2026-12-14">14</time>
+    </span>
+  </span>
+  <span class="stamp stamp--fluid stamp--calendar" aria-label="December 30, 2026 to January 2, 2027">
+    <span class="stamp__label">Dec<span class="stamp__separator">&ndash;</span>Jan</span>
+    <span class="stamp__value">
+      <time datetime="2026-12-30">30</time><span class="stamp__separator">&ndash;</span><time datetime="2027-01-02">2</time>
+    </span>
+  </span>
+</div>
+
+<!-- @ulu-demo
+  title: Event List Example
+  description: |
+    Common usage alongside event details. The stamp has `flex-shrink: 0` and a fixed width so it aligns consistently in lists.
+-->
+<ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem;">
+  <li style="display: flex; gap: 1rem; align-items: flex-start;">
+    <time class="stamp" datetime="2026-12-13">
+      <span class="stamp__label">Dec</span>
+      <span class="stamp__value">13</span>
+    </time>
+    <div>
+      <h3 class="h5 no-margin-top">Winter Market</h3>
+      <p class="no-margin">Local vendors, live music, and seasonal treats in the town square.</p>
+    </div>
+  </li>
+  <li style="display: flex; gap: 1rem; align-items: flex-start;">
+    <time class="stamp" datetime="2026-12-20">
+      <span class="stamp__label">Dec</span>
+      <span class="stamp__value">20</span>
+    </time>
+    <div>
+      <h3 class="h5 no-margin-top">Community Choir Concert</h3>
+      <p class="no-margin">An evening of holiday classics performed by the community choir.</p>
+    </div>
+  </li>
+  <li style="display: flex; gap: 1rem; align-items: flex-start;">
+    <time class="stamp" datetime="2027-01-04">
+      <span class="stamp__label">Jan</span>
+      <span class="stamp__value">4</span>
+    </time>
+    <div>
+      <h3 class="h5 no-margin-top">New Year Workshop Series</h3>
+      <p class="no-margin">Kick off the year with hands-on workshops for all skill levels.</p>
+    </div>
+  </li>
+</ul>

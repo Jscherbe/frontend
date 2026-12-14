@@ -1,0 +1,319 @@
+////
+/// @group stamp
+/// A compact, eye-catching box that pairs a small label with a prominent value. Most commonly used for dates (ie. month over day) in event listings, schedules, and news items, but equally suited to stats, counts, step numbers, scores, etc. Includes size, style, calendar (header band), and fluid (range) variations.
+/// - Elements are stacked in a column in source order, so value over label (ie. stats) requires no modifier
+/// - Date pattern: `stamp__label` = month, `stamp__value` = day, `stamp__detail` = weekday/year
+////
+
+@use "sass:map";
+@use "sass:meta";
+
+@use "../../selector";
+@use "../../utils";
+@use "../../color";
+@use "../../typography";
+@use "../../breakpoint";
+
+// Used for function fallback
+$-fallbacks: (
+  "font-family" : (
+    "function" : meta.get-function("get", false, "typography"),
+    "property" : "font-family-sans"
+  )
+);
+
+/// Module Settings
+/// @type Map
+/// @prop {Dimension} width [3.5em] Width of the stamp (fixed so stamps align in lists), see the fluid modifier for auto width
+/// @prop {Dimension} min-height [3.5em] Minimum height of the stamp (grows if extra content like a detail is added)
+/// @prop {Dimension} padding [0.25em] Inner padding of the stamp
+/// @prop {Dimension} gap [2px] Space between the stacked elements (label, value, detail)
+/// @prop {Dimension} border-radius [4px] Border radius of the stamp
+/// @prop {Dimension} border-width [1px] Border width of the stamp
+/// @prop {Color} border-color [transparent] Border color of the stamp
+/// @prop {Color} background-color ["accent"] Background color of the stamp
+/// @prop {Color} color ["white"] Type color of the stamp
+/// @prop {CssValue} box-shadow [null] Optional box shadow
+/// @prop {Dimension} font-size [null] Base font size of the stamp (all internal sizing is relative [em] to this), defaults to inheriting from context
+/// @prop {String} font-family [true] Font family, defaults to typography font-family-sans
+/// @prop {CssValue} font-weight [bold] Font weight
+/// @prop {Number} line-height [1] Line height
+/// @prop {Dimension} label-font-size [0.85em] Font size of the label element (ie. month)
+/// @prop {CssValue} label-font-weight [null] Optional font weight of the label element
+/// @prop {CssValue} label-text-transform [uppercase] Text transform for the label element
+/// @prop {Dimension} label-letter-spacing [null] Optional letter spacing for the label element
+/// @prop {Dimension} value-font-size [1.5em] Font size of the value element (ie. day)
+/// @prop {CssValue} value-font-weight [null] Optional font weight of the value element
+/// @prop {Dimension} detail-font-size [0.65em] Font size of the optional detail element (ie. weekday or year)
+/// @prop {CssValue} detail-font-weight [normal] Font weight of the optional detail element
+/// @prop {CssValue} detail-text-transform [uppercase] Text transform for the detail element
+/// @prop {Dimension} separator-margin [0.15em] Horizontal space around the separator element (used in fluid ranges)
+/// @prop {Dimension} fluid-padding-sides [0.5em] Left/right padding when using the fluid modifier
+/// @prop {Color} calendar-background-color ["white"] Background color of the stamp when using the calendar modifier
+/// @prop {Color} calendar-color ["type"] Type color of the stamp (value) when using the calendar modifier
+/// @prop {Color} calendar-border-color [rgb(220, 220, 220)] Border color of the stamp when using the calendar modifier
+/// @prop {Color} calendar-header-background-color ["accent"] Background color of the label (header band) when using the calendar modifier
+/// @prop {Color} calendar-header-color ["white"] Type color of the label (header band) when using the calendar modifier
+/// @prop {Dimension} calendar-header-padding [0.25em] Padding of the label (header band) when using the calendar modifier, also used as space below the detail element
+/// @prop {String|Boolean} responsive-size ["small"] Name of a size (from $sizes) to apply to the default stamp below the responsive breakpoint, set to false to disable
+/// @prop {String} responsive-breakpoint ["small"] Breakpoint name (max) for when the responsive-size is applied
+
+$config: (
+  "width" : 3.5em,
+  "min-height" : 3.5em,
+  "padding" : 0.25em,
+  "gap" : 2px,
+  "border-radius" : 4px,
+  "border-width" : 1px,
+  "border-color" : transparent,
+  "background-color" : "accent",
+  "color" : "white",
+  "box-shadow" : null,
+  "font-size" : null,
+  "font-family" : true,
+  "font-weight" : bold,
+  "line-height" : 1,
+  "label-font-size" : 0.85em,
+  "label-font-weight" : null,
+  "label-text-transform" : uppercase,
+  "label-letter-spacing" : null,
+  "value-font-size" : 1.5em,
+  "value-font-weight" : null,
+  "detail-font-size" : 0.65em,
+  "detail-font-weight" : normal,
+  "detail-text-transform" : uppercase,
+  "separator-margin" : 0.15em,
+  "fluid-padding-sides" : 0.5em,
+  "calendar-background-color" : "white",
+  "calendar-color" : "type",
+  "calendar-border-color" : rgb(220, 220, 220),
+  "calendar-header-background-color" : "accent",
+  "calendar-header-color" : "white",
+  "calendar-header-padding" : 0.25em,
+  "responsive-size" : "small",
+  "responsive-breakpoint" : "small"
+) !default;
+
+/// Map of alternate sizes, each size is a map that can contain (width, min-height, padding, font-size, label-font-size, value-font-size)
+/// - Output as modifier classes (ie. stamp--large)
+/// @type Map
+
+$sizes: (
+  "small" : (
+    "width" : 3.2em,
+    "min-height" : 3.2em,
+    "value-font-size" : 1.25em
+  ),
+  "large" : (
+    "width" : 4.5em,
+    "min-height" : 4em,
+    "label-font-size" : 0.9em,
+    "value-font-size" : 1.75em
+  )
+) !default;
+
+/// Map of alternate styles, each style is a map that can contain (background-color, color, border-color, border-width, box-shadow)
+/// - Output as modifier classes (ie. stamp--outline)
+/// @type Map
+
+$styles: (
+  "outline" : (
+    "background-color" : transparent,
+    "color" : "accent",
+    "border-color" : "accent"
+  )
+) !default;
+
+/// Change modules $config
+/// @param {Map} $changes Map of changes
+/// @example scss
+///   @include ulu.component-stamp-set(( "property" : value ));
+
+@mixin set($changes) {
+  $config: map.merge($config, $changes) !global;
+}
+
+/// Set stamp sizes
+/// @param {Map} $changes Map of changes
+/// @param {String} $merge-mode Merge mode see utils.map-merge() [null|"deep"|"overwrite"]
+/// @example scss
+///   @include ulu.component-stamp-set-sizes((
+///     "xlarge" : (
+///       "width" : 6em,
+///       "min-height" : 6em,
+///       "value-font-size" : 2.5em
+///     )
+///   ));
+
+@mixin set-sizes($changes, $merge-mode: null) {
+  $sizes: utils.map-merge($sizes, $changes, $merge-mode) !global;
+}
+
+/// Set stamp styles
+/// @param {Map} $changes Map of changes
+/// @param {String} $merge-mode Merge mode see utils.map-merge() [null|"deep"|"overwrite"]
+/// @example scss
+///   @include ulu.component-stamp-set-styles((
+///     "dark" : (
+///       "background-color" : "black",
+///       "color" : "white"
+///     )
+///   ));
+
+@mixin set-styles($changes, $merge-mode: null) {
+  $styles: utils.map-merge($styles, $changes, $merge-mode) !global;
+}
+
+/// Get a config option
+/// @param {Map} $name Name of property
+/// @example scss
+///   @include ulu.component-stamp-get("property");
+
+@function get($name) {
+  $value: utils.require-map-get($config, $name, "stamp [config]");
+  @return utils.function-fallback($name, $value, $-fallbacks);
+}
+
+/// Prints the styles for a single size map
+/// @param {String} $prefix The stamp class selector
+/// @param {Map} $size The size map
+/// @access private
+
+@mixin -size-styles($prefix, $size) {
+  width: map.get($size, "width");
+  min-height: map.get($size, "min-height");
+  padding: map.get($size, "padding");
+  font-size: map.get($size, "font-size");
+  #{ $prefix }__label {
+    font-size: map.get($size, "label-font-size");
+  }
+  #{ $prefix }__value {
+    font-size: map.get($size, "value-font-size");
+  }
+}
+
+/// Output stamp component styles
+/// @example scss
+///  @include ulu.component-stamp-styles();
+/// @example html {preview} Date
+///  <time class="stamp" datetime="2026-12-13">
+///    <span class="stamp__label">Dec</span>
+///    <span class="stamp__value">13</span>
+///  </time>
+/// @example html {preview} Stat
+///  <div class="stamp">
+///    <span class="stamp__value">12</span>
+///    <span class="stamp__label">Days</span>
+///  </div>
+
+@mixin styles {
+  $prefix: selector.class("stamp");
+  $responsive-size: get("responsive-size");
+
+  #{ $prefix } {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: get("gap");
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: get("width");
+    min-height: get("min-height");
+    padding: get("padding");
+    border: get("border-width") solid color.get(get("border-color"));
+    border-radius: get("border-radius");
+    background-color: color.get(get("background-color"));
+    color: color.get(get("color"));
+    box-shadow: get("box-shadow");
+    font-size: get("font-size");
+    font-family: get("font-family");
+    font-weight: get("font-weight");
+    line-height: get("line-height");
+    text-align: center;
+  }
+  #{ $prefix }__label {
+    display: block;
+    font-size: get("label-font-size");
+    font-weight: get("label-font-weight");
+    text-transform: get("label-text-transform");
+    letter-spacing: get("label-letter-spacing");
+  }
+  #{ $prefix }__value {
+    display: block;
+    font-size: get("value-font-size");
+    font-weight: get("value-font-weight");
+  }
+  #{ $prefix }__detail {
+    display: block;
+    font-size: get("detail-font-size");
+    font-weight: get("detail-font-weight");
+    text-transform: get("detail-text-transform");
+  }
+  #{ $prefix }__separator {
+    margin-left: get("separator-margin");
+    margin-right: get("separator-margin");
+  }
+
+  // Order Reason: Before size modifiers so explicit sizes are not overridden
+  @if ($responsive-size) {
+    $size: utils.require-map-get($sizes, $responsive-size, "stamp [responsive-size]");
+    @include breakpoint.max(get("responsive-breakpoint")) {
+      #{ $prefix } {
+        @include -size-styles($prefix, $size);
+      }
+    }
+  }
+
+  @each $name, $size in $sizes {
+    #{ $prefix }--#{ $name } {
+      @include -size-styles($prefix, $size);
+    }
+  }
+
+  // Auto width (for ranges or longer content)
+  #{ $prefix }--fluid {
+    width: auto;
+    min-width: get("width");
+    padding-left: get("fluid-padding-sides");
+    padding-right: get("fluid-padding-sides");
+    white-space: nowrap;
+  }
+
+  // Calendar page look (label as a header band)
+  #{ $prefix }--calendar {
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: color.get(get("calendar-background-color"));
+    color: color.get(get("calendar-color"));
+    border-color: color.get(get("calendar-border-color"));
+    #{ $prefix }__label {
+      align-self: stretch;
+      padding: get("calendar-header-padding");
+      background-color: color.get(get("calendar-header-background-color"));
+      color: color.get(get("calendar-header-color"));
+    }
+    #{ $prefix }__value {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+    }
+    #{ $prefix }__detail {
+      margin-bottom: get("calendar-header-padding");
+    }
+  }
+
+  // Order Reason: After calendar so styles can override calendar colors when combined
+  @each $name, $style in $styles {
+    #{ $prefix }--#{ $name } {
+      background-color: color.get(map.get($style, "background-color"));
+      color: color.get(map.get($style, "color"));
+      border-color: color.get(map.get($style, "border-color"));
+      border-width: map.get($style, "border-width");
+      box-shadow: map.get($style, "box-shadow");
+    }
+  }
+}

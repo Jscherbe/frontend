@@ -11,6 +11,7 @@
 @forward "card" as card-*;
 @forward "card-grid" as card-grid-*;
 @forward "css-icon" as css-icon-*;
+@forward "stamp" as stamp-*;
 @forward "tag" as tag-*;
 @forward "tagged" as tagged-*;
 @forward "tile-button" as tile-button-*;
@@ -26,6 +27,7 @@
 @use "card";
 @use "card-grid";
 @use "css-icon";
+@use "stamp";
 @use "tag";
 @use "tagged";
 @use "tile-button";
