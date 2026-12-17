@@ -1,5 +1,7 @@
 Todos:
+  ☐ Still need to reduce how much information we're putting in front of users in docs. I think some details need to be simplified or hidden/collapsed?
   ☐ Test the new breakpoint order
+  ☐ We need to document internal CSS custom properties (runtime variables) when available in a consistent way
   ✔ Finish the 2 plugins and swap them out in frontend then merge frontend and finish tabs  @next @done
     ☐ Merge branch into main 
   After Merge:

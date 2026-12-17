@@ -1,0 +1,64 @@
+Current Todos Priority Order:
+  * Ordered from highest priority (breaking changes & bugs) to lowest (tests, CI, & release polish).
+  * Dependency notes are included under items that should be completed before or alongside others.
+
+  1. Breaking Changes & Bugs:
+    ☐ scss-bugs-and-cleanup.md @high
+      * Concrete SCSS bugs (missing @use "sass:map" in _skip-link.scss, definition-list term-color typo, table-scroller comma margin, panel fixes, dialog base reset)
+    ☐ js-bugs-and-fixes.md @high
+      * Concrete JS bugs & SSR crashes (theme-toggle, breakpoints, overflow-scroller, slider, delete obj.prop)
+      * Note: tooltip/popover/collapsible destroy & key bugs were largely addressed in the ComponentInstance refactor — verify remaining items
+    ☐ scss-form-fixes.md @high
+      * Fixes & light/dark theming for _form.scss and _form-theme.scss
+      * Prerequisite for: scss-form-controls-and-field-anatomy.md
+    ☐ scss-core-enhancements.md
+      * Contains breaking-change Q&A decisions (button core defaults, color.$contexts deprecation vs themes) plus core Sass DX improvements (set() typo warnings, recursive color.get, units/typography passthrough, default theme tokens)
+      * Settle breaking decisions early before adding new components or cutting a release
+
+  2. Accessibility Improvements & Foundations:
+    ☐ a11y-motion-and-forced-colors.md @high
+      * Systemic prefers-reduced-motion (SCSS + JS) and Windows High Contrast (forced-colors: active) pass across animated/custom-styled components
+      * Do before adding new animated/form components so new work follows the established pattern
+    ☐ js-focus-utils-and-menu-keyboard.md
+      * Shared focus & roving-tabindex utilities (lib/js/utils/focus.js) + keyboard-navigable action menus bridging popover.js and menu-stack
+      * Coordinate with: js-popover-api.md
+    ☐ feedback-announcer-toast-and-banners.md
+      * Build shared aria-live announcer first, then Toast (port existing SCSS from @ulu/frontend-vue + create new vanilla JS), dismissible banners/callouts, and copy-to-clipboard trigger
+      * Synergy with: tooltip.js updateContent() in js-architecture-and-enhancements.md
+
+  3. General Library Enhancements (SCSS, JS, & Docs):
+    ☐ scss-form-controls-and-field-anatomy.md
+      * Depends on: scss-form-fixes.md
+      * Adds range input, dedicated file input (uses existing unused file-button-style config), and standardized non-Drupal field anatomy/states
+    ☐ scss-modern-css-architecture.md
+      * Opt-in CSS Cascade Layers (@layer), Container Queries (@container), and runtime CSS custom property conventions
+    ☐ scss-component-enhancements.md
+      * Component polish across existing SCSS components + evaluate candidate new components (stepper, avatar, icon-header, button-nav)
+    ☐ scss-slider-enhancements.md
+      * Fix button-offset-x: null math bug in _slider.scss, add Drupal-safe .slider--media modifier, bottom controls layout, slide alignment cleanup, and composition demos (captioned-figure, basic-hero, pull-quote)
+    ☐ js-architecture-and-enhancements.md
+      * Remaining items after ComponentInstance migration: tooltip baseClass/updateContent(), list-grid-switcher promotion, public class surface & JSDoc cleanup
+    ☐ js-popover-api.md
+      * Opt-in HTML Popover API support for popover.js (coordinate with js-focus-utils-and-menu-keyboard.md)
+    ☐ js-lifecycle-context-and-package-polish.md (Parts 1–3: JS Lifecycle & Context)
+      * Uniform scoped context across init() exports, optional MutationObserver bridge for pageModified, and finishing ComponentInstance migration/bugfixes in programmatic-modal.js (plus reviewing Resizer/BreakpointManager)
+    ☐ check-index-pages.md
+      * Decide on and implement SCSS component category index pages in docs
+    ☐ mark-modules-as-new-or-updated.md
+      * Verify completion (implemented in commit 9cf78698d) and archive/remove if nothing remains
+
+  4. Vite, Bundling, Package, & Browser Support Updates:
+    ☐ js-lifecycle-context-and-package-polish.md (Part 4: Package & Build Polish)
+      * Add peerDependenciesMeta (optional: true for @floating-ui/dom and swipe-listener) and bump vite.config.js build target from es2015 to es2020/es2022 aligned with .browserslistrc
+    ☐ separating-class-init.md
+      * Verify Rollup/Vite tree-shaking of combined class + initializer files (/*#__PURE__*/ check) and decide whether to keep combined or split files
+    ☐ docs-and-package-cleanup.md
+      * Remove unused devDependencies from package.json, retire bundle.todo, and handle remaining minor docs site fixes
+
+  5. Tests, Workflows, Automated Deployment, & Onboarding:
+    ☐ testing-ci-types-and-onboarding.md
+      * GitHub Actions CI workflow (tests, typecheck, build, docs/MCP verification)
+      * SCSS compilation & configuration-propagation test suite (Vitest + sass-embedded)
+      * Expand JS unit tests for untested lib/js/ui/ modules + Node/SSR import smoke test
+      * Tighten JSDoc @typedefs for generated .d.ts and MCP context
+      * Consumer starter recipes & 0.7 -> 0.8 upgrade/migration guide

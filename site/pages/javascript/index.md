@@ -1,5 +1,5 @@
 ---
-title: Javascript API
+title: JavaScript API
 intro: Most interactive features in @ulu/frontend work out of the box with a single init() call and declarative HTML data attributes—no manual class instantiation required.
 weight: 30
 iconClass: fab fa-js

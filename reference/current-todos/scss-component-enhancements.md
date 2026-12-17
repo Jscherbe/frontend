@@ -55,6 +55,8 @@ Unimplemented component improvements, minor polish, and potential new components
   - Decide whether to keep in `base/layout` or move to `components`, and whether to add preset containers (`full`/`fit`/`fill`) and default mobile margins.
 
 - **New components to consider**
+  - `stepper` (navigation / multi-step progress indicator — pairs well with `scroll-anchors` steppers and multi-step forms)
+  - `avatar` (elements / user or entity identity lockup — image, initials fallback, status indicator, avatar group stack)
   - `icon-header` (or generic `[icon] [text] [control]` layout component)
   - `button-nav`
-  - `date-box` (note: `reference/code-todo/_date-box.scss` no longer exists)
+  - `date-box` (note: `reference/code-todo/_date-box.scss` no longer exists; `stamp` now covers Month/Day lockups)
