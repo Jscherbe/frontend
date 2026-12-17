@@ -1,4 +1,15 @@
 Important:
+  ☐ Make sure we are setup to configure variable type/font correctly in the typography module
+  ☐ We need to consider moving towards top-layer for popover, toast, so they work with dialog
+    ☐ We can probably setup equivalents of vue modules as static for toast (could be useful) and migrate that to the main scss library
+      ☐ Same with scroll-anchors check that we maybe move the menu with the animation into the main library to and add javascript component (closer to one-to-one, may be useful in Drupal or static projects)
+    ☐ Research state of popover API for browser support and accessibility before moving to it
+      * Not sure what toast will fall under
+      * Still not mature enough in end of 2026, and it won't solve the issue
+    ☐ Consider teleporting toast container to active dialog if it's open?
+      * Dialogs trap focus so interacting with a toast doesn't really make sense
+      * This may be more of a UI design issue
+    ☐ Still consider moving toast to frontend
   ☐ Should units work like color module?
     * Right now it's keyword = map, number = multiplier of default unit
     * What if anything other than a unitless number are passed through (so users can specify units in config like color) and it can be resolved anywhere inside modules with unit.get
