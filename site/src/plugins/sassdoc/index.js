@@ -4,6 +4,7 @@ import { outputPages } from "@ulu/sassdoc-to-markdown";
 import templates from "./templates/index.js";
 import customAnnotations from "./annotations/index.js";
 import { getDocGraph } from "../../utils/doc-graph.js";
+import { clearPosterMetaCache, parseScssPosterMeta } from "../../utils/module-status.js";
 
 const isSubdir = (parent, dir) => {
   const relative = path.relative(parent, dir);
@@ -88,7 +89,7 @@ const commonConfig = {
       ]
     }
   },
-  buildEnd: (data) => {
+  buildEnd: (data, baseDir = src) => {
     if (process.env.BUILD_MCP) {
       const cleaned = getCleanMcpData(data.groups);
       for (const [groupName, items] of Object.entries(cleaned)) {
@@ -112,6 +113,15 @@ const commonConfig = {
         const firstItemFile = firstItem?.data?.file;
         
         if (firstItemFile) {
+          const absFilePath = path.resolve(baseDir, firstItemFile.path);
+          const posterMeta = parseScssPosterMeta(absFilePath);
+          if (posterMeta.since.length > 0) {
+            page.frontmatter.since = posterMeta.since[0].version;
+          }
+          if (posterMeta.updated.length > 0) {
+            page.frontmatter.updated = posterMeta.updated;
+          }
+
           if (page.path.startsWith("/scss/components/")) {
             const filePath = firstItemFile.path; // e.g. "collapsible/_accordion.scss"
             const parts = filePath.split("/");
@@ -149,13 +159,17 @@ const pathBases = {
   components: "/scss/components/"
 };
 
-const createConfig = (subdir, options) => ({
-  ...commonConfig,
-  dir: subdir ? path.resolve(src, subdir) : src,
-  pathBase: subdir ? pathBases[subdir.replace(/\/$/, "")] : "/scss/core/",
-  dist,
-  ...options
-});
+const createConfig = (subdir, options) => {
+  const dir = subdir ? path.resolve(src, subdir) : src;
+  return {
+    ...commonConfig,
+    dir,
+    pathBase: subdir ? pathBases[subdir.replace(/\/$/, "")] : "/scss/core/",
+    dist,
+    buildEnd: (data) => commonConfig.buildEnd(data, dir),
+    ...options
+  };
+};
 
 const configs = [
   createConfig(false, {
@@ -195,6 +209,7 @@ async function output() {
   if (running) return;
   try {
     running = true;
+    clearPosterMetaCache();
     getDocGraph(true);
     mcpDataAccumulator = {};
     configs.forEach(c => cleanOutputDir(c));

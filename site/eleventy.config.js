@@ -11,6 +11,7 @@ import jsdocPlugin from "./src/plugins/jsdoc/index.js";
 import mcpSnippetsPlugin from "./src/plugins/mcp-snippets/index.js";
 import { shortcodes, pairedShortcodes } from "./src/templates/shortcodes/index.js";
 import pluginCodePreview from "./src/plugins/code-preview/index.js";
+import { getMenuBadgeStatus, renderStatusHeaderTag } from "./src/utils/module-status.js";
 
 const { NO_DOC_GEN } = process.env;
 
@@ -99,6 +100,11 @@ export default async function(eleventyConfig) {
     return item.match.some(prefix => url.startsWith(prefix));
   });
 
+  // Render page header status tag (New / Updated / Since) from frontmatter
+  eleventyConfig.addFilter("statusHeaderTag", (meta) => {
+    return renderStatusHeaderTag(meta);
+  });
+
   // Register all site shortcodes
   Object.entries(shortcodes)
     .forEach(([name, fn]) => eleventyConfig.addShortcode(name, fn));
@@ -126,18 +132,22 @@ function menuLinkFormatter({ node, options, isCollapsibleIndex }) {
   const icon = () => `
     <span class="${ classname }__link-icon ${ data.iconClass }" aria-hidden="true"></span>
   `;
-  const isJsUiLeaf = !isCollapsibleIndex && data.jsCategory === "ui" && (data.jsTier === "declarative" || data.jsTier === "programmatic");
-  const jsTierBadge = isJsUiLeaf
-    ? (data.jsTier === "declarative"
-        ? `<span class="${ classname }__badge ${ classname }__badge--init" title="Declarative initializer (${ data.jsInitExport }())">init</span>`
-        : `<span class="${ classname }__badge ${ classname }__badge--class" title="Programmatic class">${ data.jsClassExport ? "class" : "api" }</span>`)
-    : "";
+  const statusBadge = !isCollapsibleIndex ? getMenuBadgeStatus(data) : null;
+  let statusBadgeHtml = "";
+  if (statusBadge) {
+    const safeTitle = statusBadge.title.replace(/"/g, "&quot;");
+    if (statusBadge.type === "updated") {
+      statusBadgeHtml = `<span class="${ classname }__badge ${ classname }__badge--updated" data-ulu-tooltip="${ safeTitle }">${ statusBadge.label }</span>`;
+    } else {
+      statusBadgeHtml = `<span class="${ classname }__badge ${ classname }__badge--${ statusBadge.type }" title="${ safeTitle }">${ statusBadge.label }</span>`;
+    }
+  }
   return `
     ${ data.iconClass && !isCollapsibleIndex ? icon() : "" }
     <span class="${ classname }__link-text ${ extraClass }">
       ${ isCollapsibleIndex ? (options.collapsibleIndexLabel || "Overview") : data.title }
     </span>
-    ${ jsTierBadge }
+    ${ statusBadgeHtml }
   `;
 }
 function menuToggleFormatter({ node, options }) {

@@ -4,6 +4,12 @@
     {{ intro }}
   </p>
 {% endif %}
+{% set statusTag = { since: since, updated: updated } | statusHeaderTag %}
+{% if statusTag %}
+  <div class="api-docs__meta-strip" data-toc-exclude>
+    {{ statusTag | safe }}
+  </div>
+{% endif %}
 {% if not pageHeader.noRule  %}
   <hr class="rule rule--light">
 {% endif %}

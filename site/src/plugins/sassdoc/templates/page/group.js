@@ -1,3 +1,4 @@
+import path from "path";
 import {
   getScssPageContext,
   renderDemoItem,
@@ -7,6 +8,7 @@ import {
   renderScssJsTab,
   renderScssSetupBlock
 } from "../../../../utils/doc-graph.js";
+import { parseScssPosterMeta } from "../../../../utils/module-status.js";
 
 export default ({ title, info, groupName, group, options }, markup) => {
   const {
@@ -21,9 +23,14 @@ export default ({ title, info, groupName, group, options }, markup) => {
     hasStylesMixin
   } = getScssPageContext(groupName, group, options);
 
+  const firstFilePath = group?.[0]?.data?.file?.path;
+  const moduleMeta = (options?.dir && firstFilePath)
+    ? parseScssPosterMeta(path.resolve(options.dir, firstFilePath))
+    : null;
+
   const rawDesc = prose?.frontmatter?.intro || info?.groupDescriptions?.[groupName] || "";
   const groupDescription = renderInlineMarkdown(rawDesc);
-  const headerMeta = renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs, relatedLayers).trim();
+  const headerMeta = renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs, relatedLayers, moduleMeta).trim();
   const proseContent = prose?.content || "";
   const jumpPopover = renderJumpPopover();
 

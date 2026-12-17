@@ -25,6 +25,9 @@
 }
 
 .menu-stack__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   margin-left: 0.45rem;
   padding: 0.1rem 0.38rem;
   font-size: 0.68rem;
@@ -35,18 +38,13 @@
   letter-spacing: 0.01em;
   flex-shrink: 0;
 }
-.menu-stack__badge--init {
+.menu-stack__badge--new {
   background-color: ulu.color-get("selected-background");
   color: ulu.color-get("accent");
 }
-.menu-stack__badge--class {
+.menu-stack__badge--updated {
   background-color: ulu.color-get("surface-3");
-  color: ulu.color-get("type-tertiary");
+  color: ulu.color-get("type-secondary");
   border: ulu.element-get-rule-style("light");
-}
-.menu-stack__item:has(> .menu-stack__link > .menu-stack__badge--init) + .menu-stack__item:has(> .menu-stack__link > .menu-stack__badge--class) {
-  border-top: ulu.element-get-rule-style("light");
-  padding-top: 0.4rem;
-  margin-top: 0.4rem;
 }
 

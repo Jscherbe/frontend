@@ -15,6 +15,7 @@ import {
   renderJsModuleBridge,
   renderJumpPopover
 } from "../../utils/doc-graph.js";
+import { parseJsModuleMeta } from "../../utils/module-status.js";
 
 const isSubdir = (parent, dir) => {
   const relative = path.relative(parent, dir);
@@ -137,11 +138,19 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
   const layout = "sassdoc";
   const toc = true;
   const { jsModule, demos = [], prose, usedInScss = [] } = pageCtx;
+  const moduleMeta = isCategoryIndex ? null : parseJsModuleMeta(moduleDoc);
+  let statusFrontmatter = "";
+  if (moduleMeta?.since?.length > 0) {
+    statusFrontmatter += `\nsince: ${ JSON.stringify(moduleMeta.since[0].version) }`;
+  }
+  if (moduleMeta?.updated?.length > 0) {
+    statusFrontmatter += `\nupdated:\n${ moduleMeta.updated.map(u => `  - version: ${ JSON.stringify(u.version) }\n    description: ${ JSON.stringify(u.description || "") }`).join("\n") }`;
+  }
   const extraFrontmatter = isCategoryIndex
     ? `\nweight: ${ categoryWeights[key] || 50 }\nhideIndexInMenu: true`
     : (jsModule
-        ? `\njsCategory: ${ jsModule.category }\njsTier: ${ jsModule.tier }\njsInitExport: ${ jsModule.initExport || "" }\njsClassExport: ${ jsModule.classExport || "" }\nweight: ${ jsModule.category === "ui" ? (jsModule.isDeclarative ? 10 : 20) : 10 }`
-        : "");
+        ? `\njsCategory: ${ jsModule.category }\njsTier: ${ jsModule.tier }\njsInitExport: ${ jsModule.initExport || "" }\njsClassExport: ${ jsModule.classExport || "" }\nweight: 10${ statusFrontmatter }`
+        : statusFrontmatter);
 
   if (isCategoryIndex) {
     const catData = renderJsCategoryIndex(key);
@@ -164,7 +173,7 @@ function outputTemplate(moduleName, pageTitle, content, pageCtx, moduleDoc, isCa
 
   const rawIntro = prose?.frontmatter?.intro || moduleDoc?.description || "";
   const introText = renderInlineMarkdown(rawIntro);
-  const headerChips = renderJsHeaderChips(jsModule, usedInScss).trim();
+  const headerChips = renderJsHeaderChips(jsModule, usedInScss, moduleMeta).trim();
   const bridgeMarkup = renderJsModuleBridge(jsModule, usedInScss).trim();
   const proseContent = prose?.content || "";
 

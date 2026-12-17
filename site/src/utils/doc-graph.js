@@ -6,6 +6,7 @@ import MarkdownIt from "markdown-it";
 import { Window } from "happy-dom";
 import { urlize } from "@ulu/utils/string.js";
 import { when } from "@ulu/utils/templating.js";
+import { renderStatusHeaderTag } from "./module-status.js";
 
 const mdInline = new MarkdownIt({ html: false });
 
@@ -1071,8 +1072,12 @@ export function renderJumpPopover() {
  * @param {Array<Object>} [relatedLayers=[]]
  * @returns {String}
  */
-export function renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs = [], relatedLayers = []) {
+export function renderScssHeaderMeta(scssMeta, prefixInfo, relatedJs = [], relatedLayers = [], moduleMeta = null) {
   const parts = [];
+  const statusTag = moduleMeta ? renderStatusHeaderTag(moduleMeta) : "";
+  if (statusTag) {
+    parts.push(statusTag);
+  }
   if (prefixInfo?.fullPrefixPattern) {
     parts.push(`<span class="tag tag--small tag--subtle api-docs__prefix-tag" title="Sass module prefix"><code>${ prefixInfo.fullPrefixPattern }</code></span>`);
   }
@@ -1367,9 +1372,10 @@ export function renderScssHeaderChips(relatedJs = []) {
  * @param {Array<Object>} usedInScss
  * @returns {String}
  */
-export function renderJsHeaderChips(jsModule, usedInScss = []) {
+export function renderJsHeaderChips(jsModule, usedInScss = [], moduleMeta = null) {
   if (!jsModule) return "";
 
+  const statusTag = moduleMeta ? renderStatusHeaderTag(moduleMeta) : "";
   let tierChip = "";
   if (jsModule.category === "ui") {
     tierChip = jsModule.isDeclarative
@@ -1392,10 +1398,11 @@ export function renderJsHeaderChips(jsModule, usedInScss = []) {
     ? `<span class="api-docs__styles-link"><span class="api-docs__meta-label">Styles:</span> ${ scssLinks }</span>`
     : "";
 
-  if (!tierChip && !primaryExport && !stylesForThis) return "";
+  if (!statusTag && !tierChip && !primaryExport && !stylesForThis) return "";
 
   return [
     `<div class="api-docs__meta-strip" data-toc-exclude>`,
+    statusTag,
     tierChip,
     primaryExport ? `<span class="tag tag--small tag--subtle api-docs__prefix-tag"><code>${ primaryExport }</code></span>` : "",
     stylesForThis,
