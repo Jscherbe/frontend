@@ -1,6 +1,7 @@
 ---
 title: Config & Theming
 weight: 30
+since: "0.0.1"
 ---
 `@ulu/frontend` uses a **Configuration Module (`set()`)** pattern: you configure core design tokens and component maps *before* outputting CSS, rather than overriding selectors afterward.
 

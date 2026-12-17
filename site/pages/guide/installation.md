@@ -1,6 +1,7 @@
 ---
 title: Installation
 weight: 10
+since: "0.0.1"
 ---
 Install `@ulu/frontend` via npm:
 

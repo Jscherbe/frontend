@@ -1,6 +1,7 @@
 ---
 title: JavaScript System
 weight: 38
+since: "0.8.0"
 ---
 The JavaScript layer of `@ulu/frontend` is **styling-agnostic**: behaviors bind via `data-ulu-*` attributes rather than CSS classes, and all exports are imported from the single `@ulu/frontend` entry point.
 

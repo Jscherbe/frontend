@@ -1,5 +1,7 @@
 ////
 /// @group data-grid
+/// @since 0.0.1
+/// @updated 0.8.0 - Rewrote layout using CSS gap and custom properties; removed container wrapper
 /// A page grid layout component that uses data attributes instead of class names, for brevity and readability.
 /// Uses Flexbox `gap`, CSS custom properties, `:is()`, and logical properties (modern browsers: Chrome 88+, Firefox 78+, Safari 14.1+, Edge 88+; IE11 is not supported).
 ////

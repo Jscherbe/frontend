@@ -1,6 +1,7 @@
 ---
 title: Developing Dependent Libraries
 weight: 30
+since: "0.0.1"
 ---
 If you are creating a library or another package that uses `@ulu/frontend` as a dependency (e.g., a Vue component library based on Ulu), it is **critical** to list `@ulu/frontend` as a `peerDependency` in your `package.json`.
 

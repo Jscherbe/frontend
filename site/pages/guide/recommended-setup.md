@@ -1,6 +1,7 @@
 ---
 title: Recommended Project Setup
 weight: 32
+since: "0.0.1"
 ---
 For projects that customize the SCSS theme, add your local SCSS directory to your bundler's Sass `loadPaths`. This lets any stylesheet or component import your configured local hub (`@use "ulu"`) without relative path traversal (`../../../ulu`).
 

@@ -2,6 +2,7 @@
 title: Guide
 weight: 0
 iconClass: fas fa-book
+since: "0.0.1"
 ---
 **`@ulu/frontend`** is a modular SCSS and JavaScript toolkit built around three architectural principles:
 

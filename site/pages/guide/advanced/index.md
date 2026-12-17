@@ -2,6 +2,7 @@
 title: Advanced
 weight: 40
 hideIndexInMenu: true
+since: "0.0.1"
 ---
 Advanced guides for extending the library, developing custom components, supporting legacy environments, and integrating AI agent tooling.
 

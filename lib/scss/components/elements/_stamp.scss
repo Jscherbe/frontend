@@ -1,5 +1,6 @@
 ////
 /// @group stamp
+/// @since 0.8.0
 /// A compact, eye-catching box that pairs a small label with a prominent value. Most commonly used for dates (ie. month over day) in event listings, schedules, and news items, but equally suited to stats, counts, step numbers, scores, etc. Includes size, style, calendar (header band), and fluid (range) variations.
 /// - Elements are stacked in a column in source order, so value over label (ie. stats) requires no modifier
 /// - Date pattern: `stamp__label` = month, `stamp__value` = day, `stamp__detail` = weekday/year

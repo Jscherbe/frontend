@@ -1,6 +1,7 @@
 ---
 title: How It Works
 weight: 20
+since: "0.0.1"
 ---
 `@ulu/frontend` separates **visual presentation (SCSS)** from **interactive behavior (JavaScript)** and emits no CSS until you ask for it. This guide walks through adding an interactive component end-to-end using the **[Modal](/scss/components/collapsible/modal/)** component and **[Dialog](/javascript/ui/dialog/)** behavior.
 

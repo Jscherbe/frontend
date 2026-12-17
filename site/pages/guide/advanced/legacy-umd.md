@@ -1,6 +1,7 @@
 ---
 title: Legacy & UMD Usage
 weight: 40
+since: "0.0.1"
 ---
 In addition to the tree-shakable ES Module build (`@ulu/frontend`), the package ships a pre-built UMD script and CSS bundle for environments without a bundler.
 

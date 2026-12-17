@@ -1,6 +1,7 @@
 ---
 title: Theming (Light/Dark Mode)
 weight: 35
+since: "0.0.1"
 ---
 The [`themes`](/scss/core/themes/) (Core) and [`themes`](/scss/base/themes/) (Base) modules generate CSS Custom Properties (`--ulu-*`) scoped to `:root` and `.theme-<name>` classes, paired with the [`theme-toggle`](/javascript/ui/theme-toggle/) JavaScript module for runtime switching.
 

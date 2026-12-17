@@ -1,6 +1,7 @@
 ---
 title: Creating JS Components
 weight: 20
+since: "0.0.1"
 ---
 `@ulu/frontend` provides a standardized way to create UI components using [`ComponentInitializer`](/javascript/core/component/) and [`ComponentInstance`](/javascript/core/component/). Together they handle finding elements, parsing JSON configuration, tracking live instances in a `WeakMap`, managing event listener cleanup, and dispatching consistent `ulu:*` events.
 
