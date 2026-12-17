@@ -22,11 +22,7 @@ Larger JS architecture ideas and component enhancements from `reference/todos/js
 
 - **`list-grid-switcher` promotion** (`reference/todos/js.todo`, `reference/todos/scss.todo`)
   - File: `site/src/js/list-grid-switcher.js`
-  - Decision: Promote to `lib/js/ui/` as a library module or keep it docs-only?
-
-- **`collapsible.js` `focusoutCloses` option** (`reference/todos/project.todo`)
-  - File: `lib/js/ui/collapsible.js` (lines 18, 70–87)
-  - Decision: Keep as opt-in (`false` by default) or remove?
+  - Decision: Promote to `lib/js/ui/` as a library module, maybe think about how this can just be a toggle system, note we have switch now, maybe this works with that? We need to analyze and discuss
 
 - **Reduce public class surface & improve JSDoc output** (`reference/todos/js.todo`)
   - Files: `lib/js/ui/*.js`, `site/src/plugins/jsdoc/`

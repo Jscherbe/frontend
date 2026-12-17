@@ -2,17 +2,27 @@
 
 ## 0.8.0
 
+- Core Component System (`js/core/component.js`, `js/ui/*`)
+  - **New Class**: Added `ComponentInstance` base class (exported from `@ulu/frontend`) providing standardized option merging (`static defaults`), leveled `Logger`, `AbortController`-backed event listener cleanup (`on()`, `signal`), custom teardown hooks (`addCleanup()`), `ulu:<type>:<action>` event dispatching (`emit()`), and idempotent `destroy()`.
+  - Enhanced `ComponentInitializer` with a `WeakMap`-backed instance registry and teardown API (`initialize(instance)`, `getInstance()`, `hasInstance()`, `getInstances()`, `destroy()`, `destroyAll()`), per-element error isolation in `setupElements()` / `updateElements()` (catching both synchronous throws and rejected promises), deduplicated `coreEvents` listeners, and `removeListeners()`.
+  - Migrated UI component classes (`Collapsible`, `Popover`, `Tooltip`, `TabManager`, `Drilldown`, `OverflowScroller`, `Switch`, `ScrollAnchors`, `Scrollpoint`, `Flipcard`, `Slider`) to extend `ComponentInstance`, fixing missing/broken `destroy()` cleanup in `Tooltip`, `Collapsible`, `Flipcard`, `Slider`, and `Switch`.
+  - Updated declarative UI modules (`dialog`, `details-group`, `proxy-click`, `theme-toggle`, `print`, `tabs`, `scroll-slider`, etc.) to register instances via `initialize(instance)` only upon successful setup.
+  - *Notes:* Removed undocumented ad-hoc instance exports (`drilldownInstances`, `popoverInstances`, `tabsInstances`) and DOM expandos (`__ulu_switch`, `__ulu_scroll_anchors`) in favor of `<module>Initializer.getInstance(element)`. `Switch` now emits `ulu:switch:change` instead of unprefixed `switch:change` to match other ULU component events.
 - Adjusted BreakpointManager to look for custom property with breakpoint order, so users with custom orders don't need to configure anything in javascript
   - Added `breakpoint.get-order()` (`ulu.breakpoint-get-order()`) and `cssvar.declare-breakpoint-order()` (`ulu.cssvar-declare-breakpoint-order()`) to emit a comma-separated `--breakpoint-order` custom property (declared in `base/root`).
   - Added `customPropertyOrder` config option to `BreakpointManager` to automatically read breakpoint order from CSS when `order` is not explicitly passed (falling back to default `order` when unavailable).
-- `tabs.scss`| Move to overflow clip so this doesn't interfere with position sticky
-- `data-grid.scss`| Move from negative margins to gap 
+- `tabs.scss`
+  - Move to overflow clip so this doesn't interfere with position sticky
+- `data-grid.scss`
+  - Move from negative margins to gap 
   - Add custom properties for gap, keep backwards compatible
   - *Important Note:* Gutter (gap) is not half but the full gap now, custom grid gutters should be increased (x2)
   - Add new width options (fill, auto) on item
   - Remove [data-grid-container] styles as they are no longer needed since negative margins are removed. This component is only two levels now [data-grid], [data-grid-item]
-- `form.scss` | Fix check-radio labels in flexbox overflowing the container
-- `stamp.scss` | Add new component for Month/Day lockups and stats 
+- `form.scss` 
+  - Fix check-radio labels in flexbox overflowing the container
+- `stamp.scss`
+  - Add new component for Month/Day lockups and stats 
 - Updated SCSS modules and components to use `:focus-visible` instead of `:focus` for hover-paired focus states.
 - Menu Link Styling (`scss/_color.scss`, `scss/_element.scss`)
   - Added semantic `menu-link` palette colors (`menu-link`, `menu-link-hover`, `menu-link-active`, `menu-link-background`, `menu-link-background-hover`, `menu-link-background-active`).

@@ -208,5 +208,11 @@
   "color-demo-scrollpoint" : (
     "light" : #ffa,
     "dark" : $color-violet-dark
+  ),
+  "color-code-background" : (
+    "light" : rgba(0, 0, 0, 0.02)
+  ),
+  "color-code-border" : (
+    "light" : ulu.color-tint($color-rule-light, 20%),
   )
 ));

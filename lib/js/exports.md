@@ -25,6 +25,7 @@ const slider = new Slider(...);
 These exports originate from the `lib/js/core/` directory and provide the foundational, cross-cutting logic for the library.
 
 - `ComponentInitializer`
+- `ComponentInstance`
 - `createUluEvent`
 - `dispatchCoreEvent`
 - `getCoreEventName`
@@ -73,7 +74,6 @@ These exports originate from the `lib/js/ui/` directory.
 - `popoverGetContentByTrigger`
 - `popoverInit`
 - `popoverInitializer`
-- `popoverInstances`
 - `popoverResolve`
 - `printDetailsAttrs`
 - `printDetailsInit`
@@ -101,7 +101,6 @@ These exports originate from the `lib/js/ui/` directory.
 - `TabManager`
 - `tabsInit`
 - `tabsInitializer`
-- `tabsInstances`
 - `tabsSetup`
 - `themeToggleDefaults`
 - `themeToggleInit`

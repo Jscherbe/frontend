@@ -109,13 +109,13 @@ drilldownInit();
 
 ## Programmatic API
 
-Retrieve an initialized instance from a DOM element using `drilldownInstances.get(element)`:
+Retrieve an initialized instance from a DOM element using `drilldownInitializer.getInstance(element)`:
 
 ```javascript
-import { drilldownInstances } from "@ulu/frontend";
+import { drilldownInitializer } from "@ulu/frontend";
 
 const el = document.querySelector("[data-ulu-drilldown]");
-const drilldown = drilldownInstances.get(el);
+const drilldown = drilldownInitializer.getInstance(el);
 
 drilldown.push("javascript");
 drilldown.back();

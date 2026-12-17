@@ -25,24 +25,46 @@ Pass per-element options as JSON inside the data attribute:
 </div>
 ```
 
-## 2. Programmatic Class Instantiation & Module Defaults
+## 2. Accessing & Destroying Initialized Instances
 
-For dynamic UI or custom integrations, import the underlying class or override module-level defaults with `<module>SetDefaults()`:
+Every declarative module exports its [`ComponentInitializer`](/javascript/core/component/) as `<module>Initializer` (for example, `tabsInitializer`, `drilldownInitializer`, `popoverInitializer`, `dialogInitializer`). Use it to look up active instances or cleanly tear them down before replacing DOM content:
+
+```javascript
+import { tabsInitializer, dispatchCoreEvent } from "@ulu/frontend";
+
+// Look up an instance by its DOM element
+const tabs = tabsInitializer.getInstance(document.querySelector("#product-tabs"));
+tabs?.activateById("tab-specs");
+
+// Tear down all instances inside a container before swapping HTML
+const container = document.querySelector("#ajax-region");
+tabsInitializer.destroyAll(container);
+container.innerHTML = newHtml;
+dispatchCoreEvent("pageModified", container);
+```
+
+Instances are stored in a per-module `WeakMap` (zero memory leaks when DOM nodes are removed) and are completely tree-shakeable.
+
+## 3. Programmatic Class Instantiation & Module Defaults
+
+For dynamic UI or custom integrations, import the underlying class directly (all stateful UI classes extend [`ComponentInstance`](/javascript/core/component/), providing a consistent `destroy()` method and `ulu:<type>:<action>` events) or override module-level defaults with `<module>SetDefaults()`:
 
 ```javascript
 import { Tooltip, dialogSetDefaults } from "@ulu/frontend";
 
 // Change default options for all dialogs
-dialogSetDefaults({ closeOnBackdrop: true });
+dialogSetDefaults({ clickOutsideCloses: true });
 
 // Or instantiate a class directly
-new Tooltip({ trigger: document.querySelector("#help-btn") }, {
-  content: "Contextual help text",
-  placement: "top"
+const tooltip = new Tooltip({ trigger: document.querySelector("#help-btn") }, {
+  content: "Contextual help text"
 });
+
+// Clean up listeners and DOM when no longer needed
+tooltip.destroy();
 ```
 
-## 3. Global Settings (`settings`)
+## 4. Global Settings (`settings`)
 
 Shared library defaults (such as generated icon classes for close/prev/next buttons) are managed through [`settings`](/javascript/core/settings/):
 
@@ -56,7 +78,7 @@ updateSettings({
 });
 ```
 
-## 4. Core Lifecycle Events (`events`)
+## 5. Core Lifecycle Events (`events`)
 
 The [`events`](/javascript/core/events/) module coordinates DOM updates and layout recalculations across components:
 
