@@ -15,13 +15,14 @@ intro: Outputs directional and all-side .margin-* and .padding-* spacing helper 
 | `large-x` | `3rem` | `.margin-large-x`, `.padding-large-x` | `.margin-{side}-large-x`, `.padding-{side}-large-x` |
 | `large-xx` | `4rem` | `.margin-large-xx`, `.padding-large-xx` | `.margin-{side}-large-xx`, `.padding-{side}-large-xx` |
 
-To reduce CSS output when you only need vertical spacing utilities, configure `"sides"` before outputting styles:
+To reduce CSS output when you only need specific sides or scale steps, configure `"sides"` and/or `"units"` before outputting styles:
 
 ```scss
 @use "@ulu/frontend" as ulu;
 
 @include ulu.helper-units-set((
-  "sides": ("top", "bottom")
+  "sides": ("top", "bottom"),
+  "units": ("small", "large")
 ));
 ```
 

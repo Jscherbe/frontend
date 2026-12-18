@@ -5,10 +5,12 @@
 ////
 
 @use "sass:map";
+@use "sass:meta";
 
 @use "../utils";
 @use "../cssvar";
 @use "../layout";
+@use "../units";
 
 /// Module Settings
 /// @type Map
@@ -112,5 +114,11 @@ $cssvars: () !default;
 
   @each $name, $props in layout.$max-widths {
     @include cssvar.declare("max-width-#{ $name }", $props, $prefix);
+  }
+
+  @each $name, $value in units.$config {
+    @if (meta.type-of($value) == "map") {
+      @include cssvar.declare("unit-#{ $name }", $value, $prefix);
+    }
   }
 }

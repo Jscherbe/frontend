@@ -1,50 +1,126 @@
 ////
 /// @group units
 /// @since 0.0.1
-/// Manages common spacing values (used by utility classes like margin/padding)
+/// @updated 0.8.0 - Added passthrough support, multiplier presets, exists(), and responsive breakpoint map support
+/// Manages common spacing values (used by utility classes like margin/padding and components)
 ////
 
 @use "sass:meta";
 @use "sass:map";
-@use "utils";
+@use "sass:math";
+@use "sass:string";
 
-/// Module Settings
+@use "utils";
+@use "cssvar";
+
+/// Module Settings (Spacing Scale)
+/// - Values can be unitless numbers (multipliers of `"default"`), CSS lengths/functions (e.g., `24px`, `clamp(...)`, `var(...)`), or responsive breakpoint maps (`("value": ..., "breakpoints": (...))` declared as `--ulu-unit-{name}` in `base/_root.scss`).
 /// @type Map
-/// @prop {Number} default [1rem] Base unit of measure
-/// @prop {Number} large [1rem * 2]
-/// @prop {Number} large-x [1rem * 3]
-/// @prop {Number} large-xx [1rem * 4]
-/// @prop {Number} small [1rem * 0.75]
-/// @prop {Number} small-x [1rem * 0.5]
+/// @prop {Dimension|String|Map} default [1rem] Base unit of measure
+/// @prop {Number|Dimension|String|Map} large [2]
+/// @prop {Number|Dimension|String|Map} large-x [3]
+/// @prop {Number|Dimension|String|Map} large-xx [4]
+/// @prop {Number|Dimension|String|Map} small [0.75]
+/// @prop {Number|Dimension|String|Map} small-x [0.5]
 
 $config: (
   "default":  1rem,
-  "large":    1rem * 2,
-  "large-x":  1rem * 3,
-  "large-xx": 1rem * 4,
-  "small":    1rem * 0.75,
-  "small-x":  1rem * 0.5,
+  "large":    2,
+  "large-x":  3,
+  "large-xx": 4,
+  "small":    0.75,
+  "small-x":  0.5,
 ) !default;
 
-/// Update the units config
-/// @param {Map} $changes A map to merge into the color palette
+/// Update the units scale
+/// @param {Map} $changes A map to merge into the units config
 /// @param {String} $merge-mode Merge mode see utils.map-merge() [null|"deep"|"overwrite"]
-/// @example scss Setting the error and type color
+/// @example scss Changing the base unit and adding a responsive section unit
 ///   @include ulu.units-set((
-///     "default" : 1.5em
+///     "default": 1.25rem,
+///     "section": (
+///       "value": 2rem,
+///       "breakpoints": (
+///         "medium": (
+///           "direction": "up",
+///           "value": 4rem
+///         )
+///       )
+///     )
 ///   ));
 
 @mixin set($changes, $merge-mode: null) {
   $config: utils.map-merge($config, $changes, $merge-mode) !global;
 }
 
+/// Check if a unit preset is defined in $config
+/// @param {String} $name Name of unit preset
+/// @return {Boolean}
+
+@function exists($name) {
+  @return map.get($config, $name) != null;
+}
+
 /// Get a unit by name (preset) or number (multiplier of base)
-/// @param {Number|String} $value if a number is passed it is used as a multiplier of the base, if a string is passed it is used to lookup a value from unit presets @see $config
-/// @return {Number}
+/// - Unitless numbers are multiplied against `"default"` (e.g., `2` -> `2rem`, `0` -> `0`)
+/// - Numbers with units (`12px`, `2em`), CSS keywords (`auto`, `inherit`, `initial`, `unset`), CSS functions (`var(...)`, `calc(...)`, `clamp(...)`, `min(...)`, `max(...)`), lists, `null`, and `false` pass through as-is
+/// - Strings are looked up as presets in `$config`; responsive map presets resolve to `var(--ulu-unit-{name})`
+/// @param {Number|String|List|Null|Boolean} $value Preset name, unitless multiplier, or passthrough CSS value
+/// @return {*} Resolved unit value
 
 @function get($value: 1) {
-  @if (meta.type-of($value) == string) {
-    @return utils.require-map-get($config, $value, 'unit [config]');
+  $type: meta.type-of($value);
+
+  @if ($type == "string") {
+    $is-keyword: $value == "auto" or $value == "inherit" or $value == "initial" or $value == "unset";
+    $is-css-fn: string.index($value, "var(") == 1
+      or string.index($value, "calc(") == 1
+      or string.index($value, "clamp(") == 1
+      or string.index($value, "min(") == 1
+      or string.index($value, "max(") == 1;
+
+    @if ($is-keyword or $is-css-fn) {
+      @return string.unquote($value);
+    }
+
+    $preset: utils.require-map-get($config, $value, "units [config]");
+
+    @if (meta.type-of($preset) == "map") {
+      @return cssvar.use-ulu("unit-#{ $value }");
+    }
+
+    @if ($value == "default") {
+      @if (meta.type-of($preset) == "string") {
+        @return string.unquote($preset);
+      }
+      @return $preset;
+    }
+
+    @return get($preset);
   }
-  @return get("default") * $value;
+
+  @if ($type == "number") {
+    @if (not math.is-unitless($value)) {
+      @return $value;
+    }
+    @if ($value == 0) {
+      @return 0;
+    }
+
+    $base: get("default");
+
+    @if ($value == 1) {
+      @return $base;
+    }
+    @if (meta.type-of($base) == "number") {
+      @return $base * $value;
+    }
+    @if (meta.type-of($base) == "calculation") {
+      @return calc($base * $value);
+    }
+    @return calc(#{ $base } * #{ $value });
+  }
+
+  // Pass through calculations (clamp/calc/min/max), lists, null, false, etc.
+  @return $value;
 }

@@ -2,6 +2,11 @@
 
 ## 0.8.0
 
+- Core Units Module (`scss/_units.scss`, `scss/base/_root.scss`, `scss/helpers/_units.scss`)
+  - **Passthrough `units.get()`**: `units.get()` now only multiplies unitless numbers against the base unit (`"default"`); values with units (`12px`, `2em`), CSS keywords (`auto`, `inherit`), CSS functions (`var()`, `clamp()`, `calc()`), lists, and `null`/`false` pass through untouched. This makes it safe for components and custom styles to route any spacing config through `units.get()`, just like `color.get()`.
+  - **Proportional scale defaults**: Built-in presets (`small-x`, `small`, `large`, `large-x`, `large-xx`) are now stored as multipliers of `"default"`, so updating `"default"` automatically scales the rest of the presets instead of leaving them fixed at `1rem`-based sizes.
+  - **Responsive / adaptive units**: Any unit preset (including `"default"`) can now be configured with a breakpoint map (`("value": ..., "breakpoints": (...))`) or `clamp()`. Breakpoint-stepped units are automatically declared as `--ulu-unit-{name}` custom properties in `base/_root.scss`, while static units continue compiling to plain CSS values with no extra custom property overhead.
+  - Added `units.exists()` to check whether a preset is defined, and added a `"units"` option to `helper-units-set()` so you can limit which presets generate `.margin-*` and `.padding-*` utility classes.
 - Core Component System (`js/core/component.js`, `js/ui/*`)
   - **New Class**: Added `ComponentInstance` base class (exported from `@ulu/frontend`) providing standardized option merging (`static defaults`), leveled `Logger`, `AbortController`-backed event listener cleanup (`on()`, `signal`), custom teardown hooks (`addCleanup()`), `ulu:<type>:<action>` event dispatching (`emit()`), and idempotent `destroy()`.
   - Enhanced `ComponentInitializer` with a `WeakMap`-backed instance registry and teardown API (`initialize(instance)`, `getInstance()`, `hasInstance()`, `getInstances()`, `destroy()`, `destroyAll()`), per-element error isolation in `setupElements()` / `updateElements()` (catching both synchronous throws and rejected promises), deduplicated `coreEvents` listeners, and `removeListeners()`.

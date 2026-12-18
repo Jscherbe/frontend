@@ -1,4 +1,5 @@
 Todos:
+  ☐ Need to work on making the onboarding clearer, how you use this, should be simpler/easy. 
   ☐ Still need to reduce how much information we're putting in front of users in docs. I think some details need to be simplified or hidden/collapsed?
   ☐ Test the new breakpoint order
   ☐ We need to document internal CSS custom properties (runtime variables) when available in a consistent way

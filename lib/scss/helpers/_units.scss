@@ -1,10 +1,12 @@
 ////
 /// @group units
 /// @since 0.0.1
+/// @updated 0.8.0 - Added "units" config option to filter which unit presets output utility classes
 /// Output unit helper stylesheet
 ////
 
 @use "sass:map";
+@use "sass:list";
 @use "../units";
 @use "../utils";
 @use "../selector";
@@ -12,25 +14,27 @@
  
 /// Module Settings
 /// @type Map
-/// @prop {Number} $config.sides Sides to print for helper classes (ie. reduce output of unneeded sides)
+/// @prop {List} $config.sides Sides to print for helper classes (ie. reduce output of unneeded sides)
+/// @prop {List|Null} $config.units [null] Optional list of preset names from `units.$config` to output (null outputs all non-null presets)
 
 $config: (
-  "sides": ("top", "bottom", "left", "right")
+  "sides": ("top", "bottom", "left", "right"),
+  "units": null
 ) !default;
 
 /// Change modules $config
 /// @param {Map} $changes Map of changes
 /// @example scss - General example
-///   @include ulu.helper-units-set(( "property" : value ));
+///   @include ulu.helper-units-set(( "sides" : ("top", "bottom") ));
 
 @mixin set($changes) {
   $config: map.merge($config, $changes) !global;
 }
 
 /// Get a config option
-/// @param {Map} $name Name of property
+/// @param {String} $name Name of property
 /// @example scss - General example
-///   @include ulu.helper-units-get("property");
+///   $sides: ulu.helper-units-get("sides");
 
 @function get($name) {
   @return utils.require-map-get($config, $name, "units [config]");
@@ -39,7 +43,7 @@ $config: (
 /// Output all unit helper classes
 
 @mixin styles {
-  @include utils.file-header('helpers', 'leading');
+  @include utils.file-header("helpers", "units");
   @include create-property-classes("margin", selector.class("margin"), true);
   @include create-property-classes("padding", selector.class("padding"));
 }
@@ -48,14 +52,18 @@ $config: (
 /// - This can be used by itself if not outputting .styles() or if you wanted to change the default prefixes
 
 @mixin create-property-classes($property, $prefix, $isMargin: false) {
+  $allowed: get("units");
+
   // On all sides
   #{ $prefix } {
-    #{ $property } : units.get(1);
+    #{ $property }: units.get(1);
   }
   
   @each $name, $value in units.$config {
-    #{ $prefix }-#{ $name } {
-      #{ $property }: units.get($name);
+    @if ($value != null and ($allowed == null or list.index($allowed, $name))) {
+      #{ $prefix }-#{ $name } {
+        #{ $property }: units.get($name);
+      }
     }
   }
   // Individual sides
@@ -65,8 +73,10 @@ $config: (
       #{ $full-prop }: units.get(1);
     }
     @each $name, $value in units.$config {
-      #{ $prefix }-#{ $side }-#{ $name } {
-        #{ $full-prop }: units.get($name);
+      @if ($value != null and ($allowed == null or list.index($allowed, $name))) {
+        #{ $prefix }-#{ $side }-#{ $name } {
+          #{ $full-prop }: units.get($name);
+        }
       }
     }
   }
